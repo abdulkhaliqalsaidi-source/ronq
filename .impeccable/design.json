@@ -1,0 +1,20 @@
+{
+  "colors": {
+    "primary": "#d4070e",
+    "primaryDeep": "#b6050c",
+    "surface": "#ffffff",
+    "surfaceSubtle": "#f7f8fa",
+    "border": "#e5e7eb",
+    "text": "#1a2330",
+    "textMuted": "#5a6577"
+  },
+  "typography": {
+    "family": "Tajawal, sans-serif",
+    "direction": "rtl"
+  },
+  "layout": {
+    "contentMax": "1200px",
+    "desktopGutter": "20px",
+    "mobileGutter": "16px"
+  }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 50" fill="none">
+  <!-- Brand Icon -->
+  <g transform="translate(202, 2)">
+    <path d="M19 36C15 33.2 8.5 33.2 4.5 35.1V11C8.5 9.1 15 9.1 19 11.8V36Z" fill="#0D2240"/>
+    <path d="M19 36C23 33.2 29.5 33.2 33.5 35.1V11C29.5 9.1 23 9.1 19 11.8V36Z" fill="#15365E"/>
+    <path d="M19 3.5L22.5 9.5H15.5L19 3.5Z" fill="#00B4D8"/>
+    <circle cx="19" cy="7.5" r="1.1" fill="#FFFFFF"/>
+    <rect x="24" y="4.5" width="3.2" height="3.2" rx="0.7" fill="#00B4D8"/>
+    <rect x="29" y="8" width="2.4" height="2.4" rx="0.5" fill="#48CAE4"/>
+  </g>
+  <!-- Arabic Brand Typography -->
+  <text x="194" y="27" font-family="'Tajawal', 'Segoe UI', sans-serif" font-weight="900" font-size="24" fill="#0D2240" text-anchor="end">مِداد</text>
+  <text x="194" y="42" font-family="'Tajawal', 'Segoe UI', sans-serif" font-weight="600" font-size="9" fill="#0096C7" text-anchor="end">منبع المعرفة والتقنية</text>
+  <!-- English Sub-brand -->
+  <text x="75" y="25" font-family="'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="16" fill="#0D2240" letter-spacing="2">MIDAD</text>
+  <text x="75" y="38" font-family="'Segoe UI', Roboto, sans-serif" font-weight="500" font-size="8" fill="#64748B" letter-spacing="1">BOOKS &amp; TECH</text>
+</svg>

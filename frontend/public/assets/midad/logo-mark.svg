@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Left Page: Royal Ink Navy -->
+  <path d="M24 38C19 35 11 35 6 37V12C11 10 19 10 24 13V38Z" fill="#0D2240"/>
+  <!-- Right Page: Royal Ink Navy Lighter Accent -->
+  <path d="M24 38C29 35 37 35 42 37V12C37 10 29 10 24 13V38Z" fill="#15365E"/>
+  <!-- Center Book Spine -->
+  <path d="M23 13H25V38H23V13Z" fill="#0A182B"/>
+  <!-- Cyber Digital Spark / Tech Fountain Pen Tip in Cyan -->
+  <path d="M24 4L27.5 10.5H20.5L24 4Z" fill="#00B4D8"/>
+  <circle cx="24" cy="8.5" r="1.2" fill="#FFFFFF"/>
+  <!-- Digital Pixels taking flight into knowledge -->
+  <rect x="29" y="5" width="3.5" height="3.5" rx="0.8" fill="#00B4D8"/>
+  <rect x="35" y="8" width="2.6" height="2.6" rx="0.6" fill="#0096C7"/>
+  <rect x="32" y="13" width="3.2" height="3.2" rx="0.6" fill="#48CAE4"/>
+</svg>

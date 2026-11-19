@@ -1,0 +1,77 @@
+{
+  "brand": {
+    "name": "MIDAD",
+    "slogan": "The Source of Knowledge, The Hub of Tech"
+  },
+  "nav": {
+    "home": "Home",
+    "allProducts": "All Products",
+    "books": "Arabic & English Books",
+    "electronics": "Smartphones & Electronics",
+    "laptops": "Computers & Accessories",
+    "stationery": "School & Office Supplies",
+    "digitalCards": "Digital Cards & Gaming",
+    "branches": "Showrooms (67 Branches)",
+    "customerCare": "Customer Care",
+    "trackOrder": "Track Order",
+    "wishlist": "Wishlist",
+    "cart": "Cart",
+    "account": "My Account",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "tradeIn": "Trade-In Service",
+    "repairs": "Warranty & Repairs",
+    "b2b": "Corporate Sales"
+  },
+  "search": {
+    "placeholder": "Search by product, book, brand, or ISBN / SKU...",
+    "trending": "Trending Searches",
+    "history": "Recent Searches",
+    "clearHistory": "Clear History",
+    "noResults": "No results matched your search",
+    "allResults": "View all results"
+  },
+  "home": {
+    "flashDeals": "Exclusive Flash Deals",
+    "flashDealsEndsIn": "Deal ends in:",
+    "featuredBrands": "Shop by Official Brand",
+    "bestSellers": "Best Sellers at MIDAD",
+    "topCategories": "Browse Top Categories",
+    "whyJarir": "Why Shop at MIDAD?",
+    "viewAll": "View All"
+  },
+  "product": {
+    "inStock": "In Stock",
+    "outOfStock": "Out of Stock",
+    "addToCart": "Add to Cart",
+    "buyNow": "Buy Now",
+    "specifications": "Specifications",
+    "reviews": "Ratings & Reviews",
+    "vatIncluded": "Inclusive of 15% VAT",
+    "warranty": "Warranty",
+    "fastDelivery": "Fast Delivery Available",
+    "clickAndCollect": "Free Click & Collect"
+  },
+  "cart": {
+    "title": "Shopping Cart",
+    "empty": "Your cart is empty",
+    "subtotal": "Subtotal",
+    "estimatedTotal": "Estimated Total",
+    "checkout": "Proceed to Checkout",
+    "continueShopping": "Continue Shopping",
+    "clear": "Clear Cart"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "customerInfo": "Customer Information",
+    "deliveryAddress": "Delivery Address",
+    "paymentMethod": "Payment Method",
+    "placeOrder": "Place Order"
+  },
+  "footer": {
+    "crNumber": "CR: 1010032264",
+    "vatNumber": "VAT: 300056289500003",
+    "businessCenter": "Verified by Saudi Business Center",
+    "rights": "All rights reserved to MIDAD Store © 2026"
+  }
+}

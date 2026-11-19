@@ -1,0 +1,114 @@
+import pytest
+from decimal import Decimal
+from rest_framework.test import APIClient
+from core.models import (
+    FAQItem,
+    HeroBanner,
+    PromoBanner,
+    StaticPage,
+    StoreBranch,
+    StoreSettings,
+    TaxClass,
+)
+
+
+@pytest.mark.django_db
+class TestCoreEndpoints:
+    def setup_method(self):
+        self.client = APIClient()
+
+    def test_health_live(self):
+        response = self.client.get("/api/v1/health/live/")
+        assert response.status_code == 200
+        assert response.data["status"] == "alive"
+
+    def test_health_ready(self):
+        response = self.client.get("/api/v1/health/ready/")
+        assert response.status_code == 200
+        assert response.data["status"] == "ready"
+        assert response.data["checks"]["database"] is True
+
+    def test_store_settings(self):
+        settings = StoreSettings.get_solo()
+        settings.store_name = "مِداد"
+        settings.currency = "SAR"
+        settings.save()
+
+        response = self.client.get("/api/v1/store-settings/")
+        assert response.status_code == 200
+        assert response.data["store_name"] == "مِداد"
+        assert response.data["currency"] == "SAR"
+
+    def test_store_branches_with_coordinates(self):
+        StoreBranch.objects.create(
+            name="معرض طريق الملك فهد",
+            city="الرياض",
+            address="طريق الملك فهد، حي المروج",
+            latitude=24.751234,
+            longitude=46.681234,
+            is_active=True,
+            sort_order=1,
+        )
+        response = self.client.get("/api/v1/branches/")
+        assert response.status_code == 200
+        assert len(response.data) >= 1
+        branch = response.data[0]
+        assert branch["name"] == "معرض طريق الملك فهد"
+        assert float(branch["latitude"]) == pytest.approx(24.751234)
+        assert float(branch["longitude"]) == pytest.approx(46.681234)
+
+    def test_cms_hero_and_promo_banners(self):
+        HeroBanner.objects.create(title="عروض الصيف الكبرى", sort_order=1, is_active=True)
+        PromoBanner.objects.create(title="بنر فرعي", position=PromoBanner.Position.HOME_MIDDLE, is_active=True)
+
+        res_hero = self.client.get("/api/v1/banners/hero/")
+        assert res_hero.status_code == 200
+        data_hero = res_hero.data.get("results", res_hero.data)
+        assert len(data_hero) >= 1
+        assert data_hero[0]["title"] == "عروض الصيف الكبرى"
+
+        res_promo = self.client.get("/api/v1/banners/promo/?position=home_middle")
+        assert res_promo.status_code == 200
+        data_promo = res_promo.data.get("results", res_promo.data)
+        assert len(data_promo) >= 1
+        assert data_promo[0]["title"] == "بنر فرعي"
+
+    def test_cms_static_pages_and_faqs(self):
+        StaticPage.objects.create(title="سياسة الضمان", slug="warranty", content="شروط الضمان الذهبي", is_published=True)
+        FAQItem.objects.create(category="شحن", question="كم يستغرق الشحن؟", answer="يومين عمل", is_active=True)
+
+        res_page = self.client.get("/api/v1/pages/warranty/")
+        assert res_page.status_code == 200
+        assert res_page.data["title"] == "سياسة الضمان"
+
+        res_faq = self.client.get("/api/v1/faqs/?category=شحن")
+        assert res_faq.status_code == 200
+        data_faq = res_faq.data.get("results", res_faq.data)
+        assert len(data_faq) >= 1
+        assert data_faq[0]["question"] == "كم يستغرق الشحن؟"
+
+    def test_tax_classes_endpoint(self):
+        TaxClass.objects.create(name="ضريبة 15%", code="VAT_15", rate=Decimal("15.00"), is_default=True)
+        res = self.client.get("/api/v1/tax-classes/")
+        assert res.status_code == 200
+        data = res.data.get("results", res.data)
+        assert len(data) >= 1
+        assert data[0]["code"] == "VAT_15"
+
+    def test_openapi_schema_endpoint(self):
+        response = self.client.get("/api/schema/")
+        assert response.status_code == 200
+
+    def test_admin_audit_log_creation(self):
+        from core.models import AdminAuditLog
+        log = AdminAuditLog.objects.create(
+            action="PRICE_CHANGE",
+            resource_type="Product",
+            resource_id="SKU-12345",
+            details={"old_price": "4500.00", "new_price": "4299.00"},
+            ip_address="127.0.0.1",
+        )
+        assert log.pk is not None
+        assert "PRICE_CHANGE" in str(log)
+        assert log.details["new_price"] == "4299.00"
+

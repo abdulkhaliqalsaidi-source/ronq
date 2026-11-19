@@ -1,0 +1,582 @@
+{
+  "categories": [
+    {
+      "slug": "travel",
+      "name": "الشنط ومستلزمات السفر",
+      "image": "/assets/jarir/5a8a73337fe24391920a7190f2bdebf248ff5748_IconBags_TravelAccessories(1).png"
+    },
+    {
+      "slug": "phones",
+      "name": "الجوالات والإلكترونيات",
+      "image": "/assets/jarir/52953aa96610a3c5aa0113c7059e2085f3ba593a_IconSmartphone(1).png"
+    },
+    {
+      "slug": "computers",
+      "name": "أجهزة الكمبيوتر وملحقاتها",
+      "image": "/assets/jarir/2d2308f6843fdb0600f0ee11147ec28f391bcaaf_IconLaptops(1).png"
+    },
+    {
+      "slug": "televisions",
+      "name": "التلفزيونات الذكية وملحقاتها",
+      "image": "/assets/jarir/4a89a356da5fcbaea4a38b76fd6679301307c2cb_IconSmartTV(1).png"
+    },
+    {
+      "slug": "school",
+      "name": "الأدوات المدرسية",
+      "image": "/assets/jarir/d2372a1613ac4afc32d32574648679d1372bb5d5_school.png"
+    },
+    {
+      "slug": "toys",
+      "name": "الألعاب ووسائل تعليم الأطفال",
+      "image": "/assets/jarir/65cc0f5d2fe28f01888a3b2834c3f2bef070f25b_IconToys(1).png"
+    },
+    {
+      "slug": "office",
+      "name": "الأدوات المكتبية",
+      "image": "/assets/jarir/1192b3c1d97d4cffe2c57e062a4044445dc4ead5_IconOfficeSupplies(1).png"
+    },
+    {
+      "slug": "arts",
+      "name": "الفنون والحرف اليدوية",
+      "image": "/assets/jarir/eef4defed9e9cdc3708eff65a25c49d90d86a0ee_Icon_Arts_Crafts(1).png"
+    },
+    {
+      "slug": "books",
+      "name": "الكتب",
+      "image": "/assets/jarir/06c9f50e148fff850cf082d8155f6a392a804e79_IconBooks(1).png"
+    },
+    {
+      "slug": "games",
+      "name": "ألعاب الفيديو",
+      "image": "/assets/jarir/38fd59416ddc911e4c00566e198599949cc5cabc_IconGames(1).png"
+    },
+    {
+      "slug": "digital-cards",
+      "name": "البطاقات الإلكترونية",
+      "image": "/assets/jarir/694e86a51e807d8506881188c7de619cb23f93b8_digitalcards(1).png"
+    },
+    {
+      "slug": "music",
+      "name": "الآلات الموسيقية",
+      "image": "/assets/jarir/78ef263b386ab84d08bd34f43711e8076cd1866f_IconMusic(1).png"
+    }
+  ],
+  "brands": [
+    {
+      "name": "Apple",
+      "image": "/assets/jarir/Brand-Apple.png"
+    },
+    {
+      "name": "Samsung",
+      "image": "/assets/jarir/Brand-Samsung.png"
+    },
+    {
+      "name": "Microsoft",
+      "image": "/assets/jarir/Brand-Microsoft.png"
+    },
+    {
+      "name": "mi",
+      "image": "/assets/jarir/Brand-mi.png"
+    },
+    {
+      "name": "Huawei",
+      "image": "/assets/jarir/Brand-Huawei.png"
+    },
+    {
+      "name": "Belkin",
+      "image": "/assets/jarir/Brand-Belkin.png"
+    },
+    {
+      "name": "Roco",
+      "image": "/assets/jarir/Brand-Roco.png"
+    },
+    {
+      "name": "Techpick",
+      "image": "/assets/jarir/Brand-Techpick.png"
+    },
+    {
+      "name": "Winsor",
+      "image": "/assets/jarir/Brand-Winsor.png"
+    },
+    {
+      "name": "HP",
+      "image": "/assets/jarir/Brand-HP.png"
+    },
+    {
+      "name": "LG",
+      "image": "/assets/jarir/Brand-LG.png"
+    },
+    {
+      "name": "Honor",
+      "image": "/assets/jarir/Brand-Honor.png"
+    },
+    {
+      "name": "Sony",
+      "image": "/assets/jarir/Brand-Sony.png"
+    },
+    {
+      "name": "Lenovo",
+      "image": "/assets/jarir/Brand-Lenovo.png"
+    },
+    {
+      "name": "Asus",
+      "image": "/assets/jarir/Brand-Asus.png"
+    },
+    {
+      "name": "Atrium",
+      "image": "/assets/jarir/Brand-Atrium.png"
+    }
+  ],
+  "heroSlides": [
+    {
+      "image": "/assets/jarir/mb_ksa_061126_macbook_pro14_available_ar.png",
+      "alt": "mb_ksa_061126_macbook_pro14_available_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_041126_s26_ultra_ar.png",
+      "alt": "mb_ksa_041126_s26_ultra_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_061126_ipad_mini_2026_available_ar.png",
+      "alt": "mb_ksa_061126_ipad_mini_2026_available_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_231026_iphone_duo_ar1.png",
+      "alt": "mb_ksa_231026_iphone_duo_ar1"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_061126_imac_m6_available_ar.png",
+      "alt": "mb_ksa_061126_imac_m6_available_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_051126_huawei_watch_d3_preorder_ar1.png",
+      "alt": "mb_ksa_051126_huawei_watch_d3_preorder_ar1"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_051126_whoop_band_offer_ar.png",
+      "alt": "mb_ksa_051126_whoop_band_offer_ar"
+    },
+    {
+      "image": "/assets/jarir/mb-buy2get1-books-051126-ar.png",
+      "alt": "mb-buy2get1-books-051126-ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_061126_vlh_smart_screen_ar.png",
+      "alt": "mb_ksa_061126_vlh_smart_screen_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_051126_google_fitbit_air_ar.png",
+      "alt": "mb_ksa_051126_google_fitbit_air_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_041126_portable_smart_tvs_ar.png",
+      "alt": "mb_ksa_041126_portable_smart_tvs_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_021126_market_place_smart_tvs_ar.png",
+      "alt": "mb_ksa_021126_market_place_smart_tvs_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_011126_apple_pencils_ar.png",
+      "alt": "mb_ksa_011126_apple_pencils_ar"
+    },
+    {
+      "image": "/assets/jarir/mb_ksa_131026_apple_tv_cs_ar-1.png",
+      "alt": "mb_ksa_131026_apple_tv_cs_ar-1"
+    }
+  ],
+  "collections": [
+    {
+      "slug": "وصل حديثًا",
+      "title": "وصل حديثًا",
+      "products": [
+        {
+          "id": "678733",
+          "slug": "jarir-678733",
+          "externalUrl": "https://www.jarir.com/ajs-speaker-678733.html",
+          "name": "آيه جيه اس ساوند بار مع مضخم صوت، بلوتوث، اسود",
+          "primary_image": "/assets/jarir/24d36d33afb86d8ed810629b7d3e10e51dd38833_678733.jpg",
+          "price": 199,
+          "compare_at_price": 399,
+          "is_in_stock": true
+        },
+        {
+          "id": "678734",
+          "slug": "jarir-678734",
+          "externalUrl": "https://www.jarir.com/ajs-speaker-678734.html",
+          "name": "آيه جيه اس مكبر صوت متنقل، بلوتوث، اسود",
+          "primary_image": "/assets/jarir/2f733bc8cd83f92317e6ea12fa3e7f3199b038ed_678734.jpg",
+          "price": 299,
+          "compare_at_price": 599,
+          "is_in_stock": true
+        },
+        {
+          "id": "686743",
+          "slug": "jarir-686743",
+          "externalUrl": "https://www.jarir.com/belkin-ultracharge-power-banks-686743.html",
+          "name": "بيلكن ألترا تشارج برو واط ‎25‎ بقدرة Qi2‎ بنك طاقة لاسلكي نحيف، Qi/PMA، 10000 مللي امبير، او/الشحن اي - يو اس  بي سي أحادي، رملي",
+          "primary_image": "/assets/jarir/1dd3ab6648b3ba14dd243e406ec25217d5da6198_686743.jpg",
+          "price": 299,
+          "compare_at_price": 349,
+          "is_in_stock": true
+        },
+        {
+          "id": "689993",
+          "slug": "jarir-689993",
+          "externalUrl": "https://www.jarir.com/honor-x9e-5g-pro-smartphones-689993.html",
+          "name": "هونر اكس 9 اي الجيل الخامس برو، 256 جيجابايت، 8 جيجابايت رام، أسود منتصف الليل الجيل الخامس، ( الجيل الخامس) 6 كوالكوم سنابدراجون",
+          "primary_image": "/assets/jarir/1f92b59d9686661d032fa747203d31ed1a4ecfcf_689993.jpg",
+          "price": 1799,
+          "compare_at_price": 1899,
+          "is_in_stock": true
+        },
+        {
+          "id": "691245",
+          "slug": "jarir-691245",
+          "externalUrl": "https://www.jarir.com/huawei-nova-16s-smartphones-691245.html",
+          "name": "هواوي + نوفا 16 اس  الجيل الخامس، 256 جيجابايت، 12 جيجابايت رام، أسود نجمي 5G+، كيرين 8020",
+          "primary_image": "/assets/jarir/691245.jpg",
+          "price": 1999,
+          "compare_at_price": 2299,
+          "is_in_stock": true
+        }
+      ]
+    },
+    {
+      "slug": "الأكثر مبيعًا",
+      "title": "الأكثر مبيعًا",
+      "products": [
+        {
+          "id": "640219",
+          "slug": "jarir-640219",
+          "externalUrl": "https://www.jarir.com/huawei-freebuds-se-2-headsets-640219.html",
+          "name": "هواوي فري بودز أس  أي 2 سماعات أذن، بلوتوث، شحن يو اس بي سي، ميكروفون مدمج، اسود",
+          "primary_image": "/assets/jarir/b22e5f49c95974f942f11fd74ca82305d8a9230c_640219.jpg",
+          "price": 89,
+          "compare_at_price": 189,
+          "is_in_stock": true
+        },
+        {
+          "id": "609367",
+          "slug": "jarir-609367",
+          "externalUrl": "https://www.jarir.com/hp-smart-tank-585-multifunction-machines-609367.html",
+          "name": "اتش  بي سمارت تانك 585 لاسلكي الكل في واحد طابعة متعددة الوظائف، واي فاي، انك تانك - طباعة انكجت",
+          "primary_image": "/assets/jarir/a0015989546e683a8fac9bdf3fcca1fb70fc43d2_609367.jpg",
+          "price": 599,
+          "compare_at_price": 799,
+          "is_in_stock": true
+        },
+        {
+          "id": "670881",
+          "slug": "jarir-670881",
+          "externalUrl": "https://www.jarir.com/samsung-galaxy-tab-a11-tablet-pc-670881.html",
+          "name": "سامسونج جالكسي تاب ايه 11 بلس تابلت واي فاي 2025، الذكاء الاصطناعي، 11 بوصة، 128 جيجابايت، رمادي، ثماني النواة",
+          "primary_image": "/assets/jarir/bb5f2a184c1beaa5d6d0dc41e9da9cc6666e509f_670881.jpg",
+          "price": 849,
+          "compare_at_price": 1299,
+          "is_in_stock": true
+        },
+        {
+          "id": "682880",
+          "slug": "jarir-682880",
+          "externalUrl": "https://www.jarir.com/huawei-nova-15-max-smartphones-682880.html",
+          "name": "هواوي نوفا 15 ماكس، 256 جيجابايت، 8 جيجابايت رام، أسود ذهبي 4G LTE",
+          "primary_image": "/assets/jarir/78905d7c4e4e7a48beb83173b1fa28f646ade346_682880.jpg",
+          "price": 1299,
+          "compare_at_price": 1499,
+          "is_in_stock": true
+        },
+        {
+          "id": "654165",
+          "slug": "jarir-654165",
+          "externalUrl": "https://www.jarir.com/apple-ipad-a16-tablet-pc-654165.html",
+          "name": "ابل آيباد آيه 16 تابلت واي فاي 2025، 11 بوصة، 128 جيجابايت، فضي، أنوية 5 معالج ب",
+          "primary_image": "/assets/jarir/be0ee618cfb2fbf4cd4ffbeebf686393d5d2140b_654165.jpg",
+          "price": 2099,
+          "compare_at_price": null,
+          "is_in_stock": true
+        }
+      ]
+    },
+    {
+      "slug": "الرائج الآن",
+      "title": "الرائج الآن",
+      "products": [
+        {
+          "id": "686469",
+          "slug": "jarir-686469",
+          "externalUrl": "https://www.jarir.com/panzerglass-ultra-wide-fit-screen-protectors-686469.html",
+          "name": "بانزر جلاس ألترا وايد فيت واقي شاشة للهاتف الذكي، متوافق مع آيفون 18 برو ماكس، زجاج مقسى، واقي خصوصية",
+          "primary_image": "/assets/jarir/df31a61cab40dbe242e370159f9b6f51eeccc5a4_686469.jpg",
+          "price": 155,
+          "compare_at_price": null,
+          "is_in_stock": true
+        },
+        {
+          "id": "689553",
+          "slug": "jarir-689553",
+          "externalUrl": "https://www.jarir.com/apple-clear-electronic-gadgets-cases-689553.html",
+          "name": "ابل كلير، غطاء خلفي للهاتف الذكي مع ماغ سيف، آيفون 17 برو / متوافق مع آيفون 18 برو، شفاف",
+          "primary_image": "/assets/jarir/738ec7ae287c649342049c2f517c74e9529687f9_689553.jpg",
+          "price": 229,
+          "compare_at_price": null,
+          "is_in_stock": true
+        },
+        {
+          "id": "677748",
+          "slug": "jarir-677748",
+          "externalUrl": "https://www.jarir.com/hifuture-speaker-677748.html",
+          "name": "هايفيوتشر ميوزيك بوكس ‎100 مكبر صوت كاريوكي، بلوتوث، حتى 10 ساعات تشغيل، اسود",
+          "primary_image": "/assets/jarir/b049f19fb5b92427e3502552ca47e17e2099dabc_677748.jpg",
+          "price": 329,
+          "compare_at_price": 399,
+          "is_in_stock": true
+        },
+        {
+          "id": "672008",
+          "slug": "jarir-672008",
+          "externalUrl": "https://www.jarir.com/royal-falcon-cases-and-bags-672008.html",
+          "name": "رويال فالكون قطع ‎3‎ مجموعة حقائب، اسود",
+          "primary_image": "/assets/jarir/b0d81a0d50a4ba0a2bec19dea4e4d35ca2aed9ae_672008.jpg",
+          "price": 499,
+          "compare_at_price": 999,
+          "is_in_stock": true
+        },
+        {
+          "id": "633182",
+          "slug": "jarir-633182",
+          "externalUrl": "https://www.jarir.com/techpick-premium-gaming-chairs-633182.html",
+          "name": "تيكبيك كرسي ألعاب، جلد PU / هيكل فولاذي، اسود",
+          "primary_image": "/assets/jarir/5d13e20d493960e80bf755331c4e05a194044ca4_633182.jpg",
+          "price": 999,
+          "compare_at_price": 1999,
+          "is_in_stock": true
+        }
+      ]
+    },
+    {
+      "slug": "عروض الأسبوع",
+      "title": "عروض الأسبوع",
+      "products": [
+        {
+          "id": "674678",
+          "slug": "jarir-674678",
+          "externalUrl": "https://www.jarir.com/huawei-headsets-674678.html",
+          "name": "هواوي فري بودز أس  أي 2 سماعات أذن، بلوتوث، شحن يو اس بي سي، ميكروفون مدمج، أبيض  سيراميك",
+          "primary_image": "/assets/jarir/6f41d548761d8831e35ed911a09cefc515d79fef_674678.jpg",
+          "price": 89,
+          "compare_at_price": 189,
+          "is_in_stock": true
+        },
+        {
+          "id": "672748",
+          "slug": "jarir-672748",
+          "externalUrl": "https://www.jarir.com/huawei-headsets-672748.html",
+          "name": "هواوي فري كليب 2 سماعات أذن، بلوتوث، شحن يو اس بي سي، ميكروفون مدمج، اسود",
+          "primary_image": "/assets/jarir/483be10e73e07f71fd0d3fcbb6f04187f341d191_672748.jpg",
+          "price": 649,
+          "compare_at_price": 699,
+          "is_in_stock": true
+        },
+        {
+          "id": "674298",
+          "slug": "jarir-674298",
+          "externalUrl": "https://www.jarir.com/huawei-matepad-se-11-tablet-pc-674298.html",
+          "name": "هواوي ميت باد اس اي 11 تابلت واي فاي 2024، 11 بوصة، 128 جيجابايت، رمادي نيبولا، ثماني النواة",
+          "primary_image": "/assets/jarir/a468bed6803d482d0e17119dfac21691f8d438cf_674298.jpg",
+          "price": 719,
+          "compare_at_price": 999,
+          "is_in_stock": true
+        },
+        {
+          "id": "665221",
+          "slug": "jarir-665221",
+          "externalUrl": "https://www.jarir.com/huawei-matepad-11-5-tablet-pc-665221.html",
+          "name": "هواوي ميت باد 11.5 تابلت واي فاي مع لوحة مفاتيح 2025، 11.5 بوصة، 128 جيجابايت، رمادي فضائي، ثماني النواة",
+          "primary_image": "/assets/jarir/521a6aaad6da72a57bd0b4340c1e6670c2d4b63f_665221.jpg",
+          "price": 1329,
+          "compare_at_price": 1799,
+          "is_in_stock": true
+        },
+        {
+          "id": "681997",
+          "slug": "jarir-681997",
+          "externalUrl": "https://www.jarir.com/tcl-p69l-smart-tv-681997.html",
+          "name": "تي سي ال 65 بوصة تلفزيون ذكي، دقة 4 كيه ليد، 60 Hz، اسود، P69L",
+          "primary_image": "/assets/jarir/597a67f22e69a1c6b6b7a1703cad4759718b1e2c_681997.jpg",
+          "price": 1899,
+          "compare_at_price": 3299,
+          "is_in_stock": true
+        }
+      ]
+    },
+    {
+      "slug": "عروض التصفية",
+      "title": "عروض التصفية",
+      "products": [
+        {
+          "id": "643552",
+          "slug": "jarir-643552",
+          "externalUrl": "https://www.jarir.com/sennheiser-headsets-643552.html",
+          "name": "سينايزر أكسينتم سماعات أذن، خاصية الغاء الضجيج النشط، بلوتوث، يو اس  بي للشحن، ميكروفون مدمج، اسود",
+          "primary_image": "/assets/jarir/7fb909da6b29e1cb767a1c1c392ef96e09b3370d_643552.jpg",
+          "price": 549,
+          "compare_at_price": null,
+          "is_in_stock": true
+        },
+        {
+          "id": "655042",
+          "slug": "jarir-655042",
+          "externalUrl": "https://www.jarir.com/osmo-action-5-pro-digital-camcorders-655042.html",
+          "name": "دي جي آي اوسمو اكشن 5 برو كاميرا أكشن، 4K 3840 × 2880 بكسل، اسود",
+          "primary_image": "/assets/jarir/5cf4232581ca2c51b53175accb26100d9c1b1d36_655042.jpg",
+          "price": 1329,
+          "compare_at_price": 1469,
+          "is_in_stock": true
+        },
+        {
+          "id": "655055",
+          "slug": "jarir-655055",
+          "externalUrl": "https://www.jarir.com/osmo-action-5-pro-adventure-digital-camcorders-655055.html",
+          "name": "دي جي آي اوسمو اكشن 5 برو كاميرا أكشن، 4K 3840 × 2880 بكسل، اسود",
+          "primary_image": "/assets/jarir/1c352a32b0e507de6ca3072ce72a8be26d313317_655055.jpg",
+          "price": 1759,
+          "compare_at_price": 1929,
+          "is_in_stock": true
+        },
+        {
+          "id": "671574",
+          "slug": "jarir-671574",
+          "externalUrl": "https://www.jarir.com/osmo-action-6-pro-standard-digital-camcorders-671574.html",
+          "name": "دي جي آي اوسمو اكشن 6 كاميرا أكشن، 4K 3840 × 2880 بكسل، اسود",
+          "primary_image": "/assets/jarir/0750d1e4afa42df6e38aa1e663918de51dc6a96d_671574.jpg",
+          "price": 1469,
+          "compare_at_price": 1749,
+          "is_in_stock": true
+        },
+        {
+          "id": "681038",
+          "slug": "jarir-681038",
+          "externalUrl": "https://www.jarir.com/tecno-camon-50-ultra-smartphones-681038.html",
+          "name": "تكنو Camon ‎50‎ Ultra، 256 جيجابايت، 12 جيجابايت رام، نيبيولا  تيتانيوم الجيل الخامس، MediaTek Dimensity 7400 Ultimate",
+          "primary_image": "/assets/jarir/4f4cd19c677b8401b2af39ae1d2df84e053c6d84_681038.jpg",
+          "price": 1699,
+          "compare_at_price": 1799,
+          "is_in_stock": true
+        }
+      ]
+    },
+    {
+      "slug": "المنتجات المجددة",
+      "title": "المنتجات المجددة",
+      "products": [
+        {
+          "id": "648455",
+          "slug": "jarir-648455",
+          "externalUrl": "https://www.jarir.com/apple-iphone-16-pro-max-renewed-smartphones-648455.html",
+          "name": "منتج مجدد درجة ب ابل آيفون 16 برو ماكس، 256 جيجابايت، تيتانيوم صحراوي، الجيل الخامس",
+          "primary_image": "/assets/jarir/fbaa9c95c03c544559f875e40eaac1a093ff547d_648455.jpg",
+          "price": 3599,
+          "compare_at_price": 5299,
+          "is_in_stock": true
+        },
+        {
+          "id": "646816",
+          "slug": "jarir-646816",
+          "externalUrl": "https://www.jarir.com/apple-iphone-16-pro-renewed-smartphones-646816.html",
+          "name": "منتج مجدد درجة ب ابل آيفون 16 برو، 256 جيجابايت، تيتانيوم صحراوي، الجيل الخامس",
+          "primary_image": "/assets/jarir/18112c1f19a0c80ed131f241d3d40d16f6f77d40_646816.jpg",
+          "price": 3099,
+          "compare_at_price": 4799,
+          "is_in_stock": true
+        },
+        {
+          "id": "689182",
+          "slug": "jarir-689182",
+          "externalUrl": "https://www.jarir.com/samsung-galaxy-z-fold8-renewed-smartphones-689182.html",
+          "name": "منتج مجدد درجة أ سامسونج جالكسي زدفولد8، 256 جيجابايت، جرافيت، الجيل الخامس",
+          "primary_image": "/assets/jarir/e1c3a8990975e268771c9edd7d3356a33e416844_689182.jpg",
+          "price": 5899,
+          "compare_at_price": 7399,
+          "is_in_stock": true
+        },
+        {
+          "id": "628106",
+          "slug": "jarir-628106",
+          "externalUrl": "https://www.jarir.com/apple-iphone-15-pro-max-renewed-smartphones-628106.html",
+          "name": "منتج مجدد درجة ب ابل آيفون 15 برو ماكس، 256 جيجابايت، تيتانيوم طبيعي، الجيل الخامس",
+          "primary_image": "/assets/jarir/481f963a437a3a1980ea2b09c06dcbd327401a80_628106.jpg",
+          "price": 3099,
+          "compare_at_price": 5699,
+          "is_in_stock": true
+        },
+        {
+          "id": "674942",
+          "slug": "jarir-674942",
+          "externalUrl": "https://www.jarir.com/apple-iphone-17-pro-max-renewed-smartphones-674942.html",
+          "name": "منتج مجدد درجة ب ابل آيفون 17 برو ماكس، 256 جيجابايت، فضي، الجيل الخامس",
+          "primary_image": "/assets/jarir/7eb12e843236b1417a2f12175ab9e713cf82eeaf_674942.jpg",
+          "price": 4399,
+          "compare_at_price": 5699,
+          "is_in_stock": true
+        }
+      ]
+    },
+    {
+      "slug": "حصرياً أونلاين",
+      "title": "حصرياً أونلاين",
+      "products": [
+        {
+          "id": "JPP-4894947102790",
+          "slug": "jarir-JPP-4894947102790",
+          "externalUrl": "https://www.jarir.com/itel-tvl5060n-50-inch-smart-tv-jpp-4894947102790.html",
+          "name": "آيتل 50 بوصة تلفزيون ذكي, دقة كاملة كيو ليد, 60 Hz, اسود, TV L5060N 50 INCH",
+          "primary_image": "/assets/jarir/4e931e31a20a4986b3bebbcf2b854437.jpg",
+          "price": 949,
+          "compare_at_price": 1499,
+          "is_in_stock": true
+        },
+        {
+          "id": "JPP-4894947145216",
+          "slug": "jarir-JPP-4894947145216",
+          "externalUrl": "https://www.jarir.com/itel-a300-sunset-gold-128gb-smartphones-jpp-4894947145216.html",
+          "name": "آيتل A300+ Sunset Gold 128GB, 128 جيجابايت, 6 جيجابايت رام, ذهبي غروب الشمس 4G LTE, ميدياتك هيليو جي 81",
+          "primary_image": "/assets/jarir/1c8427873b7a44bc82ca3c1a8c03b2a0.jpg",
+          "price": 599,
+          "compare_at_price": 799,
+          "is_in_stock": true
+        },
+        {
+          "id": "JPP-8720389027444",
+          "slug": "jarir-JPP-8720389027444",
+          "externalUrl": "https://www.jarir.com/philips-hd7900-50-coffeemaker-jpp-8720389027444.html",
+          "name": "فيليبس ماكينة القهوة المقطرة, 1.25 لتر, أسود",
+          "primary_image": "/assets/jarir/040b230fba94477687c435aef2408199.jpg",
+          "price": 8991,
+          "compare_at_price": 1469,
+          "is_in_stock": true
+        },
+        {
+          "id": "JPP-4894947089466",
+          "slug": "jarir-JPP-4894947089466",
+          "externalUrl": "https://www.jarir.com/itel-tvl3260n-32-inch-smart-tv-jpp-4894947089466.html",
+          "name": "آيتل 32 بوصة تلفزيون ذكي, دقة اتش دي كيو ليد, 60 Hz, اسود, TV L3260N 32 INCH",
+          "primary_image": "/assets/jarir/fbd6992bdd2d414cbbba210e534d6d58.jpg",
+          "price": 529,
+          "compare_at_price": 899,
+          "is_in_stock": true
+        },
+        {
+          "id": "JPP-6291071377304",
+          "slug": "jarir-JPP-6291071377304",
+          "externalUrl": "https://www.jarir.com/nikai-nik50meu4qled-smarttv-jpp-6291071377304.html",
+          "name": "نيكاي 50 بوصة تلفزيون ذكي, دقة 4 كيه كيو ليد, 60 Hz, اسود, NIK50MEU4QLED",
+          "primary_image": "/assets/jarir/0028c91d8dd74934b52eb0fcedfe8a00.jpg",
+          "price": 1233,
+          "compare_at_price": 1299,
+          "is_in_stock": true
+        }
+      ]
+    }
+  ]
+}

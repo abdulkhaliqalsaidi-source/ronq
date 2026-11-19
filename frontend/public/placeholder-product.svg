@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img" aria-label="صورة المنتج غير متوفرة">
+  <rect width="480" height="480" fill="#f5f6f8"/>
+  <rect x="116" y="105" width="248" height="270" rx="12" fill="#fff" stroke="#d9dde4" stroke-width="4"/>
+  <path d="M172 292l48-55 35 39 25-29 43 45H172z" fill="#e6e9ee"/>
+  <circle cx="205" cy="195" r="18" fill="#e6e9ee"/>
+  <text x="240" y="340" text-anchor="middle" fill="#7c889b" font-family="Arial,sans-serif" font-size="18">الصورة غير متوفرة</text>
+</svg>

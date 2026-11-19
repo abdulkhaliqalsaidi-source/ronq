@@ -1,0 +1,77 @@
+{
+  "brand": {
+    "name": "مِداد",
+    "slogan": "منبع المعرفة، ووجهة التقنية"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "allProducts": "جميع المنتجات",
+    "books": "الكتب العربية والإنجليزية",
+    "electronics": "الهواتف والإلكترونيات",
+    "laptops": "الكمبيوتر وملحقاته",
+    "stationery": "الأدوات المدرسية والمكتبية",
+    "digitalCards": "البطاقات الرقمية والألعاب",
+    "branches": "معارضنا (67 فرعاً)",
+    "customerCare": "خدمة العملاء",
+    "trackOrder": "تتبع طلبك",
+    "wishlist": "قائمة الرغبات",
+    "cart": "السلة",
+    "account": "حسابي",
+    "signIn": "تسجيل الدخول",
+    "signOut": "تسجيل الخروج",
+    "tradeIn": "خدمة الاستبدال",
+    "repairs": "الضمان والصيانة",
+    "b2b": "مبيعات الشركات"
+  },
+  "search": {
+    "placeholder": "ابحث عن منتج، كتاب، ماركة، أو رقم ISBN / SKU...",
+    "trending": "الأكثر بحثاً",
+    "history": "عمليات البحث السابقة",
+    "clearHistory": "مسح السجل",
+    "noResults": "لم نجد نتائج مطابقة لبحثك",
+    "allResults": "عرض كل النتائج"
+  },
+  "home": {
+    "flashDeals": "عروض الفلاش الحصرية",
+    "flashDealsEndsIn": "ينتهي العرض خلال:",
+    "featuredBrands": "تسوق حسب العلامة التجارية الرسمية",
+    "bestSellers": "الأكثر مبيعاً في مِداد",
+    "topCategories": "تصفح أهم الأقسام",
+    "whyJarir": "لماذا تتسوق من مِداد؟",
+    "viewAll": "عرض الكل"
+  },
+  "product": {
+    "inStock": "متوفر في المخزون",
+    "outOfStock": "نفد من المخزون",
+    "addToCart": "أضف إلى السلة",
+    "buyNow": "شراء فوري",
+    "specifications": "المواصفات والخصائص",
+    "reviews": "التقييمات والمراجعات",
+    "vatIncluded": "شامل ضريبة القيمة المضافة 15%",
+    "warranty": "الضمان",
+    "fastDelivery": "توصيل سريع متاح",
+    "clickAndCollect": "استلام مجاني من المعرض"
+  },
+  "cart": {
+    "title": "سلة التسوق",
+    "empty": "سلتك فارغة",
+    "subtotal": "المجموع الفرعي",
+    "estimatedTotal": "المجموع التقريبي",
+    "checkout": "إتمام الطلب",
+    "continueShopping": "مواصلة التسوق",
+    "clear": "إفراغ السلة"
+  },
+  "checkout": {
+    "title": "إتمام الطلب",
+    "customerInfo": "بيانات العميل",
+    "deliveryAddress": "عنوان التوصيل",
+    "paymentMethod": "طريقة الدفع",
+    "placeOrder": "تأكيد الطلب"
+  },
+  "footer": {
+    "crNumber": "سجل تجاري: 1010032264",
+    "vatNumber": "الرقم الضريبي: 300056289500003",
+    "businessCenter": "موثق لدى المركز السعودي للأعمال",
+    "rights": "جميع الحقوق محفوظة لمتجر مِداد © 2026"
+  }
+}

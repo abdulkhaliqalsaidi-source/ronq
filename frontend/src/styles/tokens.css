@@ -1,0 +1,141 @@
+/**
+ * Midad (مداد) Design Tokens
+ * Premium, modern retail identity combining Knowledge & Technology
+ */
+
+:root {
+  /* Midad Brand Colors */
+  --midad-primary: #0D2240;        /* Royal Ink Navy */
+  --midad-primary-hover: #08162b;
+  --midad-primary-light: #f0f7ff;
+  --midad-primary-border: #d0e6ff;
+
+  --midad-cyan: #0096C7;           /* Cyber Cyan */
+  --midad-cyan-hover: #0077B6;
+  --midad-cyan-light: #e0f7fa;
+  --midad-cyan-border: #b2ebf2;
+
+  --midad-navy: #0D2240;
+  --midad-navy-light: #15365E;
+  --midad-navy-subtle: #f0f4f9;
+
+  /* Jarir Official Brand Colors */
+  --jarir-primary: #D4070E;        /* Jarir Signature Red */
+  --jarir-primary-hover: #b8050b;
+  --jarir-primary-light: #fef2f2;
+  --jarir-primary-border: #fecaca;
+
+  --jarir-navy: #1A2330;           /* Jarir Retail Navy */
+  --jarir-navy-light: #243042;
+  --jarir-navy-subtle: #f8fafc;
+
+  /* Neutrals */
+  --jarir-text: #0D2240;
+  --jarir-text-secondary: #475569;
+  --jarir-text-muted: #64748B;
+  --jarir-text-light: #94A3B8;
+
+  --jarir-bg: #f8fafc;
+  --jarir-card-bg: #ffffff;
+  --jarir-border: #e2e8f0;
+  --jarir-border-light: #f1f5f9;
+
+  /* Accents */
+  --jarir-green: #059669;
+  --jarir-green-bg: #ecfdf5;
+  --jarir-amber: #d97706;
+  --jarir-amber-bg: #fffbeb;
+  --jarir-blue: #0096C7;
+  --jarir-blue-bg: #e0f7fa;
+
+  /* Typography */
+  --jarir-font: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Radii - Refined Modern Aesthetic */
+  --jarir-radius-sm: 4px;
+  --jarir-radius-md: 6px;
+  --jarir-radius-lg: 8px;
+  --jarir-radius-pill: 9999px;
+
+  /* Shadows */
+  --jarir-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --jarir-shadow-md: 0 4px 6px -1px rgba(13, 34, 64, 0.08), 0 2px 4px -2px rgba(13, 34, 64, 0.04);
+
+  /* Container */
+  --jarir-max-width: 1240px;
+}
+
+/* Global utility classes */
+.site-container {
+  width: 100%;
+  max-width: var(--jarir-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.jarir-card {
+  background: var(--jarir-card-bg);
+  border: 1px solid var(--jarir-border);
+  border-radius: var(--jarir-radius-md);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jarir-card-hover:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--jarir-shadow-md);
+}
+
+.jarir-btn-primary {
+  background-color: var(--midad-cyan) !important;
+  color: #ffffff !important;
+  border-radius: var(--jarir-radius-md) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+.jarir-btn-primary:hover {
+  background-color: var(--midad-cyan-hover) !important;
+}
+
+.jarir-btn-outline {
+  border: 1px solid #cbd5e1 !important;
+  color: var(--jarir-navy) !important;
+  border-radius: var(--jarir-radius-md) !important;
+  font-weight: 600 !important;
+}
+
+.jarir-btn-outline:hover {
+  border-color: var(--midad-cyan) !important;
+  color: var(--midad-cyan) !important;
+  background-color: var(--jarir-bg) !important;
+}
+
+/* VAT badge */
+.vat-badge {
+  font-size: 0.75rem;
+  color: var(--jarir-text-muted);
+  font-weight: normal;
+  display: inline-block;
+  margin-right: 4px;
+}
+
+/* Brand Helpers */
+.text-jarir-red {
+  color: #D4070E !important;
+}
+.bg-jarir-red {
+  background-color: #D4070E !important;
+}
+.text-midad-cyan {
+  color: #0096C7 !important;
+}
+.bg-midad-navy {
+  background-color: #1A2330 !important;
+}
+
+/* Prevent sticky header from intercepting focused/scrolled inputs */
+input, select, textarea, .v-field, .jarir-card, .v-input {
+  scroll-margin-top: 110px;
+}
