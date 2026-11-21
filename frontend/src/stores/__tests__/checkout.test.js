@@ -61,7 +61,7 @@ describe('useCheckoutStore', () => {
     const checkoutStore = useCheckoutStore()
 
     catalogStore.storeSettings = {
-      store_name: 'مكتبة جرير',
+      store_name: 'مكتبة مداد',
       whatsapp_number: '966920000089',
       currency: 'SAR',
     }
@@ -76,7 +76,7 @@ describe('useCheckoutStore', () => {
       region: 'منطقة الرياض',
       postal_code: '12345',
       address_text: 'طريق الملك فهد، حي المروج',
-      landmark: 'بجانب معرض جرير',
+      landmark: 'بجانب معرض مداد',
       payment_method_name: 'الدفع عند الاستلام',
       items: [
         { product_name: 'آيباد أبل برو 11 بوصة M4', quantity: 1, unit_price: '4199.00' },

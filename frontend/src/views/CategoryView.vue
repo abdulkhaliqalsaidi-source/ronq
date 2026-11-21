@@ -141,13 +141,11 @@
     </div>
 
     <!-- Mobile Filter Drawer -->
-    <v-navigation-drawer
+    <v-bottom-sheet
       v-model="mobileFilterDrawer"
-      location="bottom"
-      temporary
-      style="height: 80vh;"
+      class="d-lg-none"
     >
-      <div class="pa-4">
+      <v-card rounded="t-xl" class="pa-4" style="max-height: 80vh; overflow-y: auto;">
         <div class="d-flex justify-space-between align-center mb-3">
           <h3 class="text-subtitle-1 font-weight-black text-navy mb-0">تصفية النتائج</h3>
           <v-btn icon="mdi-close" variant="text" size="small" @click="mobileFilterDrawer = false" />
@@ -175,8 +173,8 @@
         >
           تطبيق الفلاتر
         </v-btn>
-      </div>
-    </v-navigation-drawer>
+      </v-card>
+    </v-bottom-sheet>
   </main>
 </template>
 
@@ -205,7 +203,7 @@ const pageTitle = computed(() =>
   collection.value?.title ||
   (listingBrand.value ? `منتجات ${listingBrand.value.toUpperCase()}` : null) ||
   category.value?.name ||
-  (categorySlug.value === 'all' ? 'جميع المنتجات' : 'منتجات جرير')
+  (categorySlug.value === 'all' ? 'جميع المنتجات' : 'منتجات مداد')
 )
 
 const listing = useCatalogListing({

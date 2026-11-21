@@ -34,8 +34,8 @@
     <div class="product-info">
       <router-link :to="`/product/${product.slug}`" class="product-name">{{ product.name }}</router-link>
       <div class="product-prices">
-        <strong>{{ formatPrice(product.price) }}</strong>
         <del v-if="product.compare_at_price">{{ formatPrice(product.compare_at_price) }}</del>
+        <strong>{{ formatPrice(product.price) }}</strong>
       </div>
       <button
         class="add-to-cart"
@@ -97,7 +97,7 @@ function toggleCompare() {
 </script>
 
 <style scoped>
-.jarir-product-card { min-width: 0; display: flex; flex-direction: column; border: 1px solid #e5e7eb; background: #fff; }
+.jarir-product-card { min-width: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e5e7eb; background: #fff; }
 .product-photo { position: relative; height: 195px; padding: 15px; background: #fff; }
 .product-photo-link { width: 100%; height: 100%; display: grid; place-items: center; }
 .product-photo img { width: 100%; height: 100%; object-fit: contain; }
@@ -132,9 +132,9 @@ function toggleCompare() {
 .product-info { min-height: 145px; display: flex; flex: 1; flex-direction: column; gap: 9px; padding: 12px 13px 13px; border-top: 1px solid #f1f2f4; }
 .product-name { min-height: 40px; display: -webkit-box; overflow: hidden; color: #273444; text-decoration: none; font-size: 13px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .product-name:hover { color: var(--jarir-red); }
-.product-prices { display: flex; align-items: baseline; gap: 9px; }
-.product-prices strong { color: var(--jarir-red); font-size: 17px; }
-.product-prices del { color: #7c889b; font-size: 12px; }
+.product-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.product-prices strong { color: var(--jarir-red); font-size: 15px; white-space: nowrap; }
+.product-prices del { color: #7c889b; font-size: 12px; white-space: nowrap; }
 .add-to-cart { min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: auto; border: 1px solid var(--jarir-red); color: var(--jarir-red); background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
 .add-to-cart:hover:not(:disabled) { color: #fff; background: var(--jarir-red); }
 .add-to-cart:disabled { border-color: #d9dde4; color: #7c889b; background: #f3f4f6; cursor: not-allowed; }

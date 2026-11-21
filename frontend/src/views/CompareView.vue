@@ -57,7 +57,7 @@
         to="/category/all"
         prepend-icon="mdi-magnify"
       >
-        تصفح كتالوج جرير
+        تصفح كتالوج مداد
       </v-btn>
     </div>
 
@@ -96,12 +96,12 @@
                     {{ item.name }}
                   </router-link>
 
-                  <div class="product-pricing mb-3">
+                  <div class="product-pricing d-flex align-baseline justify-center flex-wrap ga-2 mb-3">
+                    <span v-if="item.compare_at_price" class="old-price text-caption text-grey text-decoration-line-through">
+                      {{ formatPrice(item.compare_at_price) }}
+                    </span>
                     <span class="price text-h6 font-weight-black text-jarir-red">
                       {{ formatPrice(item.price) }}
-                    </span>
-                    <span v-if="item.compare_at_price" class="old-price text-caption text-grey text-decoration-line-through ms-2">
-                      {{ formatPrice(item.compare_at_price) }}
                     </span>
                   </div>
 
@@ -167,7 +167,7 @@
               <td class="spec-label-col">الضمان</td>
               <td v-for="item in compareStore.items" :key="item.id" class="text-center py-3 text-caption text-grey-darken-2">
                 <v-icon size="16" color="#059669">mdi-shield-check</v-icon>
-                ضمان جرير سنتين
+                ضمان مداد سنتين
               </td>
             </tr>
 

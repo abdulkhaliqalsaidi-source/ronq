@@ -308,8 +308,8 @@ class Command(BaseCommand):
                     product=product,
                     defaults={
                         "isbn": f"978603{external_id.zfill(7)}",
-                        "author": "إصدارات مكتبة جرير",
-                        "publisher": "مكتبة جرير للنشر والترجمة",
+                        "author": "إصدارات مكتبة مداد",
+                        "publisher": "مكتبة مداد للنشر والترجمة",
                         "language": "العربية",
                         "pages_count": 320,
                         "cover_type": "غلاف ورقي",
@@ -326,7 +326,7 @@ class Command(BaseCommand):
                     "price": Decimal("55.00"),
                     "compare_at_price": Decimal("65.00"),
                     "author": "تشارلز دويج",
-                    "publisher": "مكتبة جرير",
+                    "publisher": "مكتبة مداد",
                     "isbn": "9786035038898",
                     "pages": 390,
                 },
@@ -336,7 +336,7 @@ class Command(BaseCommand):
                     "price": Decimal("48.00"),
                     "compare_at_price": Decimal("58.00"),
                     "author": "روبرت كيوساكي",
-                    "publisher": "مكتبة جرير",
+                    "publisher": "مكتبة مداد",
                     "isbn": "9786035038904",
                     "pages": 336,
                 },
@@ -346,7 +346,7 @@ class Command(BaseCommand):
                     "price": Decimal("60.00"),
                     "compare_at_price": None,
                     "author": "د. يوسف الحسني",
-                    "publisher": "مكتبة جرير",
+                    "publisher": "مكتبة مداد",
                     "isbn": "9786035038911",
                     "pages": 288,
                 },
@@ -366,7 +366,7 @@ class Command(BaseCommand):
                         "item_type": Product.ItemType.BOOK,
                         "sku": f"JR-BOOK-{b_item['slug'][:10]}",
                         "barcode": b_item["isbn"],
-                        "description": f"أحد أكثر الكتب مبيعاً في مكتبة جرير: {b_item['name']}",
+                        "description": f"أحد أكثر الكتب مبيعاً في مكتبة مداد: {b_item['name']}",
                     },
                 )
                 BookMetadata.objects.update_or_create(
@@ -428,7 +428,7 @@ class Command(BaseCommand):
                 HeroBanner.objects.update_or_create(
                     id=idx,
                     defaults={
-                        "title": clean_title or f"عروض جرير الترويجية {idx}",
+                        "title": clean_title or f"عروض مداد الترويجية {idx}",
                         "subtitle": "عروض وخصومات حصرية بأفضل الأسعار وبضمان سنتين",
                         "image_desktop": img_path,
                         "image_mobile": img_path,
@@ -444,7 +444,7 @@ class Command(BaseCommand):
                 title="من نحن",
                 title_en="About Us",
                 slug="about-us",
-                content="مكتبة جرير هي الوجهة الأولى في المملكة العربية السعودية للكتب، الأجهزة الإلكترونية، واللوازم المدرسية والمكتبية منذ أكثر من 40 عاماً.",
+                content="مكتبة مداد هي الوجهة الأولى في المملكة العربية السعودية للكتب، الأجهزة الإلكترونية، واللوازم المدرسية والمكتبية منذ أكثر من 40 عاماً.",
                 is_published=True,
             )
             StaticPage.objects.create(
@@ -478,13 +478,13 @@ class Command(BaseCommand):
             FAQItem.objects.create(
                 category="الضمان",
                 question="كيف أستفيد من ضمان الأجهزة؟",
-                answer="يمكنك زيارة أي من فروع مكتبة جرير وتقديم فاتورة الشراء الإلكترونية، أو التوجه مباشرة لمركز صيانة الوكيل.",
+                answer="يمكنك زيارة أي من فروع مكتبة مداد وتقديم فاتورة الشراء الإلكترونية، أو التوجه مباشرة لمركز صيانة الوكيل.",
                 sort_order=3,
             )
 
         # 7. Core Settings
         settings = StoreSettings.get_solo()
-        settings.store_name = "مكتبة جرير"
+        settings.store_name = "مكتبة مداد"
         settings.primary_color = "#D4070E"
         settings.secondary_color = "#1A2330"
         settings.currency = "SAR"

@@ -75,7 +75,7 @@ def make_order_payload(zone, payment_method, product, quantity=1, **kwargs):
         "postal_code": "12345",
         "zone_id": zone.pk,
         "address_text": "طريق الملك فهد، حي المروج",
-        "landmark": "بجانب معرض جرير",
+        "landmark": "بجانب معرض مداد",
         "payment_method_id": payment_method.pk,
         "items": [{"product_id": product.pk, "quantity": quantity}],
     }

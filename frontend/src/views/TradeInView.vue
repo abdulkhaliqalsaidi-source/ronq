@@ -15,7 +15,7 @@
         </div>
         <h1 class="text-h4 text-md-h3 font-weight-black mb-3">استبدل جهازك القديم بجديد فوراً</h1>
         <p class="text-subtitle-1 text-grey-lighten-2 max-w-700 mb-0">
-          قيّم جهازك الذكي الحالي بدقائق واحصل على قسيمة خصم مباشرة تُطبّق على مشترياتك في جميع معارض مِداد أو أونلاين.
+          قيّم جهازك الذكي الحالي بدقائق واحصل على قسيمة خصم مباشرة تُطبّق على مشترياتك عبر المتجر الإلكتروني.
         </p>
       </div>
     </section>
@@ -39,7 +39,7 @@
       <div class="step-card">
         <div class="step-number">3</div>
         <div>
-          <h3 class="text-subtitle-2 font-weight-black text-navy mb-1">زر أقرب معرض جرير</h3>
+          <h3 class="text-subtitle-2 font-weight-black text-navy mb-1">زر أقرب معرض مداد</h3>
           <p class="text-caption text-grey-darken-1 mb-0">سلّم جهازك لأخصائي المعرض واستبدله بأي منتج تريده فوراً.</p>
         </div>
       </div>
@@ -192,17 +192,8 @@
             <div class="font-mono text-caption mt-1" dir="ltr">{{ quote.quote_number }}</div>
           </div>
 
-          <v-btn
-            to="/branches"
-            color="#1A2330"
-            variant="flat"
-            block
-            class="text-white font-weight-bold rounded-0 mb-2"
-          >
-            عرض أقرب معرض مِداد إليك
-          </v-btn>
           <p class="text-caption text-grey-darken-1 text-center mb-0">
-            * السعر نهائي بعد الفحص الفني لجهازك في قسم خدمة العملاء بالمعرض.
+            * السعر نهائي بعد الفحص الفني لجهازك عبر فريق خدمة العملاء.
           </p>
         </div>
 
@@ -212,7 +203,7 @@
             <li>يجب إيقاف تشغيل ميزة العثور على جهازي (Find My iPhone / Google FRP) قبل الفحص.</li>
             <li>يجب عمل نسخة احتياطية لبياناتك الشخصية ومسح الجهاز تماماً.</li>
             <li>يشترط إبراز الهوية الوطنية أو الإقامة سارية المفعول لصاحب الجهاز.</li>
-            <li>تُمنح القسيمة كخصم فوري على الفاتورة في أي معرض من معارض مِداد.</li>
+            <li>تُمنح القسيمة كخصم فوري على فاتورتك عند الشراء عبر المتجر.</li>
           </ul>
           <v-divider class="my-4" />
           <div class="d-flex align-center gap-2 text-caption text-grey-darken-1">

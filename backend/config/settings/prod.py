@@ -1,5 +1,5 @@
 """
-Production settings for مكتبة جرير (Jarir Bookstore) platform.
+Production settings for مكتبة مداد (Jarir Bookstore) platform.
 Enforces strict HTTPS, secure cookies, HSTS, Redis caching, and CSRF protection.
 """
 from decouple import config, Csv

@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
             name='Shipment',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('carrier', models.CharField(choices=[('aramex', 'أرامكس (Aramex)'), ('smsa', 'سمسا إكسبريس (SMSA Express)'), ('spl', 'سبل - البريد السعودي (SPL)'), ('jarir_fleet', 'أسطول جرير الخاص')], default='jarir_fleet', max_length=30, verbose_name='شركة الشحن')),
+                ('carrier', models.CharField(choices=[('aramex', 'أرامكس (Aramex)'), ('smsa', 'سمسا إكسبريس (SMSA Express)'), ('spl', 'سبل - البريد السعودي (SPL)'), ('jarir_fleet', 'أسطول مداد الخاص')], default='jarir_fleet', max_length=30, verbose_name='شركة الشحن')),
                 ('tracking_number', models.CharField(db_index=True, max_length=80, unique=True, verbose_name='رقم التتبع')),
                 ('label_url', models.URLField(blank=True, verbose_name='رابط بوليصة الشحن (PDF)')),
                 ('status', models.CharField(choices=[('manifested', 'تم إصدار البوليصة'), ('picked_up', 'تم استلام الطرد من المستودع'), ('in_transit', 'في الطريق بين المدن'), ('out_for_delivery', 'خرج للتسليم مع المندوب'), ('delivered', 'تم التسليم بنجاح'), ('failed', 'تعذر التسليم')], default='manifested', max_length=30, verbose_name='حالة الشحنة')),
@@ -40,7 +40,7 @@ class Migration(migrations.Migration):
                 ('quantity', models.PositiveIntegerField(default=0, verbose_name='الكمية المتوفرة بالمعرض')),
                 ('shelf_location', models.CharField(blank=True, max_length=60, verbose_name='موقع الرف في المعرض')),
                 ('updated_at', models.DateTimeField(auto_now=True)),
-                ('branch', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='inventory_items', to='core.storebranch', verbose_name='معرض جرير')),
+                ('branch', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='inventory_items', to='core.storebranch', verbose_name='معرض مداد')),
                 ('product', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='branch_inventories', to='catalog.product', verbose_name='المنتج')),
                 ('variant', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, to='catalog.productvariant', verbose_name='الخيار (المتغير)')),
             ],

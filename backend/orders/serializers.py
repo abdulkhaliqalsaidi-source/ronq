@@ -32,9 +32,8 @@ class CreateOrderSerializer(serializers.Serializer):
     payment_method_id = serializers.IntegerField()
     coupon_code = serializers.CharField(max_length=50, required=False, allow_blank=True, default="")
     fulfillment_type = serializers.ChoiceField(
-        choices=["delivery", "pickup"], required=False, default="delivery"
+        choices=["delivery"], required=False, default="delivery"
     )
-    pickup_branch_id = serializers.IntegerField(required=False, allow_null=True, default=None)
     items = OrderItemInputSerializer(many=True, min_length=1)
     notes = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
     location_lat = serializers.DecimalField(
@@ -89,7 +88,6 @@ class OrderSerializer(serializers.ModelSerializer):
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     zone_name = serializers.CharField(source="zone.name", read_only=True)
     payment_method_name = serializers.CharField(source="payment_method.name", read_only=True)
-    pickup_branch_name = serializers.CharField(source="pickup_branch.name", read_only=True, default="")
 
     class Meta:
         model = Order
@@ -97,7 +95,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "number", "customer_name", "phone", "zone_name",
             "country_code", "city", "region", "postal_code", "currency_code",
             "address_text", "landmark", "payment_method_name",
-            "fulfillment_type", "pickup_branch_name", "pickup_pin",
+            "fulfillment_type",
             "subtotal", "discount_amount", "coupon_code", "vat_amount", "delivery_fee", "total",
             "status", "status_display", "payment_status", "notes", "created_at", "items",
         ]

@@ -1,5 +1,5 @@
 """
-Django base settings for Jarir Bookstore (مكتبة جرير) e-commerce platform.
+Django base settings for Jarir Bookstore (مكتبة مداد) e-commerce platform.
 Split into: base (this file) → dev.py → prod.py
 All secrets come from environment variables via python-decouple.
 """
@@ -55,6 +55,7 @@ LOCAL_APPS = [
     "repairs",
     "b2b",
     "analytics",
+    "admin_api",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

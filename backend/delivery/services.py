@@ -8,7 +8,7 @@ from typing import Any
 from django.db import transaction
 from orders.models import Order
 from .carriers import get_carrier
-from .models import BranchInventory, Shipment
+from .models import Shipment
 
 
 @transaction.atomic
@@ -35,23 +35,3 @@ def create_shipment_for_order(
         },
     )
     return shipment
-
-
-@transaction.atomic
-def set_branch_product_stock(
-    *,
-    branch_id: int,
-    product_id: int,
-    quantity: int,
-    shelf_location: str = "",
-) -> BranchInventory:
-    """Updates physical store inventory for Click & Collect."""
-    inv, _ = BranchInventory.objects.update_or_create(
-        branch_id=branch_id,
-        product_id=product_id,
-        defaults={
-            "quantity": quantity,
-            "shelf_location": shelf_location,
-        },
-    )
-    return inv

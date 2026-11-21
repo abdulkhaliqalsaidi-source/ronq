@@ -32,7 +32,7 @@ class MoyasarGateway(BasePaymentGateway):
                 "publishable_key": getattr(settings, "MOYASAR_PUBLISHABLE_KEY", "pk_test_sample"),
                 "amount": amount_halalas,
                 "currency": "SAR",
-                "description": f"دفع طلب مكتبة جرير #{order.number}",
+                "description": f"دفع طلب مكتبة مداد #{order.number}",
                 "callback_url": return_url,
             },
         )

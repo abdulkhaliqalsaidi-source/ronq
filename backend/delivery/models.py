@@ -105,45 +105,12 @@ class Courier(models.Model):
         return f"{self.name} ({self.phone})"
 
 
-class BranchInventory(models.Model):
-    branch = models.ForeignKey(
-        "core.StoreBranch",
-        on_delete=models.CASCADE,
-        related_name="inventory_items",
-        verbose_name="معرض جرير",
-    )
-    product = models.ForeignKey(
-        "catalog.Product",
-        on_delete=models.CASCADE,
-        related_name="branch_inventories",
-        verbose_name="المنتج",
-    )
-    variant = models.ForeignKey(
-        "catalog.ProductVariant",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        verbose_name="الخيار (المتغير)",
-    )
-    quantity = models.PositiveIntegerField("الكمية المتوفرة بالمعرض", default=0)
-    shelf_location = models.CharField("موقع الرف في المعرض", max_length=60, blank=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        verbose_name = "مخزون فرع"
-        verbose_name_plural = "مخزون الفروع (Omnichannel Inventory)"
-        unique_together = ("branch", "product", "variant")
-
-    def __str__(self):
-        return f"{self.branch.name} — {self.product.name}: {self.quantity} متوفر"
-
-
 class Shipment(models.Model):
     class Carrier(models.TextChoices):
         ARAMEX = "aramex", "أرامكس (Aramex)"
         SMSA = "smsa", "سمسا إكسبريس (SMSA Express)"
         SPL = "spl", "سبل - البريد السعودي (SPL)"
-        JARIR_FLEET = "jarir_fleet", "أسطول جرير الخاص"
+        JARIR_FLEET = "jarir_fleet", "أسطول مداد الخاص"
 
     class Status(models.TextChoices):
         MANIFESTED = "manifested", "تم إصدار البوليصة"

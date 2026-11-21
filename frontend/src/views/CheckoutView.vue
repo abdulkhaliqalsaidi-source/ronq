@@ -54,40 +54,11 @@
           <div class="jarir-card pa-5 bg-white mb-4">
             <div class="d-flex align-center gap-2 mb-3 pb-2 border-b">
               <span class="step-num bg-navy text-white">2</span>
-              <h2 class="text-subtitle-1 font-weight-black text-navy mb-0">طريقة الاستلام والتوصيل</h2>
-            </div>
-
-            <!-- Fulfillment Toggle: Delivery vs Branch Pickup -->
-            <div class="fulfillment-selector d-flex gap-3 mb-4">
-              <button
-                type="button"
-                class="fulfillment-btn flex-1 pa-3 text-center jarir-card"
-                :class="{ active: form.fulfillment_type === 'delivery' }"
-                @click="form.fulfillment_type = 'delivery'"
-              >
-                <v-icon size="24" :color="form.fulfillment_type === 'delivery' ? '#0096C7' : '#6b7280'">
-                  mdi-truck-fast-outline
-                </v-icon>
-                <div class="font-weight-bold text-body-2 mt-1">توصيل للمنزل أو العمل</div>
-                <div class="text-caption text-grey">شحن سريع لجميع مدن المملكة</div>
-              </button>
-
-              <button
-                type="button"
-                class="fulfillment-btn flex-1 pa-3 text-center jarir-card"
-                :class="{ active: form.fulfillment_type === 'pickup' }"
-                @click="form.fulfillment_type = 'pickup'"
-              >
-                <v-icon size="24" :color="form.fulfillment_type === 'pickup' ? '#0096C7' : '#6b7280'">
-                  mdi-storefront-outline
-                </v-icon>
-                <div class="font-weight-bold text-body-2 mt-1">استلام من المعرض (مجاناً)</div>
-                <div class="text-caption text-success font-weight-bold">جاهز خلال ساعتين (67 فرعاً)</div>
-              </button>
+              <h2 class="text-subtitle-1 font-weight-black text-navy mb-0">بيانات التوصيل والعنوان</h2>
             </div>
 
             <!-- Delivery Details View -->
-            <div v-if="form.fulfillment_type === 'delivery'">
+            <div>
               <CheckoutDeliverySection
                 v-model:country-code="form.country_code"
                 v-model:city="form.city"
@@ -103,31 +74,6 @@
                 :is-loading="zonesLoading"
                 :required-rule="rules.required"
               />
-            </div>
-
-            <!-- Click & Collect Branch Picker View -->
-            <div v-else class="branch-pickup-section">
-              <div class="text-caption font-weight-bold text-navy mb-2">اختر معرض مِداد للاستلام:</div>
-              <v-select
-                v-model="form.pickup_branch_id"
-                :items="branchOptions"
-                item-title="title"
-                item-value="id"
-                density="compact"
-                variant="outlined"
-                placeholder="ابحث عن المعرض أو المدينة..."
-                :rules="[rules.requiredPickup]"
-                class="mb-3"
-              />
-              <div v-if="selectedBranchInfo" class="selected-branch-card pa-3 bg-grey-lighten-4 rounded-xs border">
-                <div class="font-weight-bold text-body-2 text-navy mb-1">{{ selectedBranchInfo.name }}</div>
-                <div class="text-caption text-grey-darken-2 mb-1">
-                  <v-icon size="14">mdi-map-marker</v-icon> {{ selectedBranchInfo.address || selectedBranchInfo.city }}
-                </div>
-                <div class="text-caption text-grey">
-                  <v-icon size="14">mdi-clock-outline</v-icon> ساعات العمل: السبت - الخميس: 9:00 ص - 11:00 م | الجمعة: 4:00 م - 11:00 م
-                </div>
-              </div>
             </div>
           </div>
 
@@ -238,7 +184,7 @@
             <label class="custom-terms-label d-flex align-start gap-2 cursor-pointer mb-4">
               <input type="checkbox" v-model="agreeTerms" class="mt-1" />
               <span class="text-caption text-grey-darken-2">
-                أوافق على <router-link to="/customer-care" target="_blank" class="text-navy font-weight-bold">الشروط والأحكام</router-link> وسياسة الخصوصية لمكتبة جرير.
+                أوافق على <router-link to="/customer-care" target="_blank" class="text-navy font-weight-bold">الشروط والأحكام</router-link> وسياسة الخصوصية لمكتبة مداد.
               </span>
             </label>
 
@@ -310,30 +256,13 @@ const currency = computed(() => {
   return catalogStore.storeSettings?.currency || 'SAR'
 })
 
-// Branches options from store or json
-const branchOptions = computed(() => {
-  return (catalogStore.branches || []).map((b) => ({
-    id: b.id,
-    title: `${b.name} (${b.city})`,
-    ...b,
-  }))
-})
-
-const selectedBranchInfo = computed(() => {
-  return (catalogStore.branches || []).find((b) => b.id === form.pickup_branch_id) || null
-})
-
 const canSubmit = computed(() => {
   if (!agreeTerms.value) return false
-  if (form.fulfillment_type === 'delivery') {
-    return Boolean(checkoutStore.selectedZone) && !zonesLoading.value
-  }
-  return Boolean(form.pickup_branch_id)
+  return Boolean(checkoutStore.selectedZone) && !zonesLoading.value
 })
 
 const rules = {
   required: (value) => !!String(value ?? '').trim() || 'هذا الحقل مطلوب',
-  requiredPickup: (value) => !!value || 'يرجى اختيار فرع المعرض للاستلام',
   phone: (value) => {
     const isYe = form.country_code === 'YE'
     const msg = isYe
@@ -372,11 +301,6 @@ async function submit() {
     return
   }
 
-  // If pickup, ensure a dummy zone exists or the first valid zone is passed to satisfy backend FK
-  if (form.fulfillment_type === 'pickup' && !form.zone_id && catalogStore.zones.length > 0) {
-    form.zone_id = catalogStore.zones[0].id
-  }
-
   const order = await checkoutStore.submitOrder()
   if (order) router.push(`/order-success/${order.number}`)
 }
@@ -386,7 +310,6 @@ onMounted(async () => {
     loadZones(),
     paymentMethods.value.length === 0 ? catalogStore.fetchPaymentMethods() : Promise.resolve(),
     catalogStore.storeSettings ? Promise.resolve() : catalogStore.fetchStoreSettings(),
-    catalogStore.branches?.length ? Promise.resolve() : catalogStore.fetchBranches(),
   ]
   if (localStorage.getItem('jarir_auth_token')) {
     tasks.push(accountApi.getProfile().then(({ data }) => {

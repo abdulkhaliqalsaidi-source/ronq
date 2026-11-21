@@ -112,7 +112,7 @@ class TestExecutiveAnalytics:
             delivery_fee=Decimal("0.00"),
             vat_amount=Decimal("652.17"),
             total=Decimal("5000.00"),
-            fulfillment_type=Order.FulfillmentType.PICKUP,
+            fulfillment_type=Order.FulfillmentType.DELIVERY,
             status=OrderStatus.CONFIRMED,
         )
         OrderItem.objects.create(
@@ -134,8 +134,7 @@ class TestExecutiveAnalytics:
         assert data["kpis"]["cancellation_rate_percentage"] == 0.0
 
         assert "fulfillment_breakdown" in data
-        assert data["fulfillment_breakdown"]["home_delivery"]["orders_count"] >= 1
-        assert data["fulfillment_breakdown"]["click_and_collect"]["orders_count"] >= 1
+        assert data["fulfillment_breakdown"]["home_delivery"]["orders_count"] >= 2
 
         assert len(data["top_selling_products"]) >= 1
         assert data["top_selling_products"][0]["product_name"] == prod.name

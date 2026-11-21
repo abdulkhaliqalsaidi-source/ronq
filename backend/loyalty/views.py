@@ -23,13 +23,13 @@ class JarirDiscountCardView(APIView):
 
         card = JarirDiscountCard.objects.filter(customer__phone__in=saudi_phone_variants(phone)).first()
         if not card:
-            return Response({"detail": "لا توجد بطاقة خصم جرير مسجلة لهذا الرقم"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"detail": "لا توجد بطاقة خصم مداد مسجلة لهذا الرقم"}, status=status.HTTP_404_NOT_FOUND)
 
         return Response(JarirDiscountCardSerializer(card).data, status=status.HTTP_200_OK)
 
     def post(self, request):
         phone = request.data.get("phone", "").strip()
-        name = request.data.get("name", "عميل جرير").strip()
+        name = request.data.get("name", "عميل مداد").strip()
         if not phone:
             return Response({"detail": "رقم الجوال مطلوب لإصدار البطاقة"}, status=status.HTTP_400_BAD_REQUEST)
 

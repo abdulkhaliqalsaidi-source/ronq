@@ -19,7 +19,7 @@ class ReturnRequest(models.Model):
 
     class RefundMethod(models.TextChoices):
         ORIGINAL_PAYMENT = "original_payment", "نفس وسيلة الدفع الأصلية"
-        STORE_VOUCHER = "store_voucher", "قسيمة مشتريات إلكترونية من جرير"
+        STORE_VOUCHER = "store_voucher", "قسيمة مشتريات إلكترونية من مداد"
 
     number = models.CharField("رقم طلب الاسترجاع", max_length=20, unique=True, blank=True)
     order = models.ForeignKey(

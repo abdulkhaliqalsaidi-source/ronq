@@ -24,8 +24,7 @@ export const useCheckoutStore = defineStore('checkout', () => {
     zone_id: null,
     address_text: '',
     landmark: '',
-    fulfillment_type: 'delivery', // 'delivery' or 'pickup'
-    pickup_branch_id: null,
+    fulfillment_type: 'delivery',
     payment_method_id: null,
     notes: '',
     location_lat: null,
@@ -45,7 +44,6 @@ export const useCheckoutStore = defineStore('checkout', () => {
   )
 
   const deliveryFee = computed(() => {
-    if (form.value.fulfillment_type === 'pickup') return 0
     return selectedZone.value ? Number(selectedZone.value.delivery_fee) : 0
   })
 
@@ -84,10 +82,9 @@ export const useCheckoutStore = defineStore('checkout', () => {
         region: form.value.region,
         postal_code: form.value.postal_code,
         zone_id: form.value.zone_id,
-        address_text: form.value.address_text || (form.value.fulfillment_type === 'pickup' ? 'استلام من المعرض' : ''),
+        address_text: form.value.address_text,
         landmark: form.value.landmark,
-        fulfillment_type: form.value.fulfillment_type,
-        pickup_branch_id: form.value.pickup_branch_id,
+        fulfillment_type: 'delivery',
         coupon_code: cartStore.appliedCoupon?.code || '',
         payment_method_id: form.value.payment_method_id,
         notes: form.value.notes,
@@ -181,7 +178,6 @@ export const useCheckoutStore = defineStore('checkout', () => {
       address_text: '',
       landmark: '',
       fulfillment_type: 'delivery',
-      pickup_branch_id: null,
       payment_method_id: null,
       notes: '',
       location_lat: null,

@@ -79,10 +79,10 @@ def detect_abandoned_carts_and_notify() -> int:
             recipient=order.phone,
             channel=NotificationChannel.SMS,
             content=(
-                f"عزيزنا العميل في مكتبة جرير، سلتك بانتظارك! أكمل طلبك رقم {order.number} "
+                f"عزيزنا العميل في مكتبة مداد، سلتك بانتظارك! أكمل طلبك رقم {order.number} "
                 f"بمبلغ {order.total} ر.س قبل نفاد الكمية. https://jarir.com/track?number={order.number}"
             ),
-            subject="سلتك في انتظارك في مكتبة جرير",
+            subject="سلتك في انتظارك في مكتبة مداد",
             metadata={
                 "order_number": order.number,
                 "type": "abandoned_cart_reminder",

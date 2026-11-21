@@ -20,7 +20,6 @@ class FulfillmentStatsSerializer(serializers.Serializer):
 
 class FulfillmentBreakdownSerializer(serializers.Serializer):
     home_delivery = FulfillmentStatsSerializer()
-    click_and_collect = FulfillmentStatsSerializer()
 
 
 class TopProductSerializer(serializers.Serializer):

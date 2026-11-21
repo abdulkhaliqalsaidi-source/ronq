@@ -1,7 +1,6 @@
 from rest_framework import serializers
 from .models import (
     NewsletterSubscriber,
-    StoreBranch,
     StoreSettings,
     TaxClass,
     HeroBanner,
@@ -15,8 +14,10 @@ class StoreSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = StoreSettings
         fields = [
-            "store_name", "logo", "primary_color", "secondary_color",
+            "store_name", "tagline", "logo", "favicon",
+            "primary_color", "secondary_color", "accent_color",
             "whatsapp_number", "currency", "usd_rate", "return_policy",
+            "operating_country", "tax_note", "footer_description",
             "enable_delivery", "enable_wallet_payment",
         ]
 
@@ -39,12 +40,6 @@ class NewsletterSubscriptionSerializer(serializers.ModelSerializer):
             subscriber.is_active = True
             subscriber.save(update_fields=["is_active"])
         return subscriber
-
-
-class StoreBranchSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = StoreBranch
-        fields = ["id", "name", "city", "address", "phone", "opening_hours", "map_url", "latitude", "longitude"]
 
 
 class TaxClassSerializer(serializers.ModelSerializer):

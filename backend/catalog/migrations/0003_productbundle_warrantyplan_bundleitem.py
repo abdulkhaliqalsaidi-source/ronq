@@ -34,7 +34,7 @@ class Migration(migrations.Migration):
             name='WarrantyPlan',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=150, verbose_name='اسم باقة الضمان (مثال: حماية جرير الشاملة)')),
+                ('name', models.CharField(max_length=150, verbose_name='اسم باقة الضمان (مثال: حماية مداد الشاملة)')),
                 ('duration_months', models.PositiveSmallIntegerField(default=24, verbose_name='مدة الضمان بالأشهر')),
                 ('price', models.DecimalField(decimal_places=2, max_digits=10, verbose_name='سعر باقة الضمان')),
                 ('coverage_details', models.TextField(verbose_name='تفاصيل التغطية (كسر الشاشة، السوائل، صيانة مجانية)')),

@@ -16,23 +16,8 @@
         <div class="text-caption text-grey-darken-1 mb-1 font-weight-bold">رقم الطلب الرسمي</div>
         <div class="text-h4 font-weight-black text-jarir-red letter-spacing-1">{{ orderNumber }}</div>
         <div class="text-caption text-grey-darken-2 mt-2">
-          احتفظ برقم الطلب لتتبع شحنتك أو للاستفسار لدى خدمة العملاء أو عند الاستلام من المعرض.
+          احتفظ برقم الطلب لتتبع شحنتك أو للاستفسار لدى خدمة العملاء.
         </div>
-      </div>
-
-      <!-- Branch Pickup PIN Box (if Click & Collect) -->
-      <div v-if="isPickup || pickupPin" class="pickup-pin-card jarir-card pa-5 mb-6 bg-amber-lighten-5 border-amber">
-        <div class="d-flex align-center justify-center gap-2 mb-2">
-          <v-icon size="24" color="#d97706">mdi-storefront</v-icon>
-          <span class="text-subtitle-2 font-weight-black text-navy">رمز استلام الطلب من المعرض (PIN)</span>
-        </div>
-        <div class="pickup-pin-number text-h3 font-weight-black text-navy letter-spacing-2 my-2">
-          {{ pickupPin || '—' }}
-        </div>
-        <p class="text-caption text-grey-darken-3 mb-0">
-          المعرض المختار: <strong>{{ pickupBranchName || 'معرض مِداد الرئيسي' }}</strong>.<br />
-          يُرجى إبراز هذا الرمز مع الهوية الوطنية / الإقامة لموظف الكاشير عند الاستلام.
-        </p>
       </div>
 
       <!-- ZATCA Phase 1 Tax Invoice Preview -->
@@ -110,7 +95,7 @@
 
         <!-- Continue Shopping -->
         <v-btn variant="text" color="grey-darken-2" to="/category/all" id="continue-shopping-btn">
-          مواصلة التسوق في كتالوج جرير
+          مواصلة التسوق في كتالوج مداد
         </v-btn>
       </div>
     </div>
@@ -135,10 +120,6 @@ const invoice = ref(null)
 const order = computed(() => {
   return checkoutStore.completedOrder?.number === orderNumber.value ? checkoutStore.completedOrder : null
 })
-
-const isPickup = computed(() => order.value?.fulfillment_type === 'pickup')
-const pickupPin = computed(() => order.value?.pickup_pin || '')
-const pickupBranchName = computed(() => order.value?.pickup_branch_name || '')
 
 const whatsappLink = computed(() => {
   if (!order.value) return null

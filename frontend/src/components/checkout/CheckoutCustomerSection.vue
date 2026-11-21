@@ -1,4 +1,10 @@
 <script setup>
+import { computed } from 'vue'
+import { useCatalogStore } from '@/stores/catalog'
+
+const catalogStore = useCatalogStore()
+const isYemenMode = computed(() => catalogStore.storeSettings?.operating_country === 'YE')
+
 const customerName = defineModel('customerName', { type: String, required: true });
 const phone = defineModel('phone', { type: String, required: true });
 
@@ -24,8 +30,8 @@ defineProps({
     <v-text-field
       v-model="phone"
       label="رقم الهاتف بصيغته الدولية"
-      placeholder="+12025550123"
-      hint="أضف رمز الدولة، مثل ‎+966 أو ‎+1. يقبل أرقام السعودية المحلية أيضاً."
+      :placeholder="isYemenMode ? '+9677XXXXXXXX' : '+9665XXXXXXXX'"
+      :hint="isYemenMode ? 'أدخل رقم الهاتف اليمني مع رمز الدولة ‎+967 أو الرقم المحلي.' : 'أضف رمز الدولة، مثل ‎+966 أو ‎+1. يقبل أرقام السعودية المحلية أيضاً.'"
       persistent-hint
       :rules="[requiredRule, phoneRule]"
       variant="outlined"

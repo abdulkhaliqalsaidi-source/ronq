@@ -101,16 +101,16 @@
 
         <!-- Pricing Line -->
         <div class="pricing-area jarir-card bg-grey-lighten-5 pa-4 mb-4">
-          <div class="d-flex align-baseline gap-3">
-            <strong class="text-h4 font-weight-black text-jarir-red">
-              {{ formatPrice(currentPrice) }}
-            </strong>
+          <div class="d-flex align-baseline flex-wrap ga-3">
             <del v-if="product.compare_at_price" class="text-body-1 text-grey">
               {{ formatPrice(product.compare_at_price) }}
             </del>
+            <strong class="text-h4 font-weight-black text-jarir-red">
+              {{ formatPrice(currentPrice) }}
+            </strong>
           </div>
-          <div class="text-caption text-grey-darken-1 mt-1">
-            شامل ضريبة القيمة المضافة 15% (فاتورة ضريبية رسمية متوافقة مع هيئة الزكاة والضريبة والجمارك)
+          <div v-if="priceTaxNote" class="text-caption text-grey-darken-1 mt-1">
+            {{ priceTaxNote }}
           </div>
           <div v-if="discountPercent" class="saving-chip text-caption font-weight-bold text-success mt-2">
             <v-icon size="14" color="#059669">mdi-tag-check</v-icon>
@@ -136,16 +136,18 @@
 
         <!-- Warranty Plan Options (Jarir Warranty Protection) -->
         <div class="warranty-selector mb-4">
-          <div class="text-caption font-weight-black text-navy mb-2">برنامج حماية وضمان جرير:</div>
+          <div class="text-caption font-weight-black text-navy mb-2">برنامج حماية وضمان مداد:</div>
           <div class="d-flex flex-column gap-2">
             <label class="warranty-option d-flex align-center gap-2 jarir-card pa-3 cursor-pointer" :class="{ selected: selectedWarranty === 'standard' }">
               <input type="radio" value="standard" v-model="selectedWarranty" />
               <div class="flex-1">
                 <div class="d-flex justify-space-between">
-                  <strong class="text-caption font-weight-bold text-navy">ضمان جرير 24 شهراً المصنعي</strong>
+                  <strong class="text-caption font-weight-bold text-navy">ضمان مداد 24 شهراً المصنعي</strong>
                   <span class="text-caption text-success font-weight-bold">مشمول مجاناً</span>
                 </div>
-                <div class="text-caption text-grey">صيانة معتمدة وقطع غيار أصلية عبر مراكز صيانة جرير في المملكة.</div>
+                <div class="text-caption text-grey">
+                  {{ isYemenMode ? 'صيانة معتمدة وقطع غيار أصلية عبر مراكز صيانة مداد المعتمدة.' : 'صيانة معتمدة وقطع غيار أصلية عبر مراكز صيانة مداد في المملكة.' }}
+                </div>
               </div>
             </label>
 
@@ -153,7 +155,7 @@
               <input type="radio" value="extended" v-model="selectedWarranty" />
               <div class="flex-1">
                 <div class="d-flex justify-space-between">
-                  <strong class="text-caption font-weight-bold text-navy">حماية جرير بلس (+سنة إضافية + ضد الكسر العرضي)</strong>
+                  <strong class="text-caption font-weight-bold text-navy">حماية مداد بلس (+سنة إضافية + ضد الكسر العرضي)</strong>
                   <span class="text-caption text-navy font-weight-bold">+ 149 ر.س</span>
                 </div>
                 <div class="text-caption text-grey">تغطية الأضرار العرضية وتمديد الضمان حتى 3 سنوات كاملة.</div>
@@ -164,25 +166,13 @@
 
         <!-- Stock Status & Quantity -->
         <div class="stock-status-box mb-4">
-          <div v-if="isInStock" class="stock-available d-flex align-center gap-2 text-success font-weight-bold text-body-2 mb-2">
+          <div v-if="isInStock" class="stock-available d-flex align-center gap-2 text-success font-weight-bold text-body-2 mb-3">
             <v-icon size="18" color="#059669">mdi-check-circle</v-icon>
-            متوفر في المستودع والمعارض (الكمية المتاحة: {{ availableStock }})
+            متوفر في المستودع (الكمية المتاحة: {{ availableStock }})
           </div>
-          <div v-else class="stock-unavailable d-flex align-center gap-2 text-error font-weight-bold text-body-2 mb-2">
+          <div v-else class="stock-unavailable d-flex align-center gap-2 text-error font-weight-bold text-body-2 mb-3">
             <v-icon size="18" color="#dc2626">mdi-close-circle</v-icon>
             نفدت الكمية من المستودع حالياً
-          </div>
-
-          <!-- Branch Availability Check Link -->
-          <div class="branch-check-link mb-3">
-            <button
-              type="button"
-              class="text-caption font-weight-bold text-navy check-branches-btn d-inline-flex align-center gap-1"
-              @click="showBranchModal = true"
-            >
-              <v-icon size="16" color="#D4070E">mdi-store-search-outline</v-icon>
-              <span>تحقق من التوفر في معارض جرير القريبة منك (67 فرعاً)</span>
-            </button>
           </div>
 
           <!-- Quantity Row (if in stock) -->
@@ -244,15 +234,8 @@
           <div class="d-flex align-center gap-3">
             <v-icon size="22" color="#D4070E">mdi-truck-fast-outline</v-icon>
             <div>
-              <strong class="text-caption font-weight-bold text-navy d-block">شحن سريع لجميع مدن المملكة</strong>
-              <span class="text-caption text-grey">توصيل خلال 1-3 أيام عمل مع إمكانية التتبع المباشر.</span>
-            </div>
-          </div>
-          <div class="d-flex align-center gap-3 border-t pt-2">
-            <v-icon size="22" color="#D4070E">mdi-storefront-outline</v-icon>
-            <div>
-              <strong class="text-caption font-weight-bold text-navy d-block">استلام مجاني من المعرض (Click & Collect)</strong>
-              <span class="text-caption text-grey">جاهز للاستلام خلال ساعتين من أقرب معرض من بين 67 فرعاً.</span>
+              <strong class="text-caption font-weight-bold text-navy d-block">شحن سريع وموثوق</strong>
+              <span class="text-caption text-grey">توصيل سريع مع إمكانية التتبع المباشر.</span>
             </div>
           </div>
           <div class="d-flex align-center gap-3 border-t pt-2">
@@ -411,13 +394,6 @@
       </div>
     </v-dialog>
 
-    <!-- Branch Availability Modal -->
-    <BranchAvailabilityModal
-      v-model="showBranchModal"
-      :product-id="product.id"
-      :product-name="product.name"
-    />
-
     <v-snackbar v-model="addedSnack" color="success" timeout="2500">
       تمت إضافة المنتج إلى سلة التسوق بنجاح
     </v-snackbar>
@@ -442,7 +418,6 @@ import { catalogApi } from '@/api'
 import ProductGrid from '@/components/catalog/ProductGrid.vue'
 import VariantSelector from '@/components/catalog/VariantSelector.vue'
 import ProductReviewsSection from '@/components/catalog/ProductReviewsSection.vue'
-import BranchAvailabilityModal from '@/components/catalog/BranchAvailabilityModal.vue'
 import { useCatalogStore } from '@/stores/catalog'
 import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
@@ -462,7 +437,6 @@ const loadingRelated = ref(false)
 const addedSnack = ref(false)
 const showLightbox = ref(false)
 const showNotifyDialog = ref(false)
-const showBranchModal = ref(false)
 const notifyContact = ref('')
 const selectedVariant = ref(null)
 const selectedWarranty = ref('standard')
@@ -487,6 +461,17 @@ const discountPercent = computed(() => {
   const oldPrice = Number(product.value?.compare_at_price)
   const price = Number(currentPrice.value)
   return oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0
+})
+
+const isYemenMode = computed(() => catalogStore.storeSettings?.operating_country === 'YE')
+
+const priceTaxNote = computed(() => {
+  const custom = catalogStore.storeSettings?.tax_note
+  if (custom) return custom
+  if (isYemenMode.value) {
+    return 'الأسعار بالعملة المعتمدة شاملة كافة الرسوم المعلنة'
+  }
+  return 'شامل ضريبة القيمة المضافة 15% (فاتورة ضريبية رسمية متوافقة مع هيئة الزكاة والضريبة والجمارك)'
 })
 
 const isBook = computed(() => {

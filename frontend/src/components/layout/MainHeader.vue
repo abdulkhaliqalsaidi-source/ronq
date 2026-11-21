@@ -11,12 +11,12 @@
       </button>
 
       <!-- Brand Logo -->
-      <router-link to="/" class="brand-logo" aria-label="متجر مِداد — الرئيسية">
+      <router-link to="/" class="brand-logo" :aria-label="`${storeName} — الرئيسية`">
         <div class="d-flex align-center gap-2">
-          <img src="/assets/midad/logo-mark.svg" alt="مِداد" class="logo-img" />
+          <img :src="storeLogo" :alt="storeName" class="logo-img" />
           <div class="brand-text d-none d-sm-block">
-            <div class="brand-name font-weight-black" style="color: #0D2240; font-size: 1.35rem; line-height: 1.1;">مِداد</div>
-            <div class="brand-tagline" style="color: #0096C7; font-size: 0.68rem; font-weight: 700;">منبع المعرفة والتقنية</div>
+            <div class="brand-name font-weight-black">{{ storeName }}</div>
+            <div class="brand-tagline">{{ storeTagline }}</div>
           </div>
         </div>
       </router-link>
@@ -87,8 +87,73 @@
         </div>
       </div>
 
-      <!-- Header actions (Account, Wishlist, Cart) -->
-      <div class="header-actions d-flex align-center gap-2 gap-sm-3">
+      <!-- Utility Links & Controls (moved from TopUtilityBar) + Header actions -->
+      <div class="header-actions d-flex align-center gap-1 gap-sm-2">
+        <!-- Quick Service Links (Desktop) -->
+        <router-link class="header-action d-none d-lg-flex" to="/track" :title="$t('nav.trackOrder')">
+          <v-icon size="20">mdi-truck-delivery-outline</v-icon>
+          <span class="action-label">{{ $t('nav.trackOrder') }}</span>
+        </router-link>
+
+        <router-link class="header-action d-none d-lg-flex" to="/customer-care" :title="$t('nav.customerCare')">
+          <v-icon size="20">mdi-headset</v-icon>
+          <span class="action-label">{{ $t('nav.customerCare') }}</span>
+        </router-link>
+
+        <!-- Country Selector -->
+        <div
+          v-if="isSingleCountryMode"
+          class="header-utility-pill d-none d-sm-inline-flex align-center ga-1"
+          :title="`${currentCountry.name} (${currentCountry.currency})`"
+        >
+          <span>{{ currentCountry.flag }}</span>
+          <span>{{ currentCountry.currency }}</span>
+        </div>
+
+        <v-menu v-else location="bottom end">
+          <template #activator="{ props }">
+            <button
+              class="header-utility-pill d-none d-sm-inline-flex align-center ga-1"
+              v-bind="props"
+              :title="`${currentCountry.name} (${currentCountry.currency})`"
+            >
+              <span>{{ currentCountry.flag }}</span>
+              <span>{{ currentCountry.currency }}</span>
+              <v-icon size="14">mdi-chevron-down</v-icon>
+            </button>
+          </template>
+          <v-list density="compact" class="py-1">
+            <v-list-item
+              v-for="country in countries"
+              :key="country.code"
+              :active="country.code === currentCountry.code"
+              @click="selectCountry(country)"
+            >
+              <template #prepend>
+                <span class="me-2">{{ country.flag }}</span>
+              </template>
+              <v-list-item-title class="text-caption font-weight-bold">
+                {{ country.name }}
+              </v-list-item-title>
+              <template #append>
+                <span class="text-caption text-grey-darken-1">{{ country.currency }}</span>
+              </template>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+
+        <!-- Language Switcher -->
+        <button
+          class="header-utility-pill d-inline-flex align-center ga-1"
+          :title="isArabic ? 'Switch to English' : 'التحويل إلى العربية'"
+          @click="toggleLanguage"
+        >
+          <v-icon size="14">mdi-web</v-icon>
+          <span>{{ isArabic ? 'EN' : 'عربي' }}</span>
+        </button>
+
+        <span class="header-divider d-none d-lg-inline-block" aria-hidden="true" />
+
         <!-- Account -->
         <router-link class="header-action" to="/account" id="account-header-btn">
           <v-icon size="22">mdi-account-outline</v-icon>
@@ -174,8 +239,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { setLocale } from '@/i18n'
 import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useCompareStore } from '@/stores/compare'
@@ -186,10 +253,53 @@ import { searchApi } from '@/api'
 defineEmits(['toggle-mobile-nav', 'open-mini-cart'])
 
 const router = useRouter()
+const { locale } = useI18n()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
 const compareStore = useCompareStore()
 const catalogStore = useCatalogStore()
+
+const isArabic = computed(() => locale.value === 'ar')
+
+function toggleLanguage() {
+  setLocale(isArabic.value ? 'en' : 'ar')
+}
+
+const countries = [
+  { code: 'SA', name: 'المملكة العربية السعودية', flag: '🇸🇦', currency: 'SAR' },
+  { code: 'YE', name: 'اليمن', flag: '🇾🇪', currency: 'YER', phone_prefix: '+967', vat_rate: 0 },
+]
+
+const operatingCountry = computed(() => catalogStore.storeSettings?.operating_country || 'ALL')
+const isSingleCountryMode = computed(() => operatingCountry.value === 'YE' || operatingCountry.value === 'SA')
+const savedCountryCode = localStorage.getItem('jarir_country') || 'SA'
+const currentCountry = ref(countries.find((c) => c.code === savedCountryCode) || countries[0])
+
+watch(
+  () => catalogStore.storeSettings,
+  (settings) => {
+    if (!settings) return
+    if (settings.operating_country === 'YE' || settings.operating_country === 'SA') {
+      const locked = countries.find((c) => c.code === settings.operating_country)
+      if (locked) {
+        currentCountry.value = {
+          ...locked,
+          currency: settings.currency || locked.currency,
+        }
+        localStorage.setItem('jarir_country', locked.code)
+        localStorage.setItem('jarir_currency', settings.currency || locked.currency)
+      }
+    }
+  },
+  { immediate: true, deep: true }
+)
+
+function selectCountry(country) {
+  if (isSingleCountryMode.value) return
+  currentCountry.value = country
+  localStorage.setItem('jarir_country', country.code)
+  localStorage.setItem('jarir_currency', country.currency)
+}
 
 const searchText = ref('')
 const showSuggestions = ref(false)
@@ -200,6 +310,9 @@ const userName = ref(localStorage.getItem('jarir_user_name') || '')
 const cartItemCount = computed(() => cartStore.totalItems)
 const wishlistCount = computed(() => wishlistStore.count)
 const compareCount = computed(() => compareStore.count)
+const storeName = computed(() => catalogStore.storeSettings?.store_name || 'مِداد')
+const storeTagline = computed(() => catalogStore.storeSettings?.tagline || 'منبع المعرفة والتقنية')
+const storeLogo = computed(() => catalogStore.storeSettings?.logo || '/assets/midad/logo-mark.svg')
 
 // Notifications & Web Push
 const showNotifications = ref(false)
@@ -208,7 +321,7 @@ const mockNotifications = ref([
   {
     id: 1,
     title: 'تخفيضات الكتب والقرطاسية',
-    body: 'استفد من خصم 10% ببطاقة خصم جرير على جميع الروايات العربية والإنجليزية.',
+    body: 'استفد من خصم 10% ببطاقة خصم مداد على جميع الروايات العربية والإنجليزية.',
     icon: 'mdi-book-open-page-variant',
     color: '#D4070E',
     time: 'منذ ساعتين',
@@ -217,7 +330,7 @@ const mockNotifications = ref([
   {
     id: 2,
     title: 'عرض استبدال الأجهزة (Trade-In)',
-    body: 'قسائم إضافية بقيمة تصل إلى 300 ريال عند استبدال هاتفك القديم في معارضنا.',
+    body: 'قسائم إضافية بقيمة تصل إلى 300 ريال عند استبدال هاتفك القديم عبر متجرنا.',
     icon: 'mdi-swap-horizontal-bold',
     color: '#1A2330',
     time: 'اليوم',
@@ -225,7 +338,7 @@ const mockNotifications = ref([
   },
   {
     id: 3,
-    title: 'تأكيد شحنة جرير إكسبريس',
+    title: 'تأكيد شحنة مداد إكسبريس',
     body: 'طلبك برقم JR-682144 تم تجهيزه ومتاح للاستلام بالمعرض.',
     icon: 'mdi-truck-check-outline',
     color: '#059669',
@@ -358,29 +471,37 @@ const vClickOutside = {
   text-decoration: none;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+}
+
+.brand-logo > div {
+  gap: 8px;
 }
 
 .logo-img {
   height: 38px;
   width: auto;
+  max-width: 140px;
+  object-fit: contain;
 }
 
 .brand-name {
-  font-size: 1.15rem;
-  color: #1A2330;
+  font-size: 1.35rem;
+  color: #0D2240;
   line-height: 1.1;
 }
 
 .brand-tagline {
   font-size: 0.68rem;
-  color: #D4070E;
+  color: #0096C7;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
 
 .search-container {
   flex: 1;
-  max-width: 640px;
+  min-width: 180px;
+  max-width: 440px;
   position: relative;
 }
 
@@ -454,6 +575,11 @@ const vClickOutside = {
   color: #1A2330;
 }
 
+.header-actions {
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .header-action,
 .cart-action-btn {
   display: flex;
@@ -466,6 +592,7 @@ const vClickOutside = {
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 4px;
+  white-space: nowrap;
   transition: color 0.15s ease, background 0.15s ease;
 }
 
@@ -492,5 +619,31 @@ const vClickOutside = {
 }
 .clear-history-btn:hover {
   color: #0096C7 !important;
+}
+
+.header-utility-pill {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #1A2330;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.header-utility-pill:hover {
+  background: #f0f7ff;
+  border-color: #0096C7;
+  color: #0096C7;
+}
+
+.header-divider {
+  width: 1px;
+  height: 28px;
+  background: #e2e8f0;
+  margin-inline: 2px;
 }
 </style>

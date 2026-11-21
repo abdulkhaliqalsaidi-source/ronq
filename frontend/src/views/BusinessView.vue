@@ -38,7 +38,7 @@
       <div class="benefit-card">
         <v-icon size="32" color="#0096C7" class="mb-3">mdi-truck-fast-outline</v-icon>
         <h3 class="text-subtitle-1 font-weight-black text-navy mb-1">توريد مباشر لجميع المدن</h3>
-        <p class="text-body-2 text-grey-darken-1 mb-0">أسطول توزيع يغطي كافة مناطق المملكة ومتابعة خاصة من مدير حسابات معتمد.</p>
+        <p class="text-body-2 text-grey-darken-1 mb-0">أسطول توزيع يغطي كافة المحافظات والمدن ومتابعة خاصة من مدير حسابات معتمد.</p>
       </div>
     </div>
 
@@ -48,7 +48,7 @@
         <v-icon size="64" color="#059669" class="mb-4">mdi-checkbox-marked-circle-outline</v-icon>
         <h2 class="text-h5 font-weight-black text-navy mb-2">تم استلام طلب عرض السعر بنجاح!</h2>
         <p class="text-body-1 text-grey-darken-2 mb-4">
-          شكراً لتواصلكم مع قسم الشركات في مكتبة جرير. رقم مرجع طلبكم هو:
+          شكراً لتواصلكم مع قسم الشركات في مكتبة مداد. رقم مرجع طلبكم هو:
         </p>
         <div class="d-inline-block pa-4 bg-grey-lighten-4 border font-mono text-h5 font-weight-black text-jarir-red mb-6" dir="ltr">
           {{ submittedRfq.rfq_number }}
@@ -135,7 +135,7 @@
             <v-text-field
               v-model="form.city"
               label="المدينة / المقر الرئيسي *"
-              placeholder="الرياض، جدة، الدمام..."
+              placeholder="أدخل المدينة..."
               variant="outlined"
               density="comfortable"
               :rules="[v => !!v || 'المدينة مطلوبة']"
@@ -226,7 +226,7 @@ const form = reactive({
   contact_name: '',
   email: '',
   phone: '',
-  city: 'الرياض',
+  city: '',
   project_title: 'طلب تجهيز مستلزمات وتقنية',
   requested_items: [
     { name: '', quantity: 10, specs: '' },

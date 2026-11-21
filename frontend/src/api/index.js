@@ -85,7 +85,6 @@ api.interceptors.response.use(
 
 export const storeApi = {
   getSettings: () => api.get('store-settings/'),
-  getBranches: () => api.get('branches/'),
   subscribeToNewsletter: (email) => api.post('newsletter/subscribe/', { email }),
   getHeroBanners: () => api.get('cms/hero-banners/'),
   getPromoBanners: () => api.get('cms/promo-banners/'),
@@ -117,7 +116,7 @@ export const reviewsApi = {
 }
 
 export const promotionsApi = {
-  previewCoupon: (code, subtotal) => api.post('promotions/coupons/preview/', { code, subtotal }),
+  previewCoupon: (code, subtotal) => api.post('promotions/coupon/preview/', { code, subtotal }),
   checkBankBin: (card_bin, subtotal) => api.post('promotions/bank-offers/check/', { card_bin, subtotal }),
 }
 

@@ -112,8 +112,8 @@
           <v-icon class="card-arrow">mdi-chevron-left</v-icon>
         </router-link>
         <div class="account-card cursor-pointer" @click="activeSubSection = 'pdpl'">
-          <v-icon color="#4F46E5">mdi-shield-account-outline</v-icon><strong>الخصوصية وبياناتي (PDPL)</strong>
-          <span>تصدير البيانات وحذف الحساب وفق النظام السعودي</span>
+          <v-icon color="#4F46E5">mdi-shield-account-outline</v-icon><strong>الخصوصية وبياناتي</strong>
+          <span>تصدير البيانات وحذف الحساب</span>
           <v-icon class="card-arrow">mdi-chevron-left</v-icon>
         </div>
         <router-link to="/customer-care" class="account-card">
@@ -147,7 +147,7 @@
           </div>
         </div>
         <p class="text-caption text-grey-darken-1 mb-0">
-          تمنحك بطاقة خصم مِداد خصماً فورياً 10% على جميع الكتب العربية والإنجليزية والأدوات المكتبية والمدرسية في جميع معارض مِداد وعبر الموقع.
+          تمنحك بطاقة خصم مِداد خصماً فورياً 10% على جميع الكتب العربية والإنجليزية والأدوات المكتبية والمدرسية عبر الموقع.
         </p>
       </section>
 
@@ -270,12 +270,12 @@
         <div class="d-flex justify-space-between align-center mb-4 pb-2 border-b">
           <div class="d-flex align-center gap-2">
             <v-icon size="24" color="#4F46E5">mdi-shield-account</v-icon>
-            <h2 class="text-subtitle-1 font-weight-black text-navy mb-0">حماية البيانات والخصوصية (نظام PDPL السعودي)</h2>
+            <h2 class="text-subtitle-1 font-weight-black text-navy mb-0">حماية البيانات والخصوصية</h2>
           </div>
           <v-btn icon="mdi-close" variant="text" size="small" @click="activeSubSection = ''" />
         </div>
         <p class="text-body-2 text-grey-darken-1 mb-4">
-          وفقاً لنظام حماية البيانات الشخصية الصادر بالمرسوم الملكي في المملكة العربية السعودية، يحق لك الاطلاع على بياناتك الشخصية وحفظ نسخة منها أو طلب محوها نهائياً.
+          يحق لك الاطلاع على بياناتك الشخصية وحفظ نسخة منها أو طلب محوها نهائياً.
         </p>
 
         <div class="d-flex flex-column flex-sm-row gap-4 mb-4">
@@ -333,7 +333,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { accountApi, digitalApi, privacyApi, returnsApi } from '@/api'
 import { useCatalogStore } from '@/stores/catalog'
 import { useWishlistStore } from '@/stores/wishlist'
@@ -457,8 +457,8 @@ async function handleErasure() {
   }
 }
 
-const countryCode = ref(localStorage.getItem('jarir_country') || 'SA')
-const phoneRule = (value) => isValidPhoneNumber(value, countryCode.value) || 'أدخل رقم الهاتف مع رمز الدولة، مثل ‎+9665XXXXXXXX'
+const countryCode = computed(() => catalogStore.storeSettings?.operating_country === 'YE' ? 'YE' : (localStorage.getItem('jarir_country') || 'SA'))
+const phoneRule = (value) => isValidPhoneNumber(value, countryCode.value) || (countryCode.value === 'YE' ? 'أدخل رقم الهاتف مع رمز الدولة، مثل ‎+9677XXXXXXXX' : 'أدخل رقم الهاتف مع رمز الدولة، مثل ‎+9665XXXXXXXX')
 const codeRule = (value) => /^\d{6}$/.test(westernDigits(value)) || 'أدخل رمزاً من 6 أرقام'
 
 function getErrorMessage(caught) {

@@ -17,4 +17,5 @@ urlpatterns = [
     path("", include("repairs.urls")),
     path("", include("b2b.urls")),
     path("", include("analytics.urls")),
+    path("admin/", include("admin_api.urls")),
 ]

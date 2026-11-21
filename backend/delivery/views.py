@@ -6,7 +6,6 @@ from rest_framework.views import APIView
 
 from orders.models import Order
 from .models import Shipment, Zone, YemenDeliveryZone
-from .selectors import get_nearest_branches_with_stock
 from .serializers import ZoneSerializer, YemenDeliveryZoneSerializer
 from .services import create_shipment_for_order
 
@@ -29,27 +28,6 @@ class YemenDeliveryZoneListView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = YemenDeliveryZoneSerializer
     queryset = YemenDeliveryZone.objects.filter(is_active=True).order_by("fee_sar")
-
-
-class NearestBranchesView(APIView):
-    """
-    GET /api/v1/branches/nearest/?lat=24.7136&lng=46.6753&product_id=12
-    Returns branches sorted by Haversine distance with real-time branch inventory availability.
-    """
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        try:
-            lat = float(request.query_params.get("lat", 24.7136))
-            lng = float(request.query_params.get("lng", 46.6753))
-        except (ValueError, TypeError):
-            return Response({"detail": "إحداثيات الموقع غير صالحة"}, status=status.HTTP_400_BAD_REQUEST)
-
-        product_id = request.query_params.get("product_id")
-        pid = int(product_id) if product_id and product_id.isdigit() else None
-
-        branches = get_nearest_branches_with_stock(user_lat=lat, user_lng=lng, product_id=pid)
-        return Response({"results": branches}, status=status.HTTP_200_OK)
 
 
 class DispatchShipmentView(APIView):

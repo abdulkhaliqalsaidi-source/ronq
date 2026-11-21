@@ -77,7 +77,7 @@
 
       <div v-else-if="reviews.length === 0" class="empty-reviews text-center py-6 text-grey">
         <v-icon size="40" color="#d1d5db" class="mb-2">mdi-message-draw</v-icon>
-        <p class="text-body-2 mb-2">كن أول من يقيّم هذا المنتج ويشارك تجربته مع عملاء جرير.</p>
+        <p class="text-body-2 mb-2">كن أول من يقيّم هذا المنتج ويشارك تجربته مع عملاء مداد.</p>
         <v-btn color="#D4070E" variant="outlined" size="small" @click="showReviewDialog = true">
           أضف أول تقييم
         </v-btn>
@@ -134,7 +134,7 @@
     <div v-else class="questions-tab">
       <div class="d-flex justify-space-between align-center mb-4">
         <div>
-          <h3 class="text-subtitle-1 font-weight-bold text-navy mb-1">أسئلة العملاء وإجابات فريق جرير</h3>
+          <h3 class="text-subtitle-1 font-weight-bold text-navy mb-1">أسئلة العملاء وإجابات فريق مداد</h3>
           <p class="text-caption text-grey mb-0">اطرح أي سؤال حول التوافق، الضمان، أو الملحقات.</p>
         </div>
         <v-btn
@@ -165,7 +165,7 @@
             <span class="q-badge font-weight-black">س</span>
             <div class="flex-1">
               <div class="font-weight-bold text-navy text-body-2">{{ q.question }}</div>
-              <div class="text-caption text-grey">{{ q.customer_name || 'عميل جرير' }} — {{ formatDate(q.created_at) }}</div>
+              <div class="text-caption text-grey">{{ q.customer_name || 'عميل مداد' }} — {{ formatDate(q.created_at) }}</div>
             </div>
           </div>
 
@@ -173,7 +173,7 @@
             <span class="a-badge font-weight-black text-jarir-red">ج</span>
             <div>
               <div class="text-body-2 text-grey-darken-3">{{ q.answer }}</div>
-              <div class="text-caption text-jarir-red font-weight-bold mt-1">فريق دعم مكتبة جرير</div>
+              <div class="text-caption text-jarir-red font-weight-bold mt-1">فريق دعم مكتبة مداد</div>
             </div>
           </div>
           <div v-else class="text-caption text-grey mt-2">

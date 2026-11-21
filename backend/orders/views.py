@@ -206,7 +206,7 @@ class OrderInvoiceDetailView(APIView):
         from .zatca import generate_zatca_tlv_base64, generate_zatca_phase2_ubl_xml
         order = get_object_or_404(Order, number=number)
 
-        seller_name = "مكتبة جرير - شركة جرير للتسويق"
+        seller_name = "مكتبة مداد - شركة مداد للتسويق"
         vat_number = "310000000000003"
         inv_time = (order.created_at or timezone.now()).isoformat()
 
@@ -302,30 +302,6 @@ class OrderInvoicePdfView(APIView):
         response = HttpResponse(pdf_bytes, content_type="application/pdf")
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
         return response
-
-
-class OrderConfirmPickupView(APIView):
-    """
-    POST /api/v1/orders/{number}/confirm-pickup/
-    Payload: {"pickup_pin": "123456"}
-    Validates PIN and confirms branch pickup handover.
-    """
-    permission_classes = [rest_framework.permissions.AllowAny] if "rest_framework" in globals() else []
-
-    def post(self, request, number: str):
-        order = get_object_or_404(Order, number=number)
-        pin = request.data.get("pickup_pin", "")
-        from .services import confirm_order_pickup
-        try:
-            confirmed_order = confirm_order_pickup(order=order, pickup_pin=pin, changed_by=request.user if request.user.is_authenticated else None)
-            return Response({
-                "detail": "تم تأكيد استلام الطلب من المعرض بنجاح",
-                "order_number": confirmed_order.number,
-                "status": confirmed_order.status,
-                "picked_up_at": confirmed_order.picked_up_at,
-            }, status=status.HTTP_200_OK)
-        except ValueError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class OrderScanSerialView(APIView):

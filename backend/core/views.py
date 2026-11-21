@@ -13,7 +13,6 @@ from .models import (
     NewsletterSubscriber,
     PromoBanner,
     StaticPage,
-    StoreBranch,
     StoreSettings,
     TaxClass,
 )
@@ -23,7 +22,6 @@ from .serializers import (
     NewsletterSubscriptionSerializer,
     PromoBannerSerializer,
     StaticPageSerializer,
-    StoreBranchSerializer,
     StoreSettingsSerializer,
     TaxClassSerializer,
 )
@@ -67,14 +65,6 @@ class NewsletterSubscriptionView(APIView):
             {"email": subscriber.email, "message": "تم تسجيل بريدك في النشرة البريدية."},
             status=status.HTTP_201_CREATED,
         )
-
-
-class StoreBranchListView(APIView):
-    permission_classes = [AllowAny]
-
-    def get(self, request):
-        branches = StoreBranch.objects.filter(is_active=True).order_by("sort_order", "city", "name")
-        return Response(StoreBranchSerializer(branches, many=True).data)
 
 
 class HeroBannerListView(generics.ListAPIView):

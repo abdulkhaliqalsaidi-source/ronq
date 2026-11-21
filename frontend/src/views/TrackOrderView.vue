@@ -29,8 +29,8 @@
         <v-text-field
           v-model="phone"
           label="رقم الجوال المسجل"
-          placeholder="+9665XXXXXXXX"
-          hint="أدخل رقم الجوال بصيغة دولية مع رمز الدولة (+966)."
+          :placeholder="isYemenMode ? '+9677XXXXXXXX' : '+9665XXXXXXXX'"
+          :hint="isYemenMode ? 'أدخل رقم الجوال بصيغة دولية مع رمز الدولة (+967).' : 'أدخل رقم الجوال بصيغة دولية مع رمز الدولة (+966).'"
           persistent-hint
           variant="outlined"
           density="comfortable"
@@ -72,26 +72,6 @@
           <v-chip :color="statusColor" variant="flat" class="font-weight-bold text-white px-3">
             {{ order.status_display }}
           </v-chip>
-        </div>
-
-        <!-- Click & Collect Branch PIN Card (if pickup) -->
-        <div v-if="order.fulfillment_type === 'pickup' || order.pickup_pin" class="pickup-banner jarir-card pa-4 bg-amber-lighten-5 border-amber mb-4">
-          <div class="d-flex align-center gap-2 mb-2">
-            <v-icon size="22" color="#d97706">mdi-storefront</v-icon>
-            <strong class="text-subtitle-2 text-navy">استلام من المعرض (Click & Collect)</strong>
-          </div>
-          <div class="text-caption text-grey-darken-3 mb-2">
-            معرض الاستلام: <strong>{{ order.pickup_branch_name || 'معرض مِداد المختار' }}</strong>
-          </div>
-          <div class="d-flex align-center gap-3 bg-white pa-3 rounded-xs border">
-            <div>
-              <span class="text-caption text-grey d-block font-weight-bold">رمز الاستلام (PIN):</span>
-              <strong class="text-h5 font-weight-black text-navy letter-spacing-2">{{ order.pickup_pin || '123456' }}</strong>
-            </div>
-            <span class="text-caption text-grey-darken-1 flex-1">
-              أظهر هذا الرمز لموظف الكاشير عند زيارة المعرض لاستلام طلبك فوراً.
-            </span>
-          </div>
         </div>
 
         <!-- Status Progress Timeline -->
@@ -191,18 +171,19 @@ import { isValidPhoneNumber, normalizePhoneNumber } from '@/utils/phone'
 
 const route = useRoute()
 const catalogStore = useCatalogStore()
+const isYemenMode = computed(() => catalogStore.storeSettings?.operating_country === 'YE')
 const number = ref('')
 const phone = ref('')
 const loading = ref(false)
 const error = ref(null)
 const order = ref(null)
 
-const countryCode = ref(localStorage.getItem('jarir_country') || 'SA')
+const countryCode = computed(() => isYemenMode.value ? 'YE' : (localStorage.getItem('jarir_country') || 'SA'))
 const required = (v) => !!v || 'هذا الحقل مطلوب'
-const phoneRule = (value) => isValidPhoneNumber(value, countryCode.value) || 'أدخل رقم الهاتف مع رمز الدولة، مثل +9665XXXXXXXX'
+const phoneRule = (value) => isValidPhoneNumber(value, countryCode.value) || (isYemenMode.value ? 'أدخل رقم الهاتف مع رمز الدولة، مثل +9677XXXXXXXX' : 'أدخل رقم الهاتف مع رمز الدولة، مثل +9665XXXXXXXX')
 
 const deliverySteps = [
-  { status: 'new', label: 'تم استلام الطلب', desc: 'تم تسجيل طلبك بنجاح في نظام جرير' },
+  { status: 'new', label: 'تم استلام الطلب', desc: 'تم تسجيل طلبك بنجاح في نظام مداد' },
   { status: 'confirmed', label: 'تم التأكيد والتجهيز', desc: 'يتم فحص وتجهيز المنتجات وربط الرقم التسلسلي بالمستودع' },
   { status: 'out_for_delivery', label: 'في الطريق للتسليم', desc: 'خرجت الشحنة مع الناقل أو المندوب إلى عنوانك' },
   { status: 'delivered', label: 'تم التسليم بنجاح', desc: 'تم استلام الشحنة وإصدار إشعار التسليم' },

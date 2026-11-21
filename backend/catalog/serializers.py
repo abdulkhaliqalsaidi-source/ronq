@@ -47,25 +47,33 @@ class BrandSerializer(serializers.ModelSerializer):
 
 class CategorySerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
+    icon = serializers.SerializerMethodField()
 
     class Meta:
         model = Category
-        fields = ["id", "name", "name_en", "slug", "parent", "image", "icon", "is_featured", "sort_order"]
+        fields = ["id", "name", "name_en", "slug", "parent", "image", "icon", "icon_name", "is_featured", "sort_order"]
 
     def get_image(self, obj):
         return resolve_asset_or_media_url(obj.image, self.context.get("request"))
+
+    def get_icon(self, obj):
+        return resolve_asset_or_media_url(obj.icon, self.context.get("request"))
 
 
 class CategoryTreeSerializer(serializers.ModelSerializer):
     children = serializers.SerializerMethodField()
     image = serializers.SerializerMethodField()
+    icon = serializers.SerializerMethodField()
 
     class Meta:
         model = Category
-        fields = ["id", "name", "name_en", "slug", "image", "icon", "is_featured", "sort_order", "children"]
+        fields = ["id", "name", "name_en", "slug", "image", "icon", "icon_name", "is_featured", "sort_order", "children"]
 
     def get_image(self, obj):
         return resolve_asset_or_media_url(obj.image, self.context.get("request"))
+
+    def get_icon(self, obj):
+        return resolve_asset_or_media_url(obj.icon, self.context.get("request"))
 
     def get_children(self, obj):
         # Prefetched in queryset

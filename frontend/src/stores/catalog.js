@@ -14,7 +14,6 @@ export const useCatalogStore = defineStore('catalog', () => {
   const heroBanners = ref([])
   const brands = ref([])
   const collections = ref([])
-  const branches = ref([])
   const zones = ref([])
   const paymentMethods = ref([])
 
@@ -92,18 +91,6 @@ export const useCatalogStore = defineStore('catalog', () => {
     }
   }
 
-  async function fetchBranches(force = false) {
-    if (branches.value.length && !force) return branches.value
-    try {
-      const { data } = await storeApi.getBranches()
-      branches.value = data.results ?? data
-      return branches.value
-    } catch (e) {
-      console.error('Failed to fetch store branches:', e)
-      return []
-    }
-  }
-
   async function fetchProducts(params = {}) {
     loading.value = true
     error.value = null
@@ -166,7 +153,6 @@ export const useCatalogStore = defineStore('catalog', () => {
     heroBanners,
     brands,
     collections,
-    branches,
     zones,
     paymentMethods,
     loading,
@@ -177,7 +163,6 @@ export const useCatalogStore = defineStore('catalog', () => {
     fetchHeroBanners,
     fetchBrands,
     fetchCollections,
-    fetchBranches,
     fetchProducts,
     fetchProduct,
     fetchZones,

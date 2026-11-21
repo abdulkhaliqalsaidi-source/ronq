@@ -21,7 +21,7 @@ class Migration(migrations.Migration):
                 ('number', models.CharField(blank=True, max_length=20, unique=True, verbose_name='رقم طلب الاسترجاع')),
                 ('reason', models.CharField(choices=[('defective', 'عطل فني أو مصنعي'), ('wrong_item', 'استلام منتج غير مطابق للمواصفات'), ('change_mind', 'تغيير الرأي (غير مفتوح وبحالته الأصلية)'), ('damaged_in_shipping', 'تلف الصندوق أثناء الشحن')], max_length=30, verbose_name='سبب الاسترجاع')),
                 ('status', models.CharField(choices=[('pending', 'قيد المراجعة'), ('approved', 'تمت الموافقة المبدئية'), ('received', 'تم استلام المنتج بالمعرض / المستودع'), ('refunded', 'تم الاسترجاع وإصدار الإشعار الدائن'), ('rejected', 'طلب الاسترجاع مرفوض')], default='pending', max_length=20, verbose_name='حالة الطلب')),
-                ('refund_method', models.CharField(choices=[('original_payment', 'نفس وسيلة الدفع الأصلية'), ('store_voucher', 'قسيمة مشتريات إلكترونية من جرير')], default='original_payment', max_length=30, verbose_name='طريقة استرداد المبلغ')),
+                ('refund_method', models.CharField(choices=[('original_payment', 'نفس وسيلة الدفع الأصلية'), ('store_voucher', 'قسيمة مشتريات إلكترونية من مداد')], default='original_payment', max_length=30, verbose_name='طريقة استرداد المبلغ')),
                 ('customer_notes', models.TextField(blank=True, verbose_name='ملاحظات العميل والتفاصيل')),
                 ('admin_notes', models.TextField(blank=True, verbose_name='ملاحظات الفحص الفني والإدارة')),
                 ('created_at', models.DateTimeField(auto_now_add=True)),

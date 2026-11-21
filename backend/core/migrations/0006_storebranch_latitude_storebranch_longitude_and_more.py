@@ -33,6 +33,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='storesettings',
             name='store_name',
-            field=models.CharField(default='مكتبة جرير', max_length=120, verbose_name='اسم المتجر'),
+            field=models.CharField(default='مكتبة مداد', max_length=120, verbose_name='اسم المتجر'),
         ),
     ]

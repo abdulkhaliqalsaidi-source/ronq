@@ -264,7 +264,7 @@ def generate_zatca_phase2_ubl_xml(
                 <cbc:CompanyID>310000000000003</cbc:CompanyID>
                 <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>
             </cac:PartyTaxScheme>
-            <cac:PartyLegalEntity><cbc:RegistrationName>مكتبة جرير</cbc:RegistrationName></cac:PartyLegalEntity>
+            <cac:PartyLegalEntity><cbc:RegistrationName>مكتبة مداد</cbc:RegistrationName></cac:PartyLegalEntity>
         </cac:Party>
     </cac:AccountingSupplierParty>
     <cac:AccountingCustomerParty>

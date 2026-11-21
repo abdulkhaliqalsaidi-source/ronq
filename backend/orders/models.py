@@ -92,23 +92,14 @@ class Order(models.Model):
         verbose_name="طريقة الدفع",
     )
 
-    # Fulfillment (Delivery vs Click & Collect in Branch)
+    # Fulfillment
     class FulfillmentType(models.TextChoices):
         DELIVERY = "delivery", "توصيل للمنزل"
-        PICKUP = "pickup", "استلام من المعرض (Click & Collect)"
 
     fulfillment_type = models.CharField(
         "نوع الاستلام", max_length=20,
         choices=FulfillmentType.choices, default=FulfillmentType.DELIVERY,
     )
-    pickup_branch = models.ForeignKey(
-        "core.StoreBranch", on_delete=models.SET_NULL,
-        null=True, blank=True, related_name="pickup_orders",
-        verbose_name="فرع الاستلام المختار",
-    )
-    pickup_pin = models.CharField("رمز استلام الطلب من المعرض (PIN)", max_length=6, blank=True)
-    pickup_ready_at = models.DateTimeField("تاريخ جاهزية الطلب بالمعرض", null=True, blank=True)
-    picked_up_at = models.DateTimeField("تاريخ الاستلام من المعرض", null=True, blank=True)
 
     # Courier Assignment & Delivery tracking (Phase 2 Spec §2)
     courier = models.ForeignKey(

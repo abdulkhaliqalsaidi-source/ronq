@@ -12,7 +12,7 @@ from django.core.management.base import BaseCommand
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
 
-from core.models import StoreSettings, StoreBranch, TaxClass, HeroBanner, PromoBanner, FAQItem, StaticPage
+from core.models import StoreSettings, TaxClass, HeroBanner, PromoBanner, FAQItem, StaticPage
 from catalog.models import Category, Product, ProductImage, ProductVariant, Brand, Collection, BookMetadata
 from delivery.models import Zone, Courier
 from orders.models import Order, OrderItem, OrderStatusEvent
@@ -22,13 +22,13 @@ from notifications.models import NotificationTemplate, NotificationLog
 
 
 class Command(BaseCommand):
-    help = "تهيئة مجموعات وصلاحيات الأدوار المؤسسية لمنظومة مكتبة جرير (7 أدوار)"
+    help = "تهيئة مجموعات وصلاحيات الأدوار المؤسسية لمنظومة مكتبة مداد (7 أدوار)"
 
     def handle(self, *args, **options):
         # 1. Store Manager (Full access)
         manager_group, _ = Group.objects.get_or_create(name="مدير المتجر")
         all_models = [
-            StoreSettings, StoreBranch, TaxClass, HeroBanner, PromoBanner, FAQItem, StaticPage,
+            StoreSettings, TaxClass, HeroBanner, PromoBanner, FAQItem, StaticPage,
             Category, Product, ProductImage, ProductVariant, Brand, Collection, BookMetadata,
             Zone, Courier, Order, OrderItem, OrderStatusEvent, PaymentMethod, PaymentProof,
             Customer, NotificationTemplate, NotificationLog
@@ -73,21 +73,6 @@ class Command(BaseCommand):
             ))
         warehouse_group.permissions.set(warehouse_permissions)
         self.stdout.write(self.style.SUCCESS("✓ 3. مسؤول المستودع: إدارة المخزون وتجهيز الطلبات"))
-
-        # 4. Branch Cashier
-        cashier_group, _ = Group.objects.get_or_create(name="كاشير المعرض")
-        cashier_permissions = []
-        for model in [StoreBranch, Product, ProductVariant]:
-            ct = ContentType.objects.get_for_model(model)
-            cashier_permissions.extend(Permission.objects.filter(content_type=ct, codename__startswith="view_"))
-        for model in [Order, OrderStatusEvent]:
-            ct = ContentType.objects.get_for_model(model)
-            cashier_permissions.extend(Permission.objects.filter(
-                content_type=ct,
-                codename__in=[f"view_{model._meta.model_name}", f"change_{model._meta.model_name}"]
-            ))
-        cashier_group.permissions.set(cashier_permissions)
-        self.stdout.write(self.style.SUCCESS("✓ 4. كاشير المعرض: التحقق وتسليم طلبات الاستلام من الفرع"))
 
         # 5. Courier
         courier_group, _ = Group.objects.get_or_create(name="مندوب التوصيل")

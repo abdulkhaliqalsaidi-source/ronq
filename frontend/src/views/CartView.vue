@@ -89,7 +89,7 @@
                 </div>
                 <div v-if="item.product.warranty && item.product.warranty === 'extended'" class="text-caption text-success font-weight-bold mt-1">
                   <v-icon size="13" color="#059669">mdi-shield-check</v-icon>
-                  حماية جرير بلس (+149 ر.س)
+                  حماية مداد بلس (+149 ر.س)
                 </div>
               </div>
             </div>

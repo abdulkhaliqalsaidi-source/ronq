@@ -1,0 +1,108 @@
+<template>
+  <v-main class="admin-login-page d-flex align-center justify-center pa-4">
+    <v-card max-width="430" width="100%" rounded="lg" elevation="2" class="pa-6 pa-sm-8 border">
+      <div class="text-center mb-6">
+        <img src="/assets/midad/logo-mark.svg" alt="مِداد" height="44" class="mb-3" />
+        <h1 class="text-h5 font-weight-black text-navy mb-1">لوحة تحكم المتجر</h1>
+        <p class="text-body-2 text-grey-darken-1 mb-0">
+          سجّل الدخول بحساب الإدارة لإدارة المنتجات والإعدادات
+        </p>
+      </div>
+
+      <v-alert
+        v-if="errorMessage"
+        type="error"
+        variant="tonal"
+        density="compact"
+        class="mb-4"
+      >
+        {{ errorMessage }}
+      </v-alert>
+
+      <v-form @submit.prevent="submitLogin">
+        <v-text-field
+          v-model.trim="username"
+          label="اسم المستخدم"
+          prepend-inner-icon="mdi-account-outline"
+          variant="outlined"
+          density="comfortable"
+          autocomplete="username"
+          required
+          class="mb-3"
+        />
+
+        <v-text-field
+          v-model="password"
+          :type="showPassword ? 'text' : 'password'"
+          label="كلمة المرور"
+          prepend-inner-icon="mdi-lock-outline"
+          :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+          @click:append-inner="showPassword = !showPassword"
+          variant="outlined"
+          density="comfortable"
+          autocomplete="current-password"
+          required
+          class="mb-5"
+        />
+
+        <v-btn
+          type="submit"
+          block
+          size="large"
+          color="#0D2240"
+          class="text-white font-weight-bold"
+          :loading="adminAuth.loading"
+        >
+          دخول إلى لوحة التحكم
+        </v-btn>
+      </v-form>
+
+      <div class="text-center mt-5">
+        <router-link to="/" class="text-caption text-decoration-none text-grey-darken-1">
+          العودة إلى واجهة المتجر
+        </router-link>
+      </div>
+    </v-card>
+  </v-main>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useAdminAuthStore } from '@/stores/adminAuth'
+
+const route = useRoute()
+const router = useRouter()
+const adminAuth = useAdminAuthStore()
+
+const username = ref('')
+const password = ref('')
+const showPassword = ref(false)
+const errorMessage = ref('')
+
+async function submitLogin() {
+  if (!username.value || !password.value) {
+    errorMessage.value = 'يرجى إدخال اسم المستخدم وكلمة المرور.'
+    return
+  }
+  errorMessage.value = ''
+  try {
+    await adminAuth.login(username.value, password.value)
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
+    router.replace(redirect)
+  } catch (err) {
+    errorMessage.value = err.userMessage || 'تعذر تسجيل الدخول.'
+  }
+}
+</script>
+
+<style scoped>
+.admin-login-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+.text-navy {
+  color: #0D2240;
+}
+</style>
+

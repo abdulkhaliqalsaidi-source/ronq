@@ -59,9 +59,6 @@ def get_executive_overview() -> dict[str, Any]:
     delivery_stats = valid_orders.filter(fulfillment_type=Order.FulfillmentType.DELIVERY).aggregate(
         count=Count("id"), revenue=Sum("total")
     )
-    pickup_stats = valid_orders.filter(fulfillment_type=Order.FulfillmentType.PICKUP).aggregate(
-        count=Count("id"), revenue=Sum("total")
-    )
 
     # Sales by city
     cities_qs = (
@@ -89,10 +86,6 @@ def get_executive_overview() -> dict[str, Any]:
             "home_delivery": {
                 "orders_count": delivery_stats["count"] or 0,
                 "revenue": delivery_stats["revenue"] or Decimal("0.00"),
-            },
-            "click_and_collect": {
-                "orders_count": pickup_stats["count"] or 0,
-                "revenue": pickup_stats["revenue"] or Decimal("0.00"),
             },
         },
         "top_selling_products": list(top_products_qs),

@@ -124,12 +124,8 @@
           <div class="spec-row py-2 border-b d-flex justify-space-between">
             <span class="text-grey-darken-1">حالة الضمان:</span>
             <span :class="ticketData.is_covered_under_warranty ? 'text-success font-weight-bold' : 'text-grey-darken-2'">
-              {{ ticketData.is_covered_under_warranty ? 'مشمول بضمان جرير المجاني' : 'خارج الضمان (صيانة مدفوعة)' }}
+              {{ ticketData.is_covered_under_warranty ? 'مشمول بضمان مداد المجاني' : 'خارج الضمان (صيانة مدفوعة)' }}
             </span>
-          </div>
-          <div v-if="ticketData.branch_name" class="spec-row py-2 border-b d-flex justify-space-between">
-            <span class="text-grey-darken-1">معرض الاستلام المخصص:</span>
-            <strong class="text-navy">{{ ticketData.branch_name }}</strong>
           </div>
           <div v-if="ticketData.technician_notes" class="spec-row py-2 d-flex flex-column gap-1">
             <span class="text-grey-darken-1">تقرير المهندس الفني:</span>
@@ -213,7 +209,7 @@
           <div class="mb-4">
             <v-checkbox
               v-model="newTicketForm.is_covered_under_warranty"
-              label="الجهاز تم شراؤه من مكتبة جرير ومشمول بالضمان الساري لمدة سنتين"
+              label="الجهاز تم شراؤه من مكتبة مداد ومشمول بالضمان الساري لمدة سنتين"
               color="#D4070E"
               hide-details
             />
@@ -242,7 +238,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { repairsApi } from '@/api'
 
 onMounted(() => {
-  document.title = 'خدمات الضمان والصيانة — مكتبة جرير'
+  document.title = 'خدمات الضمان والصيانة — مكتبة مداد'
 })
 
 const activeTab = ref('track')

@@ -10,7 +10,14 @@
           class="shortcut"
         >
           <span class="shortcut-image">
-            <img :src="category.image" :alt="category.name" loading="lazy" />
+            <img
+              v-if="getCategoryImage(category)"
+              :src="getCategoryImage(category)"
+              :alt="category.name"
+              loading="lazy"
+              @error="markCategoryImageFailed(category.slug)"
+            />
+            <v-icon v-else size="30" color="primary">{{ getCategoryFallbackIcon(category) }}</v-icon>
           </span>
           <span class="shortcut-name">{{ category.name }}</span>
         </router-link>
@@ -78,7 +85,7 @@
       <!-- 5. Best Sellers Carousel -->
       <ProductCarousel
         v-if="bestSellerProducts.length > 0"
-        title="الأكثر مبيعاً في جرير"
+        title="الأكثر مبيعاً في مداد"
         :products="bestSellerProducts"
         view-all-url="/category/all?sort=bestseller"
       />
@@ -95,25 +102,34 @@
             :to="`/category/${category.slug}`"
             class="pick-tile jarir-card overflow-hidden text-decoration-none"
           >
-            <img :src="category.image" :alt="category.name" loading="lazy" />
+            <img
+              v-if="getCategoryImage(category)"
+              :src="getCategoryImage(category)"
+              :alt="category.name"
+              loading="lazy"
+              @error="markCategoryImageFailed(category.slug)"
+            />
+            <div v-else class="d-flex align-center justify-center bg-grey-lighten-4" style="height: 120px;">
+              <v-icon size="44" color="primary">{{ getCategoryFallbackIcon(category) }}</v-icon>
+            </div>
             <span class="pick-title font-weight-bold">{{ category.name }}</span>
           </router-link>
         </div>
       </section>
 
-      <!-- 7. Value Proposition ("لماذا جرير؟") -->
+      <!-- 7. Value Proposition -->
       <section class="why-jarir jarir-card pa-6 mb-8 bg-white">
-        <h2 class="text-h6 font-weight-black text-navy text-center mb-6">لماذا تتسوق من مكتبة جرير؟</h2>
+        <h2 class="text-h6 font-weight-black text-navy text-center mb-6">لماذا تتسوق من {{ storeName }}؟</h2>
         <div class="why-grid">
-          <router-link to="/branches" class="why-item text-decoration-none text-navy">
-            <v-icon size="36" color="#D4070E">mdi-store-marker</v-icon>
-            <div class="font-weight-bold mt-2">67 معرضاً بالمملكة</div>
-            <div class="text-caption text-grey">تفضل بزيارة أقرب فرع إليك أو استلم طلبك مجاناً</div>
+          <router-link to="/track" class="why-item text-decoration-none text-navy">
+            <v-icon size="36" color="#D4070E">mdi-truck-fast-outline</v-icon>
+            <div class="font-weight-bold mt-2">شحن وتوصيل سريع</div>
+            <div class="text-caption text-grey">توصيل موثوق لباب منزلك مع تتبع مباشر للطلب</div>
           </router-link>
 
           <router-link to="/warranty" class="why-item text-decoration-none text-navy">
             <v-icon size="36" color="#2563eb">mdi-shield-check</v-icon>
-            <div class="font-weight-bold mt-2">ضمان جرير سنتين</div>
+            <div class="font-weight-bold mt-2">ضمان {{ storeName }} سنتين</div>
             <div class="text-caption text-grey">ضمان معتمد وصيانة فورية للأجهزة والإلكترونيات</div>
           </router-link>
 
@@ -143,18 +159,57 @@ const catalogStore = useCatalogStore()
 
 // Dynamic data fetched from Django Backend API
 const categories = computed(() => catalogStore.categories || [])
+const storeName = computed(() => catalogStore.storeSettings?.store_name || 'مِداد')
+const failedCategoryImages = ref(new Set())
+
+const CATEGORY_FALLBACK_ICONS = {
+  'coffee-and-honey': 'mdi-coffee-outline',
+  'spices-and-nuts': 'mdi-seed-outline',
+  'silver-and-agate': 'mdi-diamond-stone',
+  'traditional-wear': 'mdi-tshirt-crew-outline',
+  'digital-cards': 'mdi-credit-card-chip-outline',
+  books: 'mdi-book-open-page-variant-outline',
+  phones: 'mdi-cellphone',
+  computers: 'mdi-laptop',
+  televisions: 'mdi-television',
+  games: 'mdi-gamepad-variant-outline',
+  office: 'mdi-briefcase-outline',
+  school: 'mdi-school-outline',
+  toys: 'mdi-toy-brick-outline',
+  arts: 'mdi-palette-outline',
+  travel: 'mdi-bag-suitcase-outline',
+  music: 'mdi-music',
+}
+
+function getCategoryImage(category) {
+  if (!category || failedCategoryImages.value.has(category.slug)) return ''
+  return category.image || category.icon || ''
+}
+
+function markCategoryImageFailed(slug) {
+  if (!slug) return
+  const next = new Set(failedCategoryImages.value)
+  next.add(slug)
+  failedCategoryImages.value = next
+}
+
+function getCategoryFallbackIcon(category) {
+  if (category?.icon_name) return category.icon_name
+  return CATEGORY_FALLBACK_ICONS[category?.slug] || 'mdi-shape-outline'
+}
 
 const heroSlides = computed(() => {
   const banners = catalogStore.heroBanners || []
   if (!banners.length) return []
   return banners.map((b) => ({
     image: b.image_desktop || b.image_mobile || b.image || '',
-    alt: b.title || 'عروض مكتبة جرير',
+    alt: b.title || 'عروض مكتبة مداد',
     link: b.link_url || '/category/all',
   }))
 })
 
 // Official Brands list from Backend
+const isYemenMode = computed(() => catalogStore.storeSettings?.operating_country === 'YE')
 const officialBrands = computed(() => catalogStore.brands || [])
 
 // Top Picks derived dynamically from featured backend categories

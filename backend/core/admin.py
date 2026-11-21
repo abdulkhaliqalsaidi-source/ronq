@@ -1,7 +1,6 @@
 from django.contrib import admin
 from .models import (
     NewsletterSubscriber,
-    StoreBranch,
     StoreSettings,
     TaxClass,
     HeroBanner,
@@ -36,15 +35,6 @@ class NewsletterSubscriberAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "created_at")
     search_fields = ("email",)
     readonly_fields = ("created_at",)
-
-
-@admin.register(StoreBranch)
-class StoreBranchAdmin(admin.ModelAdmin):
-    list_display = ("name", "city", "phone", "latitude", "longitude", "is_active", "sort_order")
-    list_filter = ("city", "is_active")
-    search_fields = ("name", "city", "address")
-    ordering = ("sort_order", "city", "name")
-    readonly_fields = ("source_id",)
 
 
 @admin.register(TaxClass)

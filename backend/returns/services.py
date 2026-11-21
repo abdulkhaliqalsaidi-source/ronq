@@ -68,7 +68,7 @@ def process_return_refund(
 
     from orders.zatca import generate_zatca_tlv_base64
     zatca_qr = generate_zatca_tlv_base64(
-        seller_name="مكتبة جرير - شركة جرير للتسويق",
+        seller_name="مكتبة مداد - شركة مداد للتسويق",
         vat_number="310000000000003",
         timestamp_iso=timezone.now().isoformat(),
         total_amount=f"{total_refund:.2f}",

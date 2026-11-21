@@ -38,7 +38,9 @@ class StoreSettings(SingletonModel):
 
     # Branding
     store_name = models.CharField("اسم المتجر", max_length=120, default="مِداد")
+    tagline = models.CharField("الشعار النصي", max_length=160, blank=True, default="منبع المعرفة والتقنية")
     logo = models.ImageField("الشعار", upload_to="core/logo/", blank=True)
+    favicon = models.ImageField("أيقونة المتصفح (Favicon)", upload_to="core/favicon/", blank=True)
     primary_color = models.CharField(
         "اللون الرئيسي", max_length=7, default="#0D2240",
         help_text="HEX color e.g. #0D2240"
@@ -46,6 +48,10 @@ class StoreSettings(SingletonModel):
     secondary_color = models.CharField(
         "اللون الثانوي", max_length=7, default="#0096C7",
         help_text="HEX color e.g. #0096C7"
+    )
+    accent_color = models.CharField(
+        "لون التمييز والعروض", max_length=7, default="#D4070E",
+        help_text="HEX color e.g. #D4070E"
     )
 
     # Contact
@@ -68,6 +74,30 @@ class StoreSettings(SingletonModel):
     # Policy
     return_policy = models.TextField("سياسة الاسترجاع", blank=True)
 
+    # Regional & Storefront Display Mode
+    class OperatingCountry(models.TextChoices):
+        ALL = "ALL", "جميع الدول (متعدد)"
+        YE = "YE", "اليمن فقط"
+        SA = "SA", "السعودية فقط"
+
+    operating_country = models.CharField(
+        "نطاق التشغيل الجغرافي",
+        max_length=10,
+        choices=OperatingCountry.choices,
+        default=OperatingCountry.ALL,
+    )
+    tax_note = models.CharField(
+        "ملاحظة الضريبة أسفل السعر",
+        max_length=255,
+        blank=True,
+        default="",
+    )
+    footer_description = models.TextField(
+        "وصف المتجر في الفوتر",
+        blank=True,
+        default="",
+    )
+
     # Feature flags — expand as needed (Spec §4 core.StoreSettings)
     enable_delivery = models.BooleanField("تفعيل التوصيل", default=True)
     enable_wallet_payment = models.BooleanField("تفعيل دفع المحافظ", default=True)
@@ -80,7 +110,7 @@ class StoreSettings(SingletonModel):
         return self.store_name
 
     def clean(self):
-        for field in ("primary_color", "secondary_color"):
+        for field in ("primary_color", "secondary_color", "accent_color"):
             value = getattr(self, field)
             if value and (not value.startswith("#") or len(value) != 7):
                 raise ValidationError({field: "يجب أن يكون لون HEX صالحاً مثل #1B5E20"})
@@ -102,28 +132,6 @@ class NewsletterSubscriber(models.Model):
 
     def __str__(self):
         return self.email
-
-
-class StoreBranch(models.Model):
-    source_id = models.CharField("معرّف المصدر", max_length=32, unique=True, null=True, blank=True)
-    name = models.CharField("اسم الفرع", max_length=120)
-    city = models.CharField("المدينة", max_length=80)
-    address = models.CharField("العنوان", max_length=240)
-    phone = models.CharField("رقم التواصل", max_length=30, blank=True)
-    opening_hours = models.CharField("ساعات العمل", max_length=160, blank=True)
-    map_url = models.URLField("رابط الموقع على الخريطة", blank=True)
-    latitude = models.DecimalField("خط العرض", max_digits=9, decimal_places=6, null=True, blank=True)
-    longitude = models.DecimalField("خط الطول", max_digits=9, decimal_places=6, null=True, blank=True)
-    is_active = models.BooleanField("ظاهر للعميل", default=True)
-    sort_order = models.PositiveSmallIntegerField("الترتيب", default=0)
-
-    class Meta:
-        verbose_name = "فرع متجر"
-        verbose_name_plural = "فروع المتجر"
-        ordering = ["sort_order", "city", "name"]
-
-    def __str__(self):
-        return f"{self.name} — {self.city}"
 
 
 class TaxClass(models.Model):

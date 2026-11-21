@@ -9,7 +9,9 @@
           </div>
           <div>
             <div class="font-weight-bold text-body-2 text-navy">شحن سريع ومجاني</div>
-            <div class="text-caption text-grey">للطلبات المؤهلة فوق 200 ريال في كافة مدن المملكة</div>
+            <div class="text-caption text-grey">
+              {{ isYemenMode ? 'توصيل موثوق وسريع لجميع المحافظات والمدن الرئيسية' : 'للطلبات المؤهلة فوق 200 ريال في كافة مدن المملكة' }}
+            </div>
           </div>
         </div>
 
@@ -18,8 +20,10 @@
             <v-icon color="#0096C7" size="26">mdi-shield-check-outline</v-icon>
           </div>
           <div>
-            <div class="font-weight-bold text-body-2 text-navy">ضمان مِداد المعتمد</div>
-            <div class="text-caption text-grey">صيانة شاملة وضمان أصلي في 67 معرضاً معتمداً</div>
+            <div class="font-weight-bold text-body-2 text-navy">ضمان {{ storeName }} المعتمد</div>
+            <div class="text-caption text-grey">
+              صيانة شاملة وضمان أصلي على كافة الأجهزة
+            </div>
           </div>
         </div>
 
@@ -40,21 +44,21 @@
       <div class="footer-grid">
         <!-- Brand & Newsletter -->
         <div class="footer-brand-col">
-          <div class="d-flex align-center gap-2 mb-3">
-            <img src="/assets/midad/logo-mark.svg" alt="مِداد" height="34" />
+          <div class="d-flex align-center ga-2 mb-3">
+            <img :src="storeLogo" :alt="storeName" height="34" style="max-width: 120px; object-fit: contain;" />
             <div>
-              <div class="font-weight-black text-body-1 text-white">مِداد</div>
-              <div class="text-caption text-midad-cyan font-weight-bold">منبع المعرفة والتقنية</div>
+              <div class="font-weight-black text-body-1 text-white">{{ storeName }}</div>
+              <div class="text-caption text-midad-cyan font-weight-bold">{{ storeTagline }}</div>
             </div>
           </div>
           <p class="text-caption text-grey-lighten-1 mb-4 line-height-relaxed">
-            المنصة السعودية الرائدة لتسوق الكتب، الأجهزة الإلكترونية الذكية، أجهزة الكمبيوتر، ومستلزمات المدارس والمكاتب بأعلى معايير الجودة والضمان.
+            {{ footerDescription }}
           </p>
 
           <!-- Newsletter Form -->
           <div class="newsletter-box">
             <div class="text-caption font-weight-bold text-white mb-2">اشترك في نشرتنا البريدية لتصلك العروض الحصرية:</div>
-            <form @submit.prevent="subscribeNewsletter" class="d-flex gap-2">
+            <form @submit.prevent="subscribeNewsletter" class="d-flex ga-2">
               <input
                 v-model="newsletterEmail"
                 type="email"
@@ -85,19 +89,18 @@
           <ul class="footer-list">
             <li><router-link to="/customer-care">الأسئلة الشائعة</router-link></li>
             <li><router-link to="/returns">سياسة الإرجاع والاستبدال</router-link></li>
-            <li><router-link to="/warranty-repair">الضمان والصيانة (جرير كير)</router-link></li>
+            <li><router-link to="/warranty-repair">الضمان والصيانة (مداد كير)</router-link></li>
             <li><router-link to="/track">تتبع مسار شحنتك</router-link></li>
-            <li><router-link to="/branches">دليل المعارض الـ 67 بالمملكة</router-link></li>
           </ul>
         </div>
 
         <!-- Jarir Services Links -->
         <div class="footer-links-col">
-          <h3 class="footer-heading text-white text-body-2 font-weight-bold mb-3">خدمات جرير المميزة</h3>
+          <h3 class="footer-heading text-white text-body-2 font-weight-bold mb-3">خدمات {{ storeName }} المميزة</h3>
           <ul class="footer-list">
-            <li><router-link to="/installments">خيارات التقسيط (تمارا وتابي)</router-link></li>
+            <li v-if="!isYemenMode"><router-link to="/installments">خيارات التقسيط (تمارا وتابي)</router-link></li>
             <li><router-link to="/trade-in">خدمة تقييم واستبدال الأجهزة (Trade-In)</router-link></li>
-            <li><router-link to="/account">بطاقة خصم جرير (10% على الكتب والقرطاسية)</router-link></li>
+            <li><router-link to="/account">بطاقة خصم {{ storeName }} (10% على الكتب والقرطاسية)</router-link></li>
             <li><router-link to="/business">مبيعات الشركات والمدارس (B2B)</router-link></li>
             <li><router-link to="/catalogue">الكتالوجات الدورية وعروض المواسم</router-link></li>
           </ul>
@@ -105,12 +108,12 @@
 
         <!-- About Jarir & Compliance -->
         <div class="footer-links-col">
-          <h3 class="footer-heading text-white text-body-2 font-weight-bold mb-3">عن شركة جرير</h3>
+          <h3 class="footer-heading text-white text-body-2 font-weight-bold mb-3">عن {{ storeName }}</h3>
           <ul class="footer-list">
             <li><router-link to="/about">من نحن وتاريخ التأسيس</router-link></li>
-            <li><a href="https://www.jarir.com/investor-relations" target="_blank" rel="noopener">علاقات المستثمرين (تداول: 4190)</a></li>
+            <li v-if="!isYemenMode"><a href="https://www.jarir.com/investor-relations" target="_blank" rel="noopener">علاقات المستثمرين (تداول: 4190)</a></li>
             <li><router-link to="/about">المسؤولية الاجتماعية</router-link></li>
-            <li><router-link to="/customer-care">سياسة الخصوصية وحماية البيانات (PDPL)</router-link></li>
+            <li><router-link to="/customer-care">سياسة الخصوصية وحماية البيانات</router-link></li>
             <li><router-link to="/customer-care">الشروط والأحكام وحماية المستهلك</router-link></li>
           </ul>
         </div>
@@ -120,10 +123,10 @@
     <!-- Regulatory Compliance & Payment Badges -->
     <div class="footer-bottom py-6 border-t border-grey-darken-3 bg-navy-dark">
       <div class="site-container d-flex flex-column flex-md-row justify-space-between align-center gap-4 text-caption text-grey">
-        <!-- Saudi Business Credentials -->
-        <div class="compliance-info text-center text-md-start">
+        <!-- Business Credentials -->
+        <div v-if="!isYemenMode" class="compliance-info text-center text-md-start">
           <div>
-            <span>شركة جرير للتسويق — شركة مساهمة سعودية</span> |
+            <span>شركة {{ storeName }} للتسويق — شركة مساهمة سعودية</span> |
             <span>{{ $t('footer.crNumber') }}</span> |
             <span>{{ $t('footer.vatNumber') }}</span>
           </div>
@@ -132,15 +135,24 @@
             <span>{{ $t('footer.businessCenter') }} (رقم التوثيق: 0000014256)</span>
           </div>
         </div>
+        <div v-else class="compliance-info text-center text-md-start">
+          <span>{{ storeName }} للتجارة والتقنية — خدمة العملاء والتوصيل داخل الجمهورية اليمنية</span>
+        </div>
 
         <!-- Payment methods icons -->
         <div class="payment-methods d-flex align-center gap-2 flex-wrap justify-center">
-          <span class="payment-badge">مدى</span>
-          <span class="payment-badge">Apple Pay</span>
-          <span class="payment-badge">Visa</span>
-          <span class="payment-badge">Mastercard</span>
-          <span class="payment-badge">تمارا</span>
-          <span class="payment-badge">تابي</span>
+          <template v-if="!isYemenMode">
+            <span class="payment-badge">مدى</span>
+            <span class="payment-badge">Apple Pay</span>
+            <span class="payment-badge">Visa</span>
+            <span class="payment-badge">Mastercard</span>
+            <span class="payment-badge">تمارا</span>
+            <span class="payment-badge">تابي</span>
+          </template>
+          <template v-else>
+            <span class="payment-badge">المحافظ الإلكترونية</span>
+            <span class="payment-badge">التحويل البنكي / الصرافة</span>
+          </template>
           <span class="payment-badge">الدفع عند الاستلام</span>
         </div>
       </div>
@@ -153,8 +165,24 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { storeApi } from '@/api'
+import { useCatalogStore } from '@/stores/catalog'
+
+const catalogStore = useCatalogStore()
+const storeName = computed(() => catalogStore.storeSettings?.store_name || 'مِداد')
+const storeTagline = computed(() => catalogStore.storeSettings?.tagline || 'منبع المعرفة والتقنية')
+const storeLogo = computed(() => catalogStore.storeSettings?.logo || '/assets/midad/logo-mark.svg')
+const isYemenMode = computed(() => catalogStore.storeSettings?.operating_country === 'YE')
+const footerDescription = computed(() => {
+  if (catalogStore.storeSettings?.footer_description) {
+    return catalogStore.storeSettings.footer_description
+  }
+  if (isYemenMode.value) {
+    return 'المنصة الرائدة لتسوق الكتب، الأجهزة الإلكترونية الذكية، أجهزة الكمبيوتر، ومستلزمات المدارس والمكاتب بأعلى معايير الجودة والضمان.'
+  }
+  return 'المنصة السعودية الرائدة لتسوق الكتب، الأجهزة الإلكترونية الذكية، أجهزة الكمبيوتر، ومستلزمات المدارس والمكاتب بأعلى معايير الجودة والضمان.'
+})
 
 const newsletterEmail = ref('')
 const subscribing = ref(false)
@@ -184,6 +212,7 @@ async function subscribeNewsletter() {
 }
 
 .benefits-grid {
+  display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
 }
@@ -191,6 +220,10 @@ async function subscribeNewsletter() {
   .benefits-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+.benefit-item {
+  gap: 12px;
 }
 
 .benefit-icon {

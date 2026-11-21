@@ -51,6 +51,12 @@ class Category(models.Model):
     )
     image = models.ImageField("الصورة", upload_to="catalog/categories/", blank=True)
     icon = models.ImageField("الأيقونة", upload_to="catalog/categories/icons/", blank=True)
+    icon_name = models.CharField(
+        "اسم الأيقونة (MDI)",
+        max_length=80,
+        blank=True,
+        help_text="مثال: mdi-book-open-page-variant-outline",
+    )
     is_active = models.BooleanField("مفعّل", default=True, db_index=True)
     is_featured = models.BooleanField("يظهر في القائمة الرئيسية", default=False, db_index=True)
     sort_order = models.PositiveSmallIntegerField("الترتيب", default=0)
@@ -359,7 +365,7 @@ class BundleItem(models.Model):
 
 
 class WarrantyPlan(models.Model):
-    name = models.CharField("اسم باقة الضمان (مثال: حماية جرير الشاملة)", max_length=150)
+    name = models.CharField("اسم باقة الضمان (مثال: حماية مداد الشاملة)", max_length=150)
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,

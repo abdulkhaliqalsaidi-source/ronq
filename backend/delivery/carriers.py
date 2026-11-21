@@ -38,7 +38,7 @@ class AramexCarrier(BaseCarrier):
     def get_tracking(self, tracking_number: str) -> list[dict[str, Any]]:
         now = timezone.now().isoformat()
         return [
-            {"status": "manifested", "location": "الرياض - مستودع جرير المركزي", "timestamp": now},
+            {"status": "manifested", "location": "الرياض - مستودع مداد المركزي", "timestamp": now},
             {"status": "in_transit", "location": "مركز معالجة أرامكس السلي", "timestamp": now},
         ]
 
@@ -55,7 +55,7 @@ class SMSACarrier(BaseCarrier):
     def get_tracking(self, tracking_number: str) -> list[dict[str, Any]]:
         now = timezone.now().isoformat()
         return [
-            {"status": "manifested", "location": "مستودع جرير", "timestamp": now},
+            {"status": "manifested", "location": "مستودع مداد", "timestamp": now},
             {"status": "in_transit", "location": "محطة سمسا الرئيسية", "timestamp": now},
         ]
 
@@ -88,7 +88,7 @@ class JarirFleetCarrier(BaseCarrier):
     def get_tracking(self, tracking_number: str) -> list[dict[str, Any]]:
         now = timezone.now().isoformat()
         return [
-            {"status": "manifested", "location": "أسطول التوصيل السريع لجرير", "timestamp": now},
+            {"status": "manifested", "location": "أسطول التوصيل السريع لمداد", "timestamp": now},
         ]
 
 

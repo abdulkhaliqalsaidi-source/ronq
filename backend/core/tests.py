@@ -6,7 +6,6 @@ from core.models import (
     HeroBanner,
     PromoBanner,
     StaticPage,
-    StoreBranch,
     StoreSettings,
     TaxClass,
 )
@@ -38,24 +37,6 @@ class TestCoreEndpoints:
         assert response.status_code == 200
         assert response.data["store_name"] == "مِداد"
         assert response.data["currency"] == "SAR"
-
-    def test_store_branches_with_coordinates(self):
-        StoreBranch.objects.create(
-            name="معرض طريق الملك فهد",
-            city="الرياض",
-            address="طريق الملك فهد، حي المروج",
-            latitude=24.751234,
-            longitude=46.681234,
-            is_active=True,
-            sort_order=1,
-        )
-        response = self.client.get("/api/v1/branches/")
-        assert response.status_code == 200
-        assert len(response.data) >= 1
-        branch = response.data[0]
-        assert branch["name"] == "معرض طريق الملك فهد"
-        assert float(branch["latitude"]) == pytest.approx(24.751234)
-        assert float(branch["longitude"]) == pytest.approx(46.681234)
 
     def test_cms_hero_and_promo_banners(self):
         HeroBanner.objects.create(title="عروض الصيف الكبرى", sort_order=1, is_active=True)

@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
             name='JarirDiscountCard',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('card_number', models.CharField(db_index=True, max_length=20, unique=True, verbose_name='رقم بطاقة خصم جرير')),
+                ('card_number', models.CharField(db_index=True, max_length=20, unique=True, verbose_name='رقم بطاقة خصم مداد')),
                 ('barcode', models.CharField(max_length=30, unique=True, verbose_name='الباركود المطبوع')),
                 ('points_balance', models.PositiveIntegerField(default=0, verbose_name='رصيد نقاط المكافآت')),
                 ('discount_rate_books', models.DecimalField(decimal_places=2, default=Decimal('10.00'), max_digits=5, verbose_name='نسبة خصم الكتب (%)')),
@@ -28,8 +28,8 @@ class Migration(migrations.Migration):
                 ('customer', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, related_name='jdc_card', to='customers.customer', verbose_name='العميل صاحب البطاقة')),
             ],
             options={
-                'verbose_name': 'بطاقة خصم جرير (JDC)',
-                'verbose_name_plural': 'بطاقات خصم جرير (Jarir Discount Cards)',
+                'verbose_name': 'بطاقة خصم مداد (JDC)',
+                'verbose_name_plural': 'بطاقات خصم مداد (Jarir Discount Cards)',
                 'ordering': ['-issued_at'],
             },
         ),

@@ -24,7 +24,7 @@ class Migration(migrations.Migration):
                 ('serial_imei', models.CharField(db_index=True, max_length=64, verbose_name='الرقم التسلسلي / IMEI')),
                 ('fault_description', models.TextField(verbose_name='وصف العطل والمشكلة')),
                 ('status', models.CharField(choices=[('received', 'تم استلام الجهاز في المعرض'), ('in_diagnosis', 'قيد الفحص والتشخيص الفني'), ('waiting_parts', 'بانتظار وصول قطع الغيار الأصلية'), ('repaired', 'تم الإصلاح بنجاح والاختبار'), ('ready_for_pickup', 'جاهز للاستلام بالفرع'), ('delivered', 'تم تسليم الجهاز للعميل')], default='received', max_length=30, verbose_name='حالة الصيانة')),
-                ('is_covered_under_warranty', models.BooleanField(default=True, verbose_name='مشمول بضمان جرير / الوكيل')),
+                ('is_covered_under_warranty', models.BooleanField(default=True, verbose_name='مشمول بضمان مداد / الوكيل')),
                 ('repair_cost', models.DecimalField(decimal_places=2, default=Decimal('0.00'), max_digits=10, verbose_name='تكلفة الصيانة (إن وجدت)')),
                 ('technician_notes', models.TextField(blank=True, verbose_name='تقرير الفني والملاحظات')),
                 ('created_at', models.DateTimeField(auto_now_add=True)),

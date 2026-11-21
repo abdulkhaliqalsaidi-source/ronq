@@ -4,43 +4,13 @@ import { useRoute } from 'vue-router'
 import { storeApi } from '@/api'
 
 const route = useRoute()
-const branches = ref([])
-const branchesLoaded = ref(false)
 const heroSlides = ref([])
 const storeSettings = ref(null)
-const branchCityFilter = ref('الكل')
-const branchSearchText = ref('')
-
-const branchCities = computed(() => {
-  const set = new Set(['الكل'])
-  branches.value.forEach((b) => {
-    if (b.city) set.add(b.city)
-  })
-  return Array.from(set)
-})
-
-const filteredBranches = computed(() => {
-  return branches.value.filter((b) => {
-    const matchCity = branchCityFilter.value === 'الكل' || b.city === branchCityFilter.value
-    const matchSearch =
-      !branchSearchText.value.trim() ||
-      b.name.toLowerCase().includes(branchSearchText.value.trim().toLowerCase()) ||
-      (b.address && b.address.toLowerCase().includes(branchSearchText.value.trim().toLowerCase()))
-    return matchCity && matchSearch
-  })
-})
 const whatsappUrl = computed(() => {
   const phone = String(storeSettings.value?.whatsapp_number || '').replace(/\D/g, '')
   return phone ? `https://wa.me/${phone}` : ''
 })
 const pages = {
-  branches: {
-    title: 'معارض مِداد',
-    intro: 'اعثر على عناوين معارضنا وساعات العمل وبيانات التواصل.',
-    icon: 'mdi-map-marker-outline',
-    actions: [{ label: 'تصفح المنتجات', to: '/category/all' }, { label: 'خدمة العملاء', to: '/customer-care' }],
-    points: [],
-  },
   customerCare: {
     title: 'خدمة العملاء والأسئلة الشائعة',
     intro: 'معلومات تساعدك على التسوق وتتبع الطلبات.',
@@ -77,10 +47,10 @@ const pages = {
     points: ['تعرف على الشروط النهائية عند اختيار وسيلة الدفع.', 'لا تُعتمد خطة تقسيط قبل موافقة مزود التمويل.', 'تحتاج خيارات الدفع الإلكتروني إلى تفعيل بوابة دفع وحساب تاجر.'],
   },
   about: {
-    title: 'عن مكتبة جرير',
-    intro: 'مكتبة جرير — ليست مجرد مكتبة.',
+    title: 'عن مكتبة مداد',
+    intro: 'مكتبة مداد — ليست مجرد مكتبة.',
     icon: 'mdi-book-open-page-variant-outline',
-    actions: [{ label: 'تصفح الأقسام', to: '/category/all' }, { label: 'فروعنا', to: '/branches' }],
+    actions: [{ label: 'تصفح الأقسام', to: '/category/all' }, { label: 'خدمة العملاء', to: '/customer-care' }],
     points: ['كتب وأدوات مكتبية ومدرسية.', 'أجهزة إلكترونية وملحقات.', 'عروض وخدمات ما بعد البيع.'],
   },
 }
@@ -95,22 +65,12 @@ async function loadPageData(infoPage) {
       const banners = data.results ?? data
       heroSlides.value = banners.map((b) => ({
         image: b.image_desktop || b.image_mobile || b.image,
-        alt: b.title || 'عرض جرير',
+        alt: b.title || 'عرض مداد',
         link: b.link_url || '/category/all',
       }))
     } catch {
       heroSlides.value = []
     }
-  }
-  if (infoPage !== 'branches') return
-  branchesLoaded.value = false
-  try {
-    const { data } = await storeApi.getBranches()
-    branches.value = data.results ?? data
-  } catch {
-    branches.value = []
-  } finally {
-    branchesLoaded.value = true
   }
 }
 
@@ -124,45 +84,6 @@ watch(() => route.meta.infoPage, loadPageData, { immediate: true })
     <div v-if="page.points.length" class="info-points">
       <article v-for="(point, index) in page.points" :key="point"><span>{{ String(index + 1).padStart(2, '0') }}</span><p>{{ point }}</p></article>
     </div>
-    <section v-if="route.meta.infoPage === 'branches'" class="branch-section" aria-live="polite">
-      <!-- Search and City Filter Bar -->
-      <div class="jarir-card bg-white pa-4 mb-4 border d-flex flex-column flex-sm-row gap-3">
-        <v-select
-          v-model="branchCityFilter"
-          :items="branchCities"
-          density="compact"
-          variant="outlined"
-          label="المدينة"
-          hide-details
-          class="flex-1"
-        />
-        <v-text-field
-          v-model="branchSearchText"
-          density="compact"
-          variant="outlined"
-          placeholder="ابحث عن فرع، حي، أو شارع..."
-          prepend-inner-icon="mdi-magnify"
-          hide-details
-          clearable
-          class="flex-1"
-        />
-      </div>
-
-      <div v-if="!branchesLoaded" class="branch-loading"><v-progress-circular indeterminate color="primary" /></div>
-      <div v-else-if="filteredBranches.length" class="branch-grid">
-        <article v-for="branch in filteredBranches" :key="branch.id" class="branch-card jarir-card bg-white">
-          <span class="branch-city font-weight-bold"><v-icon size="17">mdi-map-marker</v-icon>{{ branch.city }}</span>
-          <h2 class="text-subtitle-1 font-weight-black text-navy">{{ branch.name }}</h2>
-          <p><v-icon size="17">mdi-map-outline</v-icon>{{ branch.address }}</p>
-          <p v-if="branch.opening_hours"><v-icon size="17">mdi-clock-outline</v-icon>{{ branch.opening_hours }}</p>
-          <p v-if="branch.phone"><v-icon size="17">mdi-phone-outline</v-icon><a :href="`tel:${branch.phone}`" dir="ltr">{{ branch.phone }}</a></p>
-          <a v-if="branch.map_url" class="branch-map font-weight-bold" :href="branch.map_url" target="_blank" rel="noopener noreferrer">افتح الموقع على خرائط Google <v-icon size="16">mdi-open-in-new</v-icon></a>
-        </article>
-      </div>
-      <v-alert v-else type="info" variant="tonal">
-        لا توجد معارض مطابقة للمدينة أو كلمة البحث المختارة.
-      </v-alert>
-    </section>
     <section v-if="route.meta.infoPage === 'returns'" class="policy-panel">
       {{ storeSettings?.return_policy || 'لم يضف المتجر سياسة الإرجاع بعد. تواصل مع خدمة العملاء قبل إعادة المنتج.' }}
     </section>
@@ -175,7 +96,7 @@ watch(() => route.meta.infoPage, loadPageData, { immediate: true })
     </div>
     <section v-if="route.meta.infoPage === 'catalogue'" class="catalogue-grid">
       <router-link v-for="slide in heroSlides" :key="slide.image" :to="slide.link || '/category/all'" class="catalogue-item">
-        <img :src="slide.image" :alt="slide.alt || 'عرض جرير'" loading="lazy" />
+        <img :src="slide.image" :alt="slide.alt || 'عرض مداد'" loading="lazy" />
         <span>{{ slide.alt || 'تسوق العرض' }}</span>
       </router-link>
     </section>

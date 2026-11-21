@@ -49,7 +49,6 @@ def create_order(
     notes: str = "",
     coupon_code: str | None = None,
     fulfillment_type: str = "delivery",
-    pickup_branch_id: int | None = None,
     location_lat: Decimal | None = None,
     location_lng: Decimal | None = None,
 ) -> Order:
@@ -155,18 +154,7 @@ def create_order(
             vat_amount = round(taxable_net * Decimal("15.00") / Decimal("115.00"), 2)
             order_currency = (StoreSettings.get_solo().currency or "SAR").upper()
 
-        import secrets
-        pickup_branch = None
-        pickup_pin = ""
-        if fulfillment_type == Order.FulfillmentType.PICKUP:
-            delivery_fee = Decimal("0.00")
-            pickup_pin = f"{secrets.randbelow(1_000_000):06d}"
-            if pickup_branch_id:
-                from core.models import StoreBranch
-                pickup_branch = StoreBranch.objects.filter(pk=pickup_branch_id, is_active=True).first()
-        else:
-            delivery_fee = zone.delivery_fee
-
+        delivery_fee = zone.delivery_fee
         total = taxable_net + delivery_fee
 
         # --- Upsert customer (Spec §7) ---
@@ -189,8 +177,6 @@ def create_order(
             location_lng=location_lng,
             payment_method=payment_method,
             fulfillment_type=fulfillment_type,
-            pickup_branch=pickup_branch,
-            pickup_pin=pickup_pin,
             subtotal=subtotal,
             discount_amount=discount_amount,
             coupon_code=applied_coupon_code,
@@ -299,45 +285,6 @@ def change_status(
             pass
 
         return locked_order
-
-
-@transaction.atomic
-def confirm_order_pickup(
-    *,
-    order: Order,
-    pickup_pin: str,
-    changed_by=None,
-) -> Order:
-    """
-    Validates pickup PIN for Click & Collect and transitions order to DELIVERED.
-    """
-    if order.fulfillment_type != Order.FulfillmentType.PICKUP:
-        raise ValueError("هذا الطلب ليس طلب استلام من المعرض")
-
-    if not order.pickup_pin or order.pickup_pin.strip() != pickup_pin.strip():
-        raise ValueError("رمز الاستلام غير صحيح")
-
-    from django.utils import timezone
-    order.picked_up_at = timezone.now()
-    order.save(update_fields=["picked_up_at"])
-
-    # If new, confirm first then deliver
-    if order.status == OrderStatus.NEW:
-        order.transition_to(OrderStatus.CONFIRMED, changed_by=changed_by, note="تأكيد جاهزية المعرض للاستلام")
-    if order.status == OrderStatus.CONFIRMED:
-        # For pickup, direct deliver
-        from .models import OrderStatusEvent
-        order.status = OrderStatus.DELIVERED
-        order.delivered_at = timezone.now()
-        order.save(update_fields=["status", "delivered_at"])
-        OrderStatusEvent.objects.create(
-            order=order,
-            from_status=OrderStatus.CONFIRMED,
-            to_status=OrderStatus.DELIVERED,
-            changed_by=changed_by,
-            note=f"تم استلام العميل للطلب من الفرع بنجاح عبر رمز التحقق {pickup_pin}",
-        )
-    return order
 
 
 @transaction.atomic

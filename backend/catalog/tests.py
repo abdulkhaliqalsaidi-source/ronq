@@ -72,7 +72,7 @@ class TestCatalogEndpoints:
             product=self.prod2,
             isbn="9786035038898",
             author="جيمس كلير",
-            publisher="مكتبة جرير",
+            publisher="مكتبة مداد",
             pages_count=320,
         )
 
@@ -168,7 +168,7 @@ class TestCatalogEndpoints:
     def test_product_bundles_and_warranties(self):
         # 1. Create Warranty Plan
         plan = WarrantyPlan.objects.create(
-            name="حماية جرير الشاملة",
+            name="حماية مداد الشاملة",
             category=self.cat_phones,
             duration_months=24,
             price=Decimal("299.00"),
@@ -177,7 +177,7 @@ class TestCatalogEndpoints:
         detail_res = self.client.get(f"/api/v1/products/{self.prod1.slug}/")
         assert detail_res.status_code == 200
         assert len(detail_res.data["warranty_plans"]) == 1
-        assert detail_res.data["warranty_plans"][0]["name"] == "حماية جرير الشاملة"
+        assert detail_res.data["warranty_plans"][0]["name"] == "حماية مداد الشاملة"
 
         # 2. Create Bundle
         bundle = ProductBundle.objects.create(

@@ -4,7 +4,6 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.models import StoreBranch
 from customers.models import Customer, saudi_phone_variants
 from .models import RepairTicket
 from .serializers import CreateRepairTicketSerializer, RepairTicketSerializer
@@ -27,16 +26,11 @@ class CreateRepairTicketView(APIView):
             name=data["customer_name"],
         )
 
-        branch = None
-        if data.get("branch_id"):
-            branch = StoreBranch.objects.filter(pk=data["branch_id"], is_active=True).first()
-
         ticket = RepairTicket.objects.create(
             customer=customer,
             device_name=data["device_name"],
             serial_imei=data["serial_imei"],
             fault_description=data["fault_description"],
-            branch=branch,
             is_covered_under_warranty=data["is_covered_under_warranty"],
             status=RepairTicket.Status.RECEIVED,
         )
