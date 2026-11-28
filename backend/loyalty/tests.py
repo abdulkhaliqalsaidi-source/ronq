@@ -32,12 +32,22 @@ class TestLoyalty:
         )
 
     def test_query_jdc_by_phone(self):
+        from django.contrib.auth import get_user_model
+        # Anonymous request blocked
+        anon_res = self.client.get("/api/v1/loyalty/card/?phone=0509988776")
+        assert anon_res.status_code == 401
+
+        user = get_user_model().objects.create_user(username="+966509988776")
+        self.client.force_authenticate(user=user)
         res = self.client.get("/api/v1/loyalty/card/?phone=0509988776")
         assert res.status_code == 200
         assert res.data["card_number"].startswith("JDC")
         assert res.data["discount_rate_books"] == "10.00"
 
     def test_issue_new_card(self):
+        from django.contrib.auth import get_user_model
+        user = get_user_model().objects.create_user(username="+966501122445")
+        self.client.force_authenticate(user=user)
         res = self.client.post("/api/v1/loyalty/card/issue/", {
             "name": "سعد القرني",
             "phone": "0501122445",

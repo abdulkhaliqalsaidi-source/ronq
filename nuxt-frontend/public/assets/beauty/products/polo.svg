@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+  <rect width="480" height="480" fill="#FAF7F5"/>
+  <circle cx="240" cy="220" r="148" fill="#FFFFFF" stroke="#E8D5CF" stroke-width="2"/>
+  <circle cx="240" cy="220" r="132" fill="#FDF8F0" fill-opacity="0.5"/>
+  <path d="M200 132L240 146L280 132L312 168L290 202L276 192V316H204V192L190 202L168 168L200 132Z" fill="#FDF8F0" stroke="#4A1942" stroke-width="4"/>
+       <path d="M218 138L240 166L262 138" stroke="#C9A96E" stroke-width="4" fill="none"/>
+  <path d="M352 104l5 10 10 5-10 5-5 10-5-10-10-5 10-5 5-10z" fill="#C9A96E"/>
+  <text x="240" y="422" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="700" font-size="18" fill="#4A1942">أزياء رجالية عصرية</text>
+</svg>

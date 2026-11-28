@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" fill="none">
+  <rect width="600" height="320" rx="16" fill="#FDF2F6"/>
+  <circle cx="108" cy="160" r="88" fill="#FFFFFF"/>
+  <circle cx="108" cy="160" r="52" fill="#9E1F63" fill-opacity="0.12"/>
+  <rect x="360" y="50" width="190" height="32" rx="16" fill="#9E1F63"/>
+  <text x="455" y="71" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="800" font-size="15" fill="#FFFFFF">الأكثر مبيعاً</text>
+  <text x="550" y="148" text-anchor="end" font-family="Tajawal, Arial, sans-serif" font-weight="900" font-size="34" fill="#181818">سيروم وترطيب البشرة</text>
+  <text x="550" y="198" text-anchor="end" font-family="Tajawal, Arial, sans-serif" font-weight="700" font-size="18" fill="#9E1F63">قارني الأسعار الآن ←</text>
+</svg>

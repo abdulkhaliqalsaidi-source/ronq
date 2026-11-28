@@ -3,7 +3,7 @@
  */
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { catalogApi, storeApi, deliveryApi, paymentsApi } from '@/api'
+import { catalogApi, storeApi } from '@/api'
 
 export const useCatalogStore = defineStore('catalog', () => {
   const storeSettings = ref(null)
@@ -12,10 +12,9 @@ export const useCatalogStore = defineStore('catalog', () => {
   const products = ref([])
   const currentProduct = ref(null)
   const heroBanners = ref([])
+  const promoBanners = ref([])
   const brands = ref([])
   const collections = ref([])
-  const zones = ref([])
-  const paymentMethods = ref([])
 
   const loading = ref(false)
   const error = ref(null)
@@ -63,6 +62,18 @@ export const useCatalogStore = defineStore('catalog', () => {
       return heroBanners.value
     } catch (e) {
       console.error('Failed to fetch hero banners:', e)
+      return []
+    }
+  }
+
+  async function fetchPromoBanners(force = false) {
+    if (promoBanners.value.length && !force) return promoBanners.value
+    try {
+      const { data } = await storeApi.getPromoBanners()
+      promoBanners.value = data.results ?? data
+      return promoBanners.value
+    } catch (e) {
+      console.error('Failed to fetch promo banners:', e)
       return []
     }
   }
@@ -120,30 +131,6 @@ export const useCatalogStore = defineStore('catalog', () => {
     }
   }
 
-  async function fetchZones(force = false) {
-    if (zones.value.length && !force) return zones.value
-    try {
-      const { data } = await deliveryApi.getZones()
-      zones.value = data.results ?? data
-      return zones.value
-    } catch (e) {
-      error.value = e.userMessage
-      return []
-    }
-  }
-
-  async function fetchPaymentMethods(force = false) {
-    if (paymentMethods.value.length && !force) return paymentMethods.value
-    try {
-      const { data } = await paymentsApi.getMethods()
-      paymentMethods.value = data.results ?? data
-      return paymentMethods.value
-    } catch (e) {
-      error.value = e.userMessage
-      return []
-    }
-  }
-
   return {
     storeSettings,
     categories,
@@ -151,21 +138,19 @@ export const useCatalogStore = defineStore('catalog', () => {
     products,
     currentProduct,
     heroBanners,
+    promoBanners,
     brands,
     collections,
-    zones,
-    paymentMethods,
     loading,
     error,
     fetchStoreSettings,
     fetchCategories,
     fetchCategoryTree,
     fetchHeroBanners,
+    fetchPromoBanners,
     fetchBrands,
     fetchCollections,
     fetchProducts,
     fetchProduct,
-    fetchZones,
-    fetchPaymentMethods,
   }
 })

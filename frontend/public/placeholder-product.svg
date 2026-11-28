@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img" aria-label="صورة المنتج غير متوفرة">
-  <rect width="480" height="480" fill="#f5f6f8"/>
-  <rect x="116" y="105" width="248" height="270" rx="12" fill="#fff" stroke="#d9dde4" stroke-width="4"/>
-  <path d="M172 292l48-55 35 39 25-29 43 45H172z" fill="#e6e9ee"/>
-  <circle cx="205" cy="195" r="18" fill="#e6e9ee"/>
-  <text x="240" y="340" text-anchor="middle" fill="#7c889b" font-family="Arial,sans-serif" font-size="18">الصورة غير متوفرة</text>
+  <rect width="480" height="480" fill="#F7F7F7"/>
+  <rect x="88" y="80" width="304" height="320" rx="22" fill="#FFFFFF" stroke="#ECECEC" stroke-width="2"/>
+  <rect x="206" y="138" width="68" height="68" rx="18" fill="#9E1F63"/>
+  <path d="M240 152L245.5 166.5L260 172L245.5 177.5L240 192L234.5 177.5L220 172L234.5 166.5Z" fill="#FFFFFF"/>
+  <circle cx="256" cy="156" r="3.6" fill="#FFFFFF" opacity="0.88"/>
+  <text x="240" y="262" text-anchor="middle" fill="#181818" font-family="'Tajawal', Arial, sans-serif" font-size="30" font-weight="900">رَوْنَق</text>
+  <text x="240" y="294" text-anchor="middle" fill="#9E1F63" font-family="'Tajawal', Arial, sans-serif" font-size="16" font-weight="700">رَوْنَق للجمال والأزياء</text>
+  <text x="240" y="330" text-anchor="middle" fill="#777777" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">RAWNAQ BEAUTY</text>
 </svg>

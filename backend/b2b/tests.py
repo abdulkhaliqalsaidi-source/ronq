@@ -29,7 +29,10 @@ class TestB2B:
         assert rfq_no.startswith("RFQ-")
         assert res.data["status"] == "pending"
 
-        detail_res = self.client.get(f"/api/v1/b2b/rfq/{rfq_no}/")
+        # Unverified RFQ lookup blocked
+        assert self.client.get(f"/api/v1/b2b/rfq/{rfq_no}/").status_code == 404
+
+        detail_res = self.client.get(f"/api/v1/b2b/rfq/{rfq_no}/?cr_number=1010998877")
         assert detail_res.status_code == 200
         assert detail_res.data["company_name"] == "شركة التقنية المتقدمة المحدودة"
         assert len(detail_res.data["requested_items"]) == 2

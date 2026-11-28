@@ -84,3 +84,25 @@ class TestNotificationsService:
         )
         assert log.status == NotificationStatus.FAILED
         assert "غير مدعومة" in log.error_message
+
+    def test_sms_and_whatsapp_fail_in_prod_when_unconfigured(self, settings):
+        settings.DEBUG = False
+        settings.ALLOW_MOCK_INTEGRATIONS = False
+        settings.SMS_GATEWAY_URL = ""
+        settings.OTP_SMS_API_URL = ""
+        settings.WHATSAPP_API_TOKEN = ""
+        settings.WHATSAPP_PHONE_NUMBER_ID = ""
+
+        sms_log = send_notification(
+            recipient="+966501234567",
+            channel=NotificationChannel.SMS,
+            content="اختبار إنتاج",
+        )
+        assert sms_log.status == NotificationStatus.FAILED
+
+        wa_log = send_notification(
+            recipient="+966501234567",
+            channel=NotificationChannel.WHATSAPP,
+            content="اختبار إنتاج",
+        )
+        assert wa_log.status == NotificationStatus.FAILED

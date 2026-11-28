@@ -24,6 +24,7 @@ class TestDeliveryAndFulfillment:
         self.pm = PaymentMethod.objects.create(name="عند الاستلام", type=PaymentMethod.Type.COD, is_active=True)
 
     def test_dispatch_shipment_with_carrier(self):
+        from django.contrib.auth import get_user_model
         order = create_order(
             customer_name="سليمان",
             phone="0507778899",
@@ -38,12 +39,26 @@ class TestDeliveryAndFulfillment:
             items=[{"product_id": self.prod.id, "quantity": 1}],
         )
 
+        # Unauthenticated dispatch must be blocked
+        anon_res = self.client.post(f"/api/v1/orders/{order.number}/dispatch/", {"carrier": "aramex"})
+        assert anon_res.status_code in (401, 403)
+
+        # Staff user can dispatch
+        staff = get_user_model().objects.create_user(
+            username="fulfillment_staff", password="StrongPassword123!", is_staff=True
+        )
+        self.client.force_authenticate(user=staff)
         res = self.client.post(f"/api/v1/orders/{order.number}/dispatch/", {"carrier": "aramex"})
         assert res.status_code == 201
         assert res.data["carrier"] == "aramex"
         assert res.data["tracking_number"].startswith("ARX")
 
-        track_res = self.client.get(f"/api/v1/orders/{order.number}/track-shipment/")
+        # Customer tracking without phone/auth blocked; with phone succeeds
+        self.client.force_authenticate(user=None)
+        unauth_track = self.client.get(f"/api/v1/orders/{order.number}/track-shipment/")
+        assert unauth_track.status_code == 404
+
+        track_res = self.client.get(f"/api/v1/orders/{order.number}/track-shipment/?phone=0507778899")
         assert track_res.status_code == 200
         assert len(track_res.data["events"]) >= 1
 

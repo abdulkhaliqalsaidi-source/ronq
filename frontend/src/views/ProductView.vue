@@ -2,250 +2,69 @@
   <main v-if="product" class="site-container product-page py-6">
     <!-- Breadcrumb -->
     <nav class="breadcrumbs d-flex flex-wrap align-center gap-1 text-caption text-grey-darken-1 mb-4" aria-label="مسار التصفح">
-      <router-link to="/" class="text-decoration-none text-grey-darken-1">الرئيسية</router-link>
-      <v-icon size="14">mdi-chevron-left</v-icon>
+      <router-link to="/" class="text-decoration-none text-grey-darken-1">{{ $t('nav.home') }}</router-link>
+      <v-icon size="14">{{ isArabic ? 'mdi-chevron-left' : 'mdi-chevron-right' }}</v-icon>
       <router-link :to="`/category/${product.category_slug || 'all'}`" class="text-decoration-none text-grey-darken-1">
-        {{ product.category?.name || product.category_name || 'المنتجات' }}
+        {{ productCategoryLabel }}
       </router-link>
-      <v-icon size="14">mdi-chevron-left</v-icon>
-      <span class="text-navy font-weight-bold">{{ product.name }}</span>
+      <v-icon size="14">{{ isArabic ? 'mdi-chevron-left' : 'mdi-chevron-right' }}</v-icon>
+      <span class="text-navy font-weight-bold">{{ productTitle }}</span>
     </nav>
 
-    <!-- Main Product Layout Grid -->
     <section class="product-layout mb-8">
-      <!-- Column 1: Image Gallery & Lightbox -->
       <div class="product-gallery">
         <div class="main-photo jarir-card bg-white position-relative overflow-hidden cursor-pointer" @click="showLightbox = true">
-          <span v-if="discountPercent" class="discount-label">خصم {{ discountPercent }}٪</span>
-          <v-img
-            :src="activeImage || product.primary_image || '/assets/placeholder-product.svg'"
-            :alt="product.name"
-            contain
-            height="430"
-          />
+          <img :src="activeImage || product.primary_image || '/placeholder-product.svg'" :alt="mainImageAlt" class="main-product-img" />
           <div class="zoom-hint">
             <v-icon size="18">mdi-magnify-plus-outline</v-icon>
-            <span class="text-caption">انقر للتكبير</span>
+            <span class="text-caption">{{ $t('product.zoomHint') }}</span>
           </div>
         </div>
-
-        <!-- Thumbnails Row -->
         <div v-if="images.length > 1" class="thumbnail-row mt-3 d-flex gap-2 overflow-x-auto">
-          <button
-            v-for="img in images"
-            :key="img"
-            type="button"
-            class="thumbnail-btn jarir-card pa-1"
-            :class="{ active: activeImage === img }"
-            @click="activeImage = img"
-          >
-            <img :src="img" :alt="product.name" class="thumb-img" />
+          <button v-for="img in galleryImages" :key="img.url" type="button" class="thumbnail-btn jarir-card pa-1" :class="{ active: activeImage === img.url }" @click="activeImage = img.url">
+            <img :src="img.url" :alt="img.alt" class="thumb-img" />
           </button>
         </div>
       </div>
 
-      <!-- Column 2: Product Summary, Variants, Actions -->
       <div class="product-summary">
-        <!-- Top bar: Brand link, wishlist, compare -->
         <div class="product-summary-top d-flex justify-space-between align-center mb-2">
-          <router-link
-            v-if="product.brand_name || product.brand?.slug"
-            :to="`/brand/${product.brand?.slug || product.brand_name?.toLowerCase()}`"
-            class="brand-badge text-caption font-weight-bold text-navy text-decoration-none"
-          >
-            <v-icon size="14" color="#1A2330">mdi-tag-outline</v-icon>
-            {{ product.brand_name || product.brand?.name }}
+          <router-link v-if="product.brand_name || product.brand?.slug" :to="`/brand/${product.brand?.slug || product.brand_slug || product.brand_name?.toLowerCase()}`" class="brand-badge text-caption font-weight-bold text-navy text-decoration-none">
+            <img v-if="product.brand?.logo" :src="product.brand.logo" :alt="product.brand_name || product.brand?.name" style="height: 18px; width: auto; max-width: 56px; object-fit: contain;" />
+            <v-icon v-else size="14" color="#9E1F63">mdi-tag-outline</v-icon>
+            {{ (!isArabic && product.brand?.name_en) ? product.brand.name_en : (product.brand_name || product.brand?.name) }}
           </router-link>
           <span v-else></span>
-
           <div class="d-flex align-center gap-2">
-            <!-- Compare Toggle Button -->
-            <button
-              class="action-icon-pill text-caption d-flex align-center gap-1"
-              :class="{ active: compared }"
-              type="button"
-              @click="compareStore.toggle(currentDisplayProduct)"
-            >
+            <button class="action-icon-pill text-caption d-flex align-center gap-1" :class="{ active: compared }" type="button" @click="compareStore.toggle(product)">
               <v-icon size="16">mdi-scale-balance</v-icon>
-              {{ compared ? 'تمت إضافته للمقارنة' : 'مقارنة' }}
+              {{ compared ? $t('product.comparedAction') : $t('product.compareAction') }}
             </button>
-
-            <!-- Wishlist Toggle Button -->
-            <button
-              class="action-icon-pill text-caption d-flex align-center gap-1"
-              :class="{ active: saved }"
-              type="button"
-              @click="wishlistStore.toggle(currentDisplayProduct)"
-            >
+            <button class="action-icon-pill text-caption d-flex align-center gap-1" :class="{ active: saved }" type="button" @click="wishlistStore.toggle(product)">
               <v-icon size="16">{{ saved ? 'mdi-heart' : 'mdi-heart-outline' }}</v-icon>
-              {{ saved ? 'في المفضلة' : 'حفظ' }}
+              {{ saved ? $t('product.savedAction') : $t('product.saveAction') }}
             </button>
           </div>
         </div>
 
-        <!-- Title -->
-        <h1 class="product-title text-h5 font-weight-black text-navy mb-2">{{ product.name }}</h1>
-
-        <!-- SKU & Rating line -->
-        <div class="d-flex flex-wrap align-center gap-3 text-caption text-grey mb-3">
-          <span v-if="selectedVariant?.sku || product.sku">
-            رقم الصنف: <strong>{{ selectedVariant?.sku || product.sku }}</strong>
-          </span>
-          <span class="separator">•</span>
-          <div class="d-flex align-center gap-1">
-            <v-icon size="15" color="#eab308">mdi-star</v-icon>
+        <h1 class="product-title text-h5 font-weight-black text-navy mb-2">{{ productTitle }}</h1>
+        <div class="d-flex flex-wrap align-center ga-3 text-caption text-grey mb-4">
+          <template v-if="product.sku"><span>{{ $t('product.skuLabel') }} <strong>{{ product.sku }}</strong></span><span class="separator">•</span></template>
+          <div class="d-flex align-center ga-1">
+            <v-icon size="15" color="#D4AF37">mdi-star</v-icon>
             <span class="font-weight-bold text-navy">{{ Number(product.rating_cache || 0).toFixed(1) }}</span>
-            <span>({{ product.reviews_count_cache || 0 }} تقييم)</span>
+            <span>{{ $t('product.ratingCount', { count: product.reviews_count_cache || 0 }) }}</span>
           </div>
         </div>
 
-        <!-- Pricing Line -->
-        <div class="pricing-area jarir-card bg-grey-lighten-5 pa-4 mb-4">
-          <div class="d-flex align-baseline flex-wrap ga-3">
-            <del v-if="product.compare_at_price" class="text-body-1 text-grey">
-              {{ formatPrice(product.compare_at_price) }}
-            </del>
-            <strong class="text-h4 font-weight-black text-jarir-red">
-              {{ formatPrice(currentPrice) }}
-            </strong>
+        <div class="affiliate-summary-card jarir-card bg-blush-subtle pa-4 mb-4">
+          <div class="d-flex align-center ga-2 mb-2">
+            <v-icon color="#9E1F63">mdi-store-search-outline</v-icon>
+            <strong class="text-body-2 text-navy">{{ $t('affiliate.comparePrices') }}</strong>
           </div>
-          <div v-if="priceTaxNote" class="text-caption text-grey-darken-1 mt-1">
-            {{ priceTaxNote }}
-          </div>
-          <div v-if="discountPercent" class="saving-chip text-caption font-weight-bold text-success mt-2">
-            <v-icon size="14" color="#059669">mdi-tag-check</v-icon>
-            وفّر {{ formatPrice(Number(product.compare_at_price) - Number(currentPrice)) }} ({{ discountPercent }}%)
-          </div>
-
-          <!-- Installment Preview Badge (Tamara & Tabby) -->
-          <div class="installments-preview mt-3 pt-3 border-t d-flex flex-wrap align-center gap-2">
-            <span class="text-caption text-grey-darken-2">أو قسّمها على 4 دفعات بقيمة:</span>
-            <strong class="text-caption font-weight-black text-navy">
-              {{ formatPrice(Math.round((Number(currentPrice) / 4) * 100) / 100) }} / شهر
-            </strong>
-            <span class="text-caption text-grey">بدون فوائد وبدون رسوم عبر تابي أو تمارا</span>
-          </div>
+          <p class="text-caption text-grey-darken-1 mb-0">{{ $t('affiliate.disclosure') }}</p>
         </div>
-
-        <!-- Variant Selector Component -->
-        <VariantSelector
-          v-if="product.variants && product.variants.length > 0"
-          :variants="product.variants"
-          v-model="selectedVariant"
-        />
-
-        <!-- Warranty Plan Options (Jarir Warranty Protection) -->
-        <div class="warranty-selector mb-4">
-          <div class="text-caption font-weight-black text-navy mb-2">برنامج حماية وضمان مداد:</div>
-          <div class="d-flex flex-column gap-2">
-            <label class="warranty-option d-flex align-center gap-2 jarir-card pa-3 cursor-pointer" :class="{ selected: selectedWarranty === 'standard' }">
-              <input type="radio" value="standard" v-model="selectedWarranty" />
-              <div class="flex-1">
-                <div class="d-flex justify-space-between">
-                  <strong class="text-caption font-weight-bold text-navy">ضمان مداد 24 شهراً المصنعي</strong>
-                  <span class="text-caption text-success font-weight-bold">مشمول مجاناً</span>
-                </div>
-                <div class="text-caption text-grey">
-                  {{ isYemenMode ? 'صيانة معتمدة وقطع غيار أصلية عبر مراكز صيانة مداد المعتمدة.' : 'صيانة معتمدة وقطع غيار أصلية عبر مراكز صيانة مداد في المملكة.' }}
-                </div>
-              </div>
-            </label>
-
-            <label class="warranty-option d-flex align-center gap-2 jarir-card pa-3 cursor-pointer" :class="{ selected: selectedWarranty === 'extended' }">
-              <input type="radio" value="extended" v-model="selectedWarranty" />
-              <div class="flex-1">
-                <div class="d-flex justify-space-between">
-                  <strong class="text-caption font-weight-bold text-navy">حماية مداد بلس (+سنة إضافية + ضد الكسر العرضي)</strong>
-                  <span class="text-caption text-navy font-weight-bold">+ 149 ر.س</span>
-                </div>
-                <div class="text-caption text-grey">تغطية الأضرار العرضية وتمديد الضمان حتى 3 سنوات كاملة.</div>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <!-- Stock Status & Quantity -->
-        <div class="stock-status-box mb-4">
-          <div v-if="isInStock" class="stock-available d-flex align-center gap-2 text-success font-weight-bold text-body-2 mb-3">
-            <v-icon size="18" color="#059669">mdi-check-circle</v-icon>
-            متوفر في المستودع (الكمية المتاحة: {{ availableStock }})
-          </div>
-          <div v-else class="stock-unavailable d-flex align-center gap-2 text-error font-weight-bold text-body-2 mb-3">
-            <v-icon size="18" color="#dc2626">mdi-close-circle</v-icon>
-            نفدت الكمية من المستودع حالياً
-          </div>
-
-          <!-- Quantity Row (if in stock) -->
-          <div v-if="isInStock" class="d-flex align-center gap-4 mb-4">
-            <span class="text-caption font-weight-bold text-navy">الكمية:</span>
-            <div class="quantity-control d-flex align-center jarir-card">
-              <button
-                type="button"
-                class="qty-btn"
-                :disabled="quantity <= 1"
-                @click="quantity--"
-              >
-                −
-              </button>
-              <span class="qty-num font-weight-bold px-4">{{ quantity }}</span>
-              <button
-                type="button"
-                class="qty-btn"
-                :disabled="quantity >= availableStock"
-                @click="quantity++"
-              >
-                +
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Call to Action Buttons -->
-        <div class="actions-group mb-6">
-          <v-btn
-            v-if="isInStock"
-            color="#D4070E"
-            size="large"
-            block
-            class="font-weight-bold text-body-1 py-4 mb-2 shadow-sm"
-            prepend-icon="mdi-cart-plus"
-            @click="addToCart"
-          >
-            أضف إلى السلة
-          </v-btn>
-
-          <!-- Out of stock notify button -->
-          <v-btn
-            v-else
-            color="#1A2330"
-            size="large"
-            block
-            variant="flat"
-            class="font-weight-bold text-body-1 py-4 mb-2"
-            prepend-icon="mdi-bell-ring-outline"
-            @click="showNotifyDialog = true"
-          >
-            أعلمني عند التوفر
-          </v-btn>
-        </div>
-
-        <!-- Value Guarantees Box -->
-        <div class="guarantees-card jarir-card bg-grey-lighten-5 pa-4 d-flex flex-column gap-3">
-          <div class="d-flex align-center gap-3">
-            <v-icon size="22" color="#D4070E">mdi-truck-fast-outline</v-icon>
-            <div>
-              <strong class="text-caption font-weight-bold text-navy d-block">شحن سريع وموثوق</strong>
-              <span class="text-caption text-grey">توصيل سريع مع إمكانية التتبع المباشر.</span>
-            </div>
-          </div>
-          <div class="d-flex align-center gap-3 border-t pt-2">
-            <v-icon size="22" color="#D4070E">mdi-keyboard-return</v-icon>
-            <div>
-              <strong class="text-caption font-weight-bold text-navy d-block">إرجاع واستبدال ميسّر</strong>
-              <span class="text-caption text-grey">إمكانية الإرجاع خلال 3 أيام والاستبدال خلال 7 أيام من الاستلام.</span>
-            </div>
-          </div>
-        </div>
+        <ProductOffers :product-slug="product.slug" @loaded="seoOffers = $event" />
       </div>
     </section>
 
@@ -253,12 +72,12 @@
     <section v-if="isBook" class="book-metadata-section jarir-card bg-white pa-6 mb-8">
       <div class="d-flex flex-column flex-sm-row justify-space-between align-sm-center mb-4 pb-2 border-b">
         <h2 class="text-h6 font-weight-black text-navy mb-1">
-          <v-icon size="22" color="#D4070E" class="me-1">mdi-book-open-page-variant</v-icon>
+          <v-icon size="22" color="#9E1F63" class="me-1">mdi-book-open-page-variant</v-icon>
           بطاقة معلومات الكتاب والنشر
         </h2>
         <v-btn
           v-if="bookMetadata.sample_pdf_url"
-          color="#1A2330"
+          color="#181818"
           variant="outlined"
           size="small"
           prepend-icon="mdi-file-pdf-box"
@@ -302,16 +121,16 @@
       <div class="product-details-grid">
         <!-- Description -->
         <div class="desc-col pe-md-6 border-md-l">
-          <h2 class="text-h6 font-weight-black text-navy mb-3">وصف المنتج</h2>
+          <h2 class="text-h6 font-weight-black text-navy mb-3">{{ $t('product.descriptionHeading') }}</h2>
           <div class="product-body text-body-2 text-grey-darken-3 lh-relaxed" v-if="product.description">
             {{ product.description }}
           </div>
-          <p v-else class="text-grey text-caption">لا يتوفر وصف نصي إضافي لهذا المنتج.</p>
+          <p v-else class="text-grey text-caption">{{ $t('product.noDescription') }}</p>
         </div>
 
         <!-- Specifications Table -->
         <div class="specs-col ps-md-6">
-          <h2 class="text-h6 font-weight-black text-navy mb-3">المواصفات الفنية</h2>
+          <h2 class="text-h6 font-weight-black text-navy mb-3">{{ $t('product.specifications') }}</h2>
           <table class="specs-table w-100" v-if="specifications.length > 0">
             <tbody>
               <tr v-for="[key, val] in specifications" :key="key">
@@ -320,7 +139,67 @@
               </tr>
             </tbody>
           </table>
-          <p v-else class="text-grey text-caption">المواصفات الأساسية مطابقة للمعيار الرسمي من الشركة المصنعة.</p>
+          <p v-else class="text-grey text-caption">المواصفات الأساسية مطابقة للمعيار الرسمي من العلامة التجارية.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unique Affiliate Editorial Content (26.B) -->
+    <section v-if="hasEditorialContent" class="jarir-card bg-white pa-6 mb-8" aria-label="دليل ومراجعة المنتج">
+      <h2 class="text-h6 font-weight-black text-navy mb-4">دليل الشراء والتقييم التفصيلي</h2>
+
+      <div v-if="editorial.overview" class="mb-5">
+        <h3 class="text-subtitle-1 font-weight-bold text-navy mb-2">نظرة عامة على المنتج</h3>
+        <p class="text-body-2 text-grey-darken-3 lh-relaxed mb-0">{{ editorial.overview }}</p>
+      </div>
+
+      <div v-if="editorial.detailed_features?.length" class="mb-5">
+        <h3 class="text-subtitle-1 font-weight-bold text-navy mb-2">أبرز المميزات التفصيلية</h3>
+        <ul class="ps-5 text-body-2 text-grey-darken-3">
+          <li v-for="(feat, idx) in editorial.detailed_features" :key="idx" class="mb-1">{{ feat }}</li>
+        </ul>
+      </div>
+
+      <v-row v-if="editorial.pros?.length || editorial.cons?.length" class="mb-4">
+        <v-col v-if="editorial.pros?.length" cols="12" md="6">
+          <div class="pa-4 rounded-lg border" style="background: #ECFDF3; border-color: #BBF7D0 !important;">
+            <h3 class="text-subtitle-2 font-weight-black text-success mb-2">المميزات</h3>
+            <ul class="ps-4 text-body-2 mb-0">
+              <li v-for="(pro, idx) in editorial.pros" :key="idx" class="mb-1">{{ pro }}</li>
+            </ul>
+          </div>
+        </v-col>
+        <v-col v-if="editorial.cons?.length" cols="12" md="6">
+          <div class="pa-4 rounded-lg border" style="background: #FEF2F2; border-color: #FECACA !important;">
+            <h3 class="text-subtitle-2 font-weight-black text-error mb-2">العيوب والملاحظات</h3>
+            <ul class="ps-4 text-body-2 mb-0">
+              <li v-for="(con, idx) in editorial.cons" :key="idx" class="mb-1">{{ con }}</li>
+            </ul>
+          </div>
+        </v-col>
+      </v-row>
+
+      <v-row v-if="editorial.who_should_buy || editorial.who_should_avoid" class="mb-4">
+        <v-col v-if="editorial.who_should_buy" cols="12" md="6">
+          <h3 class="text-subtitle-2 font-weight-black text-navy mb-1">لمن يناسب هذا المنتج؟</h3>
+          <p class="text-body-2 text-grey-darken-3 mb-0">{{ editorial.who_should_buy }}</p>
+        </v-col>
+        <v-col v-if="editorial.who_should_avoid" cols="12" md="6">
+          <h3 class="text-subtitle-2 font-weight-black text-navy mb-1">متى يُنصح بتجنبه؟</h3>
+          <p class="text-body-2 text-grey-darken-3 mb-0">{{ editorial.who_should_avoid }}</p>
+        </v-col>
+      </v-row>
+
+      <div v-if="editorial.buying_advice" class="mb-5 pa-4 rounded-lg bg-blush-subtle">
+        <h3 class="text-subtitle-2 font-weight-black text-navy mb-1">نصيحة الشراء والمقارنة</h3>
+        <p class="text-body-2 text-grey-darken-3 mb-0">{{ editorial.buying_advice }}</p>
+      </div>
+
+      <div v-if="editorial.faqs?.length">
+        <h3 class="text-subtitle-1 font-weight-bold text-navy mb-3">الأسئلة الشائعة حول المنتج</h3>
+        <div v-for="(faq, idx) in editorial.faqs" :key="idx" class="mb-3 pb-3 border-b">
+          <div class="text-subtitle-2 font-weight-bold text-navy mb-1">{{ faq.question }}</div>
+          <p class="text-body-2 text-grey-darken-2 mb-0">{{ faq.answer }}</p>
         </div>
       </div>
     </section>
@@ -335,12 +214,12 @@
     <!-- Related Products Section -->
     <section v-if="relatedProducts.length > 0" class="related-section mt-10">
       <div class="d-flex justify-space-between align-center mb-4">
-        <h2 class="text-h6 font-weight-black text-navy mb-0">منتجات مشابهة قد تعجبك</h2>
+        <h2 class="text-h6 font-weight-black text-navy mb-0">{{ $t('product.relatedHeading') }}</h2>
         <router-link
           :to="`/category/${product.category_slug || 'all'}`"
           class="text-caption font-weight-bold text-jarir-red text-decoration-none"
         >
-          عرض المزيد
+          {{ $t('product.viewMore') }}
         </router-link>
       </div>
       <ProductGrid :products="relatedProducts" />
@@ -356,47 +235,13 @@
           @click="showLightbox = false"
         />
         <img
-          :src="activeImage || product.primary_image"
+          :src="activeImage || product.primary_image || '/placeholder-product.svg'"
           :alt="product.name"
           class="lightbox-img"
         />
       </div>
     </v-dialog>
 
-    <!-- Notify Me Dialog -->
-    <v-dialog v-model="showNotifyDialog" max-width="460">
-      <div class="jarir-card bg-white pa-6">
-        <div class="d-flex justify-space-between align-center mb-3">
-          <h3 class="text-subtitle-1 font-weight-black text-navy mb-0">أعلمني عند توفر المنتج</h3>
-          <v-btn icon="mdi-close" variant="text" size="small" @click="showNotifyDialog = false" />
-        </div>
-        <p class="text-caption text-grey-darken-1 mb-4">
-          أدخل بريدك الإلكتروني أو رقم هاتفك وسنرسل لك إشعاراً فورياً عند وصول شحنة جديدة إلى المخازن.
-        </p>
-        <v-text-field
-          v-model="notifyContact"
-          label="البريد الإلكتروني أو رقم الجوال"
-          placeholder="05xxxxxxx أو email@example.com"
-          density="compact"
-          variant="outlined"
-          class="mb-3"
-        />
-        <v-btn
-          block
-          color="#D4070E"
-          size="large"
-          class="font-weight-bold"
-          :disabled="!notifyContact"
-          @click="submitNotifyRequest"
-        >
-          تأكيد التنبيه
-        </v-btn>
-      </div>
-    </v-dialog>
-
-    <v-snackbar v-model="addedSnack" color="success" timeout="2500">
-      تمت إضافة المنتج إلى سلة التسوق بنجاح
-    </v-snackbar>
   </main>
 
   <v-container v-else-if="loading" class="site-container py-8">
@@ -412,36 +257,132 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { catalogApi } from '@/api'
 import ProductGrid from '@/components/catalog/ProductGrid.vue'
-import VariantSelector from '@/components/catalog/VariantSelector.vue'
 import ProductReviewsSection from '@/components/catalog/ProductReviewsSection.vue'
+import ProductOffers from '@/components/affiliate/ProductOffers.vue'
 import { useCatalogStore } from '@/stores/catalog'
-import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useCompareStore } from '@/stores/compare'
-import { formatCurrency } from '@/utils/currency'
 
 const route = useRoute()
+const { locale } = useI18n()
 const catalogStore = useCatalogStore()
-const cartStore = useCartStore()
+const isArabic = computed(() => locale.value === 'ar')
 const wishlistStore = useWishlistStore()
 const compareStore = useCompareStore()
 
-const quantity = ref(1)
-const activeImage = ref('')
+const activeImage = shallowRef('')
 const relatedProducts = ref([])
-const loadingRelated = ref(false)
-const addedSnack = ref(false)
-const showLightbox = ref(false)
-const showNotifyDialog = ref(false)
-const notifyContact = ref('')
-const selectedVariant = ref(null)
-const selectedWarranty = ref('standard')
+const loadingRelated = shallowRef(false)
+const showLightbox = shallowRef(false)
+const seoOffers = ref([])
 
 const product = computed(() => catalogStore.currentProduct)
+
+const originalMeta = new Map()
+let canonicalLink = null
+let originalCanonical = null
+let createdCanonical = false
+let productJsonLd = null
+let originalDocumentTitle = null
+
+function setMeta(selector, attribute, value, createAttributes) {
+  let element = document.head.querySelector(selector)
+  if (!element) {
+    element = document.createElement('meta')
+    Object.entries(createAttributes).forEach(([key, val]) => element.setAttribute(key, val))
+    document.head.appendChild(element)
+  }
+  if (!originalMeta.has(element)) originalMeta.set(element, element.getAttribute(attribute))
+  element.setAttribute(attribute, value)
+}
+
+function updateProductSeo() {
+  const current = product.value
+  if (!current || typeof document === 'undefined') return
+  const storeName = catalogStore.storeSettings?.store_name || 'رَوْنَق'
+  const title = current.seo_title || `${productTitle.value} | ${storeName}`
+  const description = String(current.seo_description || current.description || productTitle.value).replace(/\s+/g, ' ').slice(0, 300)
+  if (originalDocumentTitle === null) originalDocumentTitle = document.title
+  document.title = title
+  setMeta('meta[name="description"]', 'content', description, { name: 'description' })
+  setMeta('meta[name="robots"]', 'content', current.robots_directive || 'index, follow', { name: 'robots' })
+  setMeta('meta[property="og:title"]', 'content', title, { property: 'og:title' })
+  setMeta('meta[property="og:description"]', 'content', description, { property: 'og:description' })
+  setMeta('meta[property="og:type"]', 'content', 'product', { property: 'og:type' })
+  if (current.primary_image) setMeta('meta[property="og:image"]', 'content', current.primary_image, { property: 'og:image' })
+
+  if (!canonicalLink) {
+    canonicalLink = document.head.querySelector('link[rel="canonical"]')
+    if (canonicalLink) originalCanonical = canonicalLink.getAttribute('href')
+    else {
+      canonicalLink = document.createElement('link')
+      canonicalLink.rel = 'canonical'
+      document.head.appendChild(canonicalLink)
+      createdCanonical = true
+    }
+  }
+  canonicalLink.href = current.canonical_url || `${window.location.origin}${route.path}`
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: productTitle.value,
+    description,
+    image: images.value,
+    sku: current.sku || undefined,
+    brand: current.brand?.name ? { '@type': 'Brand', name: current.brand.name } : undefined,
+  }
+  const gtin = String(current.barcode || '').replace(/\s+/g, '')
+  const gtinField = { 8: 'gtin8', 12: 'gtin12', 13: 'gtin13', 14: 'gtin14' }[gtin.length]
+  if (gtinField && /^\d+$/.test(gtin)) schema[gtinField] = gtin
+  const validOffers = seoOffers.value.filter((offer) => offer.is_stale !== true && offer.in_stock === true && Number.isFinite(Number(offer.price_sar)) && Number(offer.price_sar) > 0)
+  if (validOffers.length) {
+    const prices = validOffers.map((offer) => Number(offer.price_sar))
+    schema.offers = {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'SAR',
+      lowPrice: Math.min(...prices).toFixed(2),
+      highPrice: Math.max(...prices).toFixed(2),
+      offerCount: validOffers.length,
+    }
+  }
+  const ratingValue = Number(current.rating_cache)
+  const ratingCount = Number(current.reviews_count_cache)
+  if (ratingValue > 0 && ratingCount > 0) {
+    schema.aggregateRating = { '@type': 'AggregateRating', ratingValue, reviewCount: ratingCount }
+  }
+  if (!productJsonLd) {
+    productJsonLd = document.createElement('script')
+    productJsonLd.type = 'application/ld+json'
+    productJsonLd.dataset.productSeo = 'true'
+    document.head.appendChild(productJsonLd)
+  }
+  productJsonLd.textContent = JSON.stringify(schema)
+}
+
+watch([product, seoOffers, isArabic], updateProductSeo, { deep: true })
+onUnmounted(() => {
+  originalMeta.forEach((content, element) => {
+    if (content === null) element.remove()
+    else element.setAttribute('content', content)
+  })
+  if (createdCanonical) canonicalLink?.remove()
+  else if (canonicalLink && originalCanonical !== null) canonicalLink.href = originalCanonical
+  else if (canonicalLink) canonicalLink.removeAttribute('href')
+  productJsonLd?.remove()
+  if (originalDocumentTitle !== null) document.title = originalDocumentTitle
+})
+const productTitle = computed(() => (!isArabic.value && product.value?.name_en) ? product.value.name_en : (product.value?.name || ''))
+const productCategoryLabel = computed(() => {
+  const cat = product.value?.category
+  if (!isArabic.value && cat?.name_en) return cat.name_en
+  return cat?.name || product.value?.category_name || (isArabic.value ? 'المنتجات' : 'Products')
+})
 const loading = computed(() => catalogStore.loading)
 
 const images = computed(() => {
@@ -450,28 +391,30 @@ const images = computed(() => {
   return [...new Set(source)]
 })
 
-const currentPrice = computed(() => {
-  if (selectedVariant.value?.price) {
-    return selectedVariant.value.price
-  }
-  return product.value?.price || 0
+const galleryImages = computed(() => {
+  const gallery = (product.value?.images || [])
+    .filter((img) => img.image)
+    .map((img) => ({ url: img.image, alt: img.alt_text || product.value?.primary_image_alt || productTitle.value }))
+  if (gallery.length) return gallery
+  return product.value?.primary_image
+    ? [{ url: product.value.primary_image, alt: product.value?.primary_image_alt || productTitle.value }]
+    : []
 })
 
-const discountPercent = computed(() => {
-  const oldPrice = Number(product.value?.compare_at_price)
-  const price = Number(currentPrice.value)
-  return oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0
-})
-
-const isYemenMode = computed(() => catalogStore.storeSettings?.operating_country === 'YE')
-
-const priceTaxNote = computed(() => {
-  const custom = catalogStore.storeSettings?.tax_note
-  if (custom) return custom
-  if (isYemenMode.value) {
-    return 'الأسعار بالعملة المعتمدة شاملة كافة الرسوم المعلنة'
-  }
-  return 'شامل ضريبة القيمة المضافة 15% (فاتورة ضريبية رسمية متوافقة مع هيئة الزكاة والضريبة والجمارك)'
+const mainImageAlt = computed(() => product.value?.primary_image_alt || productTitle.value)
+const editorial = computed(() => product.value?.affiliate_content || {})
+const hasEditorialContent = computed(() => {
+  const e = editorial.value
+  return Boolean(
+    e.overview
+    || e.detailed_features?.length
+    || e.pros?.length
+    || e.cons?.length
+    || e.who_should_buy
+    || e.who_should_avoid
+    || e.buying_advice
+    || e.faqs?.length
+  )
 })
 
 const isBook = computed(() => {
@@ -482,45 +425,14 @@ const bookMetadata = computed(() => product.value?.book_metadata || {})
 
 const specifications = computed(() => {
   const attrs = { ...(product.value?.attributes || {}) }
-  if (selectedVariant.value?.attributes) {
-    Object.assign(attrs, selectedVariant.value.attributes)
-  }
-  return Object.entries(attrs)
-})
-
-const currentDisplayProduct = computed(() => {
-  if (!product.value) return null
-  return {
-    ...product.value,
-    price: currentPrice.value,
-    primary_image: activeImage.value || product.value.primary_image,
-    sku: selectedVariant.value?.sku || product.value.sku,
-  }
+  return Object.entries(attrs).filter(([key, val]) => !String(key).startsWith('_') && val !== null && val !== '')
 })
 
 const saved = computed(() => product.value && wishlistStore.has(product.value.id))
 const compared = computed(() => product.value && compareStore.has(product.value.id))
 
-const availableStock = computed(() => {
-  if (selectedVariant.value?.stock_quantity !== undefined) {
-    return selectedVariant.value.stock_quantity
-  }
-  return product.value?.stock_quantity || 0
-})
-
-const isInStock = computed(() => {
-  return availableStock.value > 0 && product.value?.is_in_stock !== false
-})
-
-function formatPrice(val) {
-  return formatCurrency(val, catalogStore.storeSettings?.currency)
-}
-
 async function loadProduct(slug) {
-  quantity.value = 1
   relatedProducts.value = []
-  selectedVariant.value = null
-  selectedWarranty.value = 'standard'
   await catalogStore.fetchProduct(slug)
   activeImage.value = images.value[0] || ''
 
@@ -537,24 +449,6 @@ async function loadProduct(slug) {
   }
 }
 
-function addToCart() {
-  if (!isInStock.value || quantity.value > availableStock.value) return
-  const itemToAdd = {
-    ...currentDisplayProduct.value,
-    variant_id: selectedVariant.value?.id,
-    warranty: selectedWarranty.value,
-  }
-  cartStore.addItem(itemToAdd, quantity.value)
-  addedSnack.value = true
-  quantity.value = 1
-}
-
-function submitNotifyRequest() {
-  showNotifyDialog.value = false
-  notifyContact.value = ''
-  addedSnack.value = true
-}
-
 watch(() => route.params.slug, (slug) => {
   if (slug) loadProduct(String(slug))
 }, { immediate: true })
@@ -562,10 +456,13 @@ watch(() => route.params.slug, (slug) => {
 
 <style scoped>
 .text-navy {
-  color: #1A2330;
+  color: var(--midad-text);
 }
 .text-jarir-red {
-  color: #D4070E;
+  color: var(--midad-primary);
+}
+.bg-blush-subtle {
+  background-color: var(--midad-primary-light);
 }
 
 .product-layout {
@@ -576,10 +473,31 @@ watch(() => route.params.slug, (slug) => {
 }
 
 .main-photo {
-  border: 1px solid #e5e7eb;
-  padding: 20px;
-  display: grid;
-  place-items: center;
+  border: 1px solid var(--jarir-border);
+  border-radius: 16px;
+  background: #F7F7F7 !important;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 430px;
+}
+
+.main-product-img {
+  width: 100%;
+  max-height: 430px;
+  height: 430px;
+  object-fit: contain;
+  display: block;
+}
+
+.warranty-radio {
+  flex-shrink: 0;
+  accent-color: var(--midad-primary);
+}
+
+.min-w-0 {
+  min-width: 0;
 }
 
 .zoom-hint {
@@ -589,31 +507,18 @@ watch(() => route.params.slug, (slug) => {
   background: rgba(255, 255, 255, 0.9);
   padding: 4px 8px;
   border-radius: 4px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--jarir-border);
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #6b7280;
-}
-
-.discount-label {
-  position: absolute;
-  top: 14px;
-  inset-inline-start: 14px;
-  background: #D4070E;
-  color: #ffffff;
-  padding: 4px 8px;
-  font-weight: 700;
-  font-size: 0.8rem;
-  border-radius: 2px;
-  z-index: 1;
+  color: var(--jarir-text-muted);
 }
 
 .thumbnail-btn {
   width: 72px;
   height: 72px;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--jarir-border);
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -621,7 +526,7 @@ watch(() => route.params.slug, (slug) => {
 }
 
 .thumbnail-btn.active {
-  border-color: #D4070E;
+  border-color: var(--midad-primary);
 }
 
 .thumb-img {
@@ -631,48 +536,20 @@ watch(() => route.params.slug, (slug) => {
 }
 
 .action-icon-pill {
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
+  background: var(--midad-ivory);
+  border: 1px solid var(--jarir-border);
   border-radius: 16px;
   padding: 4px 10px;
-  color: #4b5563;
+  color: var(--midad-text-secondary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .action-icon-pill:hover,
 .action-icon-pill.active {
-  background: #fee2e2;
-  color: #D4070E;
-  border-color: #fca5a5;
-}
-
-.quantity-control {
-  border: 1px solid #d1d5db;
-}
-
-.qty-btn {
-  width: 36px;
-  height: 36px;
-  background: #f9fafb;
-  border: none;
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-.qty-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.warranty-option {
-  border: 1px solid #e5e7eb;
-  transition: all 0.15s ease;
-}
-
-.warranty-option.selected {
-  border-color: #D4070E;
-  background: #fffafa;
+  background: var(--midad-primary-light);
+  color: var(--midad-primary);
+  border-color: var(--midad-primary-border);
 }
 
 .book-details-grid {
@@ -693,11 +570,11 @@ watch(() => route.params.slug, (slug) => {
 }
 .detail-item .label {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--jarir-text-muted);
 }
 .detail-item .value {
   font-size: 0.85rem;
-  color: #1A2330;
+  color: var(--midad-text);
 }
 
 .product-details-grid {
@@ -735,6 +612,10 @@ watch(() => route.params.slug, (slug) => {
   }
   .main-photo {
     min-height: 300px;
+  }
+  .main-product-img {
+    height: 280px;
+    max-height: 280px;
   }
 }
 </style>

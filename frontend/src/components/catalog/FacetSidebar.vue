@@ -2,7 +2,7 @@
   <aside class="facet-sidebar jarir-card bg-white pa-4">
     <div class="d-flex justify-space-between align-center mb-4 pb-2 border-b">
       <div class="d-flex align-center gap-2">
-        <v-icon size="18" color="#1A2330">mdi-tune-variant</v-icon>
+        <v-icon size="18" color="#9E1F63">mdi-tune-variant</v-icon>
         <h2 class="text-subtitle-2 font-weight-black text-navy mb-0">تصفية النتائج</h2>
       </div>
       <button
@@ -13,19 +13,6 @@
       >
         إعادة ضبط
       </button>
-    </div>
-
-    <!-- Availability Toggle -->
-    <div class="filter-group mb-5">
-      <label class="custom-checkbox d-flex align-center gap-2 cursor-pointer">
-        <input
-          type="checkbox"
-          :checked="inStock"
-          @change="$emit('update:inStock', $event.target.checked)"
-        />
-        <span class="checkmark"></span>
-        <span class="text-caption font-weight-bold text-navy">متوفر في المخزون فقط</span>
-      </label>
     </div>
 
     <!-- Categories Filter (if categories available) -->
@@ -42,59 +29,6 @@
           <span class="text-caption text-grey-darken-3">{{ cat.name }}</span>
           <span v-if="cat.count !== undefined" class="text-caption text-grey">({{ cat.count }})</span>
         </div>
-      </div>
-    </div>
-
-    <!-- Price Range Filter -->
-    <div class="filter-group mb-5">
-      <div class="group-title text-caption font-weight-black text-navy mb-2">نطاق السعر (ر.س)</div>
-      <div class="d-flex align-center gap-2 mb-2">
-        <input
-          type="number"
-          class="price-input"
-          placeholder="من"
-          :value="minPrice"
-          @input="$emit('update:minPrice', $event.target.value)"
-        />
-        <span class="text-grey">—</span>
-        <input
-          type="number"
-          class="price-input"
-          placeholder="إلى"
-          :value="maxPrice"
-          @input="$emit('update:maxPrice', $event.target.value)"
-        />
-      </div>
-      <!-- Quick price chips -->
-      <div class="d-flex flex-wrap gap-1 mt-2">
-        <button
-          type="button"
-          class="price-chip"
-          @click="setPriceRange('', '100')"
-        >
-          أقل من 100
-        </button>
-        <button
-          type="button"
-          class="price-chip"
-          @click="setPriceRange('100', '500')"
-        >
-          100 - 500
-        </button>
-        <button
-          type="button"
-          class="price-chip"
-          @click="setPriceRange('500', '2000')"
-        >
-          500 - 2,000
-        </button>
-        <button
-          type="button"
-          class="price-chip"
-          @click="setPriceRange('2000', '')"
-        >
-          أكثر من 2,000
-        </button>
       </div>
     </div>
 
@@ -135,6 +69,7 @@
           <input
             type="radio"
             :checked="minRating === rate"
+            :aria-label="`${rate} نجوم فأكثر`"
             name="rating_filter"
             class="rating-radio"
           />
@@ -143,7 +78,7 @@
               v-for="star in 5"
               :key="star"
               size="14"
-              :color="star <= rate ? '#eab308' : '#d1d5db'"
+              :color="star <= rate ? '#D4AF37' : '#d1d5db'"
             >
               mdi-star
             </v-icon>
@@ -163,17 +98,11 @@ const props = defineProps({
   currentCategory: { type: String, default: '' },
   brands: { type: Array, default: () => [] },
   selectedBrand: { type: String, default: '' },
-  minPrice: { type: [String, Number], default: '' },
-  maxPrice: { type: [String, Number], default: '' },
-  inStock: { type: Boolean, default: false },
   minRating: { type: [Number, null], default: null },
 })
 
 const emit = defineEmits([
   'update:selectedBrand',
-  'update:minPrice',
-  'update:maxPrice',
-  'update:inStock',
   'update:minRating',
   'select-category',
   'reset',
@@ -182,23 +111,12 @@ const emit = defineEmits([
 const hasActiveFilters = computed(() => {
   return (
     props.selectedBrand ||
-    props.minPrice !== '' ||
-    props.maxPrice !== '' ||
-    props.inStock ||
     props.minRating !== null
   )
 })
 
-function setPriceRange(min, max) {
-  emit('update:minPrice', min)
-  emit('update:maxPrice', max)
-}
-
 function resetAll() {
   emit('update:selectedBrand', '')
-  emit('update:minPrice', '')
-  emit('update:maxPrice', '')
-  emit('update:inStock', false)
   emit('update:minRating', null)
   emit('reset')
 }
@@ -206,14 +124,14 @@ function resetAll() {
 
 <style scoped>
 .text-navy {
-  color: #1A2330;
+  color: var(--midad-text);
 }
 .text-jarir-red {
-  color: #D4070E;
+  color: var(--midad-primary);
 }
 
 .facet-sidebar {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--jarir-border);
 }
 
 .reset-btn {
@@ -229,38 +147,8 @@ function resetAll() {
 
 .cat-item:hover,
 .cat-item.active {
-  color: #D4070E;
+  color: var(--midad-primary);
   font-weight: 700;
-}
-
-.price-input {
-  width: 100%;
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
-  padding: 6px 10px;
-  font-size: 0.8rem;
-  background: #f9fafb;
-}
-
-.price-input:focus {
-  outline: none;
-  border-color: #1A2330;
-  background: #ffffff;
-}
-
-.price-chip {
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 3px 8px;
-  font-size: 0.72rem;
-  color: #4b5563;
-  cursor: pointer;
-}
-
-.price-chip:hover {
-  background: #e5e7eb;
-  color: #1A2330;
 }
 
 .custom-checkbox {
@@ -268,14 +156,14 @@ function resetAll() {
 }
 
 .custom-checkbox input {
-  accent-color: #D4070E;
+  accent-color: var(--midad-primary);
   cursor: pointer;
   width: 15px;
   height: 15px;
 }
 
 .rating-radio {
-  accent-color: #D4070E;
+  accent-color: var(--midad-primary);
   cursor: pointer;
 }
 

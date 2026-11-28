@@ -9,9 +9,6 @@ export function useCatalogListing({ categorySlug, collectionSlug, brandSlug, ini
   const hasMore = shallowRef(false)
   const page = shallowRef(1)
   const search = shallowRef(initialSearch)
-  const minPrice = shallowRef('')
-  const maxPrice = shallowRef('')
-  const inStock = shallowRef(false)
   const ordering = shallowRef('-created_at')
 
   let requestController = null
@@ -37,9 +34,6 @@ export function useCatalogListing({ categorySlug, collectionSlug, brandSlug, ini
     if (collection) params.collection = collection
     if (brand) params.brand = brand
     if (search.value.trim()) params.search = search.value.trim()
-    if (minPrice.value !== '') params.min_price = minPrice.value
-    if (maxPrice.value !== '') params.max_price = maxPrice.value
-    if (inStock.value) params.in_stock = 'true'
 
     try {
       const { data } = await catalogApi.getProducts(params, { signal: controller.signal })
@@ -64,7 +58,7 @@ export function useCatalogListing({ categorySlug, collectionSlug, brandSlug, ini
   }
 
   watch(
-    [categorySlug, collectionSlug, brandSlug, search, minPrice, maxPrice, inStock, ordering],
+    [categorySlug, collectionSlug, brandSlug, search, ordering],
     () => {
       window.clearTimeout(debounceTimer)
       debounceTimer = window.setTimeout(() => fetchPage(1, false), 220)
@@ -85,9 +79,6 @@ export function useCatalogListing({ categorySlug, collectionSlug, brandSlug, ini
     hasMore,
     page,
     search,
-    minPrice,
-    maxPrice,
-    inStock,
     ordering,
     loadMore,
     refresh: () => fetchPage(1, false),

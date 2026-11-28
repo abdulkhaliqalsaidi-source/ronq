@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+  <rect width="480" height="480" fill="#FAF7F5"/>
+  <circle cx="240" cy="220" r="148" fill="#FFFFFF" stroke="#E8D5CF" stroke-width="2"/>
+  <circle cx="240" cy="220" r="132" fill="#FDF8F0" fill-opacity="0.5"/>
+  <rect x="166" y="186" width="148" height="122" rx="18" fill="#A67B5B"/>
+       <path d="M204 186V156C204 128 276 128 276 156V186" stroke="#4A1942" stroke-width="10" fill="none"/>
+       <rect x="224" y="230" width="32" height="24" rx="4" fill="#C9A96E"/>
+  <path d="M352 104l5 10 10 5-10 5-5 10-5-10-10-5 10-5 5-10z" fill="#C9A96E"/>
+  <text x="240" y="422" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="700" font-size="18" fill="#4A1942">حقائب جلدية فاخرة</text>
+</svg>

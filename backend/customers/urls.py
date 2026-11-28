@@ -1,20 +1,11 @@
 from django.urls import path
-from .views import (
-    CustomerAccountView,
-    CustomerLogoutView,
-    CustomerOrdersView,
-    PdplDataErasureView,
-    PdplDataExportView,
-    PhoneCodeRequestView,
-    PhoneCodeVerifyView,
-)
+from rest_framework_simplejwt.views import TokenRefreshView
 
-urlpatterns = [
-    path("auth/phone/request-code/", PhoneCodeRequestView.as_view(), name="phone-code-request"),
-    path("auth/phone/verify-code/", PhoneCodeVerifyView.as_view(), name="phone-code-verify"),
-    path("auth/me/", CustomerAccountView.as_view(), name="customer-account"),
-    path("auth/logout/", CustomerLogoutView.as_view(), name="customer-logout"),
-    path("account/orders/", CustomerOrdersView.as_view(), name="customer-orders"),
+from .views import PdplDataErasureView, PdplDataExportView
+
+urlpatterns = []
+urlpatterns += [
+    path("auth/token/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
     path("customer/data-export/", PdplDataExportView.as_view(), name="customer-pdpl-export"),
     path("customer/data-erasure/", PdplDataErasureView.as_view(), name="customer-pdpl-erasure"),
 ]

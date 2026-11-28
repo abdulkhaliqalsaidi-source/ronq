@@ -1,27 +1,17 @@
 """
 orders.models
 
-Critical design decisions (Spec §5):
-1. Stock reservation: create_order() runs inside transaction.atomic() with
-   select_for_update() to prevent overselling under concurrent requests.
-2. Price snapshot: OrderItem.unit_price is set at creation from Product.price
-   and never updated — even if the product price changes later.
-3. Total calculation: always done server-side (subtotal + zone.delivery_fee).
-4. State machine: ALLOWED_TRANSITIONS defines the only legal moves.
-   transition_to() raises InvalidOrderTransition for illegal moves.
-5. Stock return: cancel_order() returns stock once only, guarded by checking
-   current status before writing.
-6. Order number: human-readable, zero-padded, generated from pk after first save.
+Historical direct-sale order records retained for reference only.
+
+New purchases are completed on partner retailer websites. This module keeps
+the existing order schema and history; public order creation is disabled.
+
+Order number: human-readable, zero-padded, generated from pk after first save.
 """
 from decimal import Decimal
-from django.db import models, transaction
+from django.db import models
 from django.core.exceptions import ValidationError
-from django.utils.crypto import get_random_string
 
-
-# ---------------------------------------------------------------------------
-# State machine definition — single source of truth (Spec §4)
-# ---------------------------------------------------------------------------
 
 class OrderStatus(models.TextChoices):
     NEW = "new", "جديد"
@@ -30,25 +20,6 @@ class OrderStatus(models.TextChoices):
     DELIVERED = "delivered", "تم التسليم"
     CANCELLED = "cancelled", "ملغى"
     REJECTED_ON_DELIVERY = "rejected_on_delivery", "مرفوض عند التسليم"
-
-
-# Legal transitions: {from_status: [allowed_to_statuses]}
-ALLOWED_TRANSITIONS: dict[str, list[str]] = {
-    OrderStatus.NEW: [OrderStatus.CONFIRMED, OrderStatus.CANCELLED],
-    OrderStatus.CONFIRMED: [OrderStatus.OUT_FOR_DELIVERY, OrderStatus.CANCELLED],
-    OrderStatus.OUT_FOR_DELIVERY: [OrderStatus.DELIVERED, OrderStatus.REJECTED_ON_DELIVERY],
-    OrderStatus.DELIVERED: [],
-    OrderStatus.CANCELLED: [],
-    OrderStatus.REJECTED_ON_DELIVERY: [],
-}
-
-# Statuses where stock should be returned on cancellation
-STOCK_RETURN_STATUSES = {OrderStatus.NEW, OrderStatus.CONFIRMED, OrderStatus.OUT_FOR_DELIVERY}
-
-
-class InvalidOrderTransition(Exception):
-    """Raised when an illegal status transition is attempted."""
-    pass
 
 
 # ---------------------------------------------------------------------------
@@ -140,6 +111,8 @@ class Order(models.Model):
         return f"طلب {self.number} — {self.customer_name}"
 
     def save(self, *args, **kwargs):
+        if self._state.adding and not kwargs.get("raw", False):
+            raise ValidationError("إنشاء طلبات البيع المباشر غير متاح؛ تُحفظ الطلبات القديمة للأرشفة فقط.")
         if not self.number:
             import secrets
             # Cryptographically secure, unguessable, human-readable order number
@@ -151,36 +124,6 @@ class Order(models.Model):
                     self.number = candidate
                     break
         super().save(*args, **kwargs)
-
-    # ------------------------------------------------------------------
-    # State machine
-    # ------------------------------------------------------------------
-
-    def transition_to(self, new_status: str, changed_by=None, note: str = "", rejection_reason: str = "") -> None:
-        """
-        Move order to new_status via the central change_status service.
-        Guarantees atomicity, row locks, stock returns, and OrderStatusEvent logging.
-        """
-        from .services import change_status
-        change_status(
-            self, new_status,
-            changed_by=changed_by,
-            note=note,
-            rejection_reason=rejection_reason,
-        )
-
-    def _return_stock(self) -> None:
-        """
-        Add quantities back to product stock.
-        Called ONLY from change_status() inside an atomic transaction.
-        """
-        for item in self.items.select_related("product"):
-            from django.db.models import F
-            from catalog.models import Product
-            Product.objects.filter(pk=item.product_id).update(
-                stock_quantity=F("stock_quantity") + item.quantity
-            )
-
 
 # ---------------------------------------------------------------------------
 # OrderStatusEvent model — Append-only audit trail (Phase 2 Spec §2 & §3)

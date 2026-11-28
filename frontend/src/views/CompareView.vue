@@ -11,13 +11,13 @@
     <div class="d-flex flex-column flex-sm-row justify-space-between align-sm-center gap-3 mb-6 pb-4 border-b">
       <div>
         <h1 class="text-h5 font-weight-black text-navy mb-1">
-          مقارنة المواصفات
+          مقارنة المنتجات والعروض
           <span class="text-caption text-grey font-weight-regular ms-2">
             ({{ compareStore.count }} من 4 منتجات كحد أقصى)
           </span>
         </h1>
         <p class="text-caption text-grey-darken-1 mb-0">
-          قارن بين أحدث الأجهزة والمواصفات الفنية لتتخذ قرار الشراء الأنسب لك.
+          قارني بين منتجات العناية والجمال والعطور والمكونات والأسعار لتختاري الأنسب لكِ.
         </p>
       </div>
 
@@ -33,8 +33,9 @@
         </v-btn>
         <v-btn
           variant="flat"
-          color="#D4070E"
+          color="#181818"
           size="small"
+          class="text-white"
           prepend-icon="mdi-plus"
           to="/category/all"
         >
@@ -45,19 +46,19 @@
 
     <!-- Empty State -->
     <div v-if="compareStore.count === 0" class="empty-compare jarir-card pa-8 text-center bg-white my-6">
-      <v-icon size="64" color="#9ca3af" class="mb-4">mdi-scale-balance</v-icon>
+      <v-icon size="64" color="#9E1F63" class="mb-4">mdi-scale-balance</v-icon>
       <h2 class="text-h6 font-weight-bold text-navy mb-2">قائمة المقارنة فارغة</h2>
       <p class="text-body-2 text-grey-darken-1 mb-6 max-w-md mx-auto">
-        لم تقم بإضافة أي منتجات للمقارنة بعد. يمكنك إضافة ما يصل إلى 4 منتجات لمقارنة أسعارها ومواصفاتها الفنية جنباً إلى جنب.
+        لم يتم إضافة أي منتجات للمقارنة بعد. يمكنك إضافة ما يصل إلى 4 منتجات لمقارنة أسعارها ومكوناتها وخصائصها جنباً إلى جنب.
       </p>
       <v-btn
-        color="#D4070E"
+        color="#181818"
         size="large"
-        class="font-weight-bold"
+        class="font-weight-bold text-white"
         to="/category/all"
         prepend-icon="mdi-magnify"
       >
-        تصفح كتالوج مداد
+        تصفح دليل رَوْنَق للجمال
       </v-btn>
     </div>
 
@@ -77,13 +78,15 @@
                 <div class="product-top-card d-flex flex-column align-center">
                   <div class="product-img-wrap mb-3 position-relative">
                     <button
+                      type="button"
                       class="remove-item-btn"
                       title="إزالة من المقارنة"
+                      aria-label="إزالة من المقارنة"
                       @click="compareStore.remove(item.id)"
                     >
                       <v-icon size="16">mdi-close</v-icon>
                     </button>
-                    <img :src="item.primary_image || '/assets/placeholder-product.svg'" :alt="item.name" class="compare-img" />
+                    <img :src="item.primary_image || '/placeholder-product.svg'" :alt="item.name" class="compare-img" />
                   </div>
 
                   <span v-if="item.brand_name" class="text-caption text-grey font-weight-bold mb-1">
@@ -96,26 +99,13 @@
                     {{ item.name }}
                   </router-link>
 
-                  <div class="product-pricing d-flex align-baseline justify-center flex-wrap ga-2 mb-3">
-                    <span v-if="item.compare_at_price" class="old-price text-caption text-grey text-decoration-line-through">
-                      {{ formatPrice(item.compare_at_price) }}
+                  <div class="product-pricing d-flex flex-column align-center ga-1 mb-3">
+                    <span v-if="item.affiliate_summary?.best_price_sar" class="price text-h6 font-weight-black text-jarir-red">
+                      {{ formatAffiliatePrice(item.affiliate_summary.best_price_sar) }}
                     </span>
-                    <span class="price text-h6 font-weight-black text-jarir-red">
-                      {{ formatPrice(item.price) }}
-                    </span>
+                    <span v-else class="text-caption text-grey-darken-1">{{ $t('affiliate.noOffers') }}</span>
+                    <router-link :to="`/product/${item.slug}`" class="text-caption">{{ $t('affiliate.comparePrices') }}</router-link>
                   </div>
-
-                  <v-btn
-                    block
-                    color="#D4070E"
-                    size="small"
-                    class="font-weight-bold mb-2"
-                    :disabled="!item.is_in_stock"
-                    prepend-icon="mdi-cart-plus"
-                    @click="addToCart(item)"
-                  >
-                    {{ item.is_in_stock ? 'أضف للسلة' : 'غير متوفر' }}
-                  </v-btn>
                 </div>
               </th>
             </tr>
@@ -125,20 +115,7 @@
             <!-- General Info Header -->
             <tr class="section-row bg-grey-lighten-4">
               <td :colspan="compareStore.count + 1" class="font-weight-black text-navy px-4 py-2">
-                المعلومات العامة والتوفر
-              </td>
-            </tr>
-
-            <!-- Availability -->
-            <tr>
-              <td class="spec-label-col">حالة التوفر</td>
-              <td v-for="item in compareStore.items" :key="item.id" class="text-center py-3">
-                <span :class="item.is_in_stock ? 'text-success font-weight-bold' : 'text-error font-weight-bold'">
-                  <v-icon size="16" :color="item.is_in_stock ? '#059669' : '#dc2626'">
-                    {{ item.is_in_stock ? 'mdi-check-circle' : 'mdi-close-circle' }}
-                  </v-icon>
-                  {{ item.is_in_stock ? 'متوفر بالمخزون' : 'غير متوفر حالياً' }}
-                </span>
+                المعلومات العامة والتقييم
               </td>
             </tr>
 
@@ -147,7 +124,7 @@
               <td class="spec-label-col">التقييم</td>
               <td v-for="item in compareStore.items" :key="item.id" class="text-center py-3">
                 <div class="d-flex align-center justify-center gap-1">
-                  <v-icon size="16" color="#eab308">mdi-star</v-icon>
+                  <v-icon size="16" color="#D4AF37">mdi-star</v-icon>
                   <span class="font-weight-bold text-navy">{{ Number(item.rating_cache || 0).toFixed(1) }}</span>
                   <span class="text-caption text-grey">({{ item.reviews_count_cache || 0 }})</span>
                 </div>
@@ -162,19 +139,10 @@
               </td>
             </tr>
 
-            <!-- Warranty -->
-            <tr>
-              <td class="spec-label-col">الضمان</td>
-              <td v-for="item in compareStore.items" :key="item.id" class="text-center py-3 text-caption text-grey-darken-2">
-                <v-icon size="16" color="#059669">mdi-shield-check</v-icon>
-                ضمان مداد سنتين
-              </td>
-            </tr>
-
             <!-- Dynamic Specs Rows -->
             <tr v-if="allSpecKeys.length > 0" class="section-row bg-grey-lighten-4">
               <td :colspan="compareStore.count + 1" class="font-weight-black text-navy px-4 py-2">
-                المواصفات الفنية
+                الخصائص والمكونات
               </td>
             </tr>
 
@@ -189,40 +157,30 @@
       </div>
     </div>
 
-    <v-snackbar v-model="snackOpen" color="success" timeout="2000">
-      تمت إضافة المنتج إلى سلة التسوق
-    </v-snackbar>
   </main>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import { useCompareStore } from '@/stores/compare'
-import { useCartStore } from '@/stores/cart'
-import { useCatalogStore } from '@/stores/catalog'
 import { formatCurrency } from '@/utils/currency'
+import { usePageSeo } from '@/composables/usePageSeo'
+
+usePageSeo()
 
 const compareStore = useCompareStore()
-const cartStore = useCartStore()
-const catalogStore = useCatalogStore()
 
-const snackOpen = ref(false)
-
-function formatPrice(val) {
-  return formatCurrency(val, catalogStore.storeSettings?.currency)
+function formatAffiliatePrice(val) {
+  return formatCurrency(val, 'SAR')
 }
 
-function addToCart(item) {
-  cartStore.addItem(item, 1)
-  snackOpen.value = true
-}
-
-// Gather all unique specification keys across comparing items
 const allSpecKeys = computed(() => {
   const keys = new Set()
   compareStore.items.forEach((p) => {
     if (p.attributes && typeof p.attributes === 'object') {
-      Object.keys(p.attributes).forEach((k) => keys.add(k))
+      Object.keys(p.attributes)
+        .filter((k) => !String(k).startsWith('_'))
+        .forEach((k) => keys.add(k))
     }
   })
   return Array.from(keys)
@@ -231,10 +189,10 @@ const allSpecKeys = computed(() => {
 
 <style scoped>
 .text-navy {
-  color: #1A2330;
+  color: var(--midad-text);
 }
 .text-jarir-red {
-  color: #D4070E;
+  color: var(--midad-primary);
 }
 
 .compare-page {
@@ -253,17 +211,17 @@ const allSpecKeys = computed(() => {
 
 .compare-table th,
 .compare-table td {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--jarir-border);
 }
 
 .spec-label-col {
   width: 220px;
   min-width: 180px;
   font-weight: 700;
-  color: #374151;
+  color: var(--midad-text);
   font-size: 0.85rem;
   padding: 12px 16px;
-  background-color: #f9fafb;
+  background-color: var(--midad-ivory);
 }
 
 .product-cell {
@@ -294,8 +252,8 @@ const allSpecKeys = computed(() => {
   position: absolute;
   top: 0;
   inset-inline-end: 0;
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
+  background: var(--midad-ivory);
+  border: 1px solid var(--jarir-border);
   border-radius: 50%;
   width: 24px;
   height: 24px;
@@ -303,14 +261,14 @@ const allSpecKeys = computed(() => {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--midad-text-secondary);
   transition: all 0.15s ease;
 }
 
 .remove-item-btn:hover {
-  background: #fee2e2;
-  color: #D4070E;
-  border-color: #fca5a5;
+  background: var(--midad-primary-light);
+  color: var(--midad-primary);
+  border-color: var(--midad-primary-border);
 }
 
 .product-title {
@@ -323,11 +281,11 @@ const allSpecKeys = computed(() => {
 }
 
 .product-title:hover {
-  color: #D4070E;
+  color: var(--midad-primary);
 }
 
 .section-row td {
   font-size: 0.9rem;
-  border-top: 2px solid #d1d5db;
+  border-top: 2px solid var(--jarir-border);
 }
 </style>

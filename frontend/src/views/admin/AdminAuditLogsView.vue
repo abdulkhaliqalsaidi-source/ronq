@@ -23,13 +23,13 @@
       <v-table density="comfortable">
         <thead>
           <tr>
-            <th class="text-right">#</th>
-            <th class="text-right">الموظف</th>
-            <th class="text-right">الإجراء</th>
-            <th class="text-right">نوع السجل</th>
-            <th class="text-right">معرف السجل</th>
-            <th class="text-right">IP</th>
-            <th class="text-right">التوقيت</th>
+            <th class="text-start">#</th>
+            <th class="text-start">الموظف</th>
+            <th class="text-start">الإجراء</th>
+            <th class="text-start">نوع السجل</th>
+            <th class="text-start">معرف السجل</th>
+            <th class="text-start">IP</th>
+            <th class="text-start">التوقيت</th>
           </tr>
         </thead>
         <tbody>

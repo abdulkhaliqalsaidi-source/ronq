@@ -18,8 +18,6 @@ class StoreSettingsAdmin(admin.ModelAdmin):
         ("الهوية", {"fields": ("store_name", "logo", "primary_color", "secondary_color")}),
         ("التواصل", {"fields": ("whatsapp_number",)}),
         ("الماليات", {"fields": ("currency", "usd_rate")}),
-        ("السياسات", {"fields": ("return_policy",)}),
-        ("الوحدات", {"fields": ("enable_delivery", "enable_wallet_payment")}),
     )
 
     def has_add_permission(self, request):

@@ -1,0 +1,141 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_prod_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    profiles: ["ops"]
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DB_NAME: /app/data/db.sqlite3
+      REDIS_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+    command: python manage.py migrate --noinput
+    volumes:
+      - sqlite_prod_data:/app/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DB_NAME: /app/data/db.sqlite3
+      REDIS_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      AFFILIATE_IP_HASH_KEY: ${AFFILIATE_IP_HASH_KEY:-}
+      AFFILIATE_TRUSTED_PROXY_IPS: ${AFFILIATE_TRUSTED_PROXY_IPS:-}
+    command: >
+      sh -c "python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile - --error-logfile -"
+    volumes:
+      - sqlite_prod_data:/app/data
+      - media_prod_data:/app/media
+      - protected_media_prod_data:/app/protected_media
+      - static_prod_data:/app/staticfiles
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DB_NAME: /app/data/db.sqlite3
+      REDIS_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      AFFILIATE_IP_HASH_KEY: ${AFFILIATE_IP_HASH_KEY:-}
+      AFFILIATE_TRUSTED_PROXY_IPS: ${AFFILIATE_TRUSTED_PROXY_IPS:-}
+    command: celery -A config worker -l info
+    volumes:
+      - sqlite_prod_data:/app/data
+      - media_prod_data:/app/media
+      - protected_media_prod_data:/app/protected_media
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  celery_beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DB_NAME: /app/data/db.sqlite3
+      REDIS_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      AFFILIATE_IP_HASH_KEY: ${AFFILIATE_IP_HASH_KEY:-}
+      AFFILIATE_TRUSTED_PROXY_IPS: ${AFFILIATE_TRUSTED_PROXY_IPS:-}
+    command: celery -A config beat -l info
+    volumes:
+      - sqlite_prod_data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  nuxt:
+    build:
+      context: ./nuxt-frontend
+      dockerfile: Dockerfile
+      args:
+        NUXT_PUBLIC_API_BASE: /api/v1
+        NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-http://localhost}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      NUXT_API_BASE_INTERNAL: http://backend:8000/api/v1
+      NUXT_PUBLIC_API_BASE: /api/v1
+      NUXT_PUBLIC_SITE_URL: ${NUXT_PUBLIC_SITE_URL:-http://localhost}
+    depends_on:
+      - backend
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - media_prod_data:/app/media:ro
+      - static_prod_data:/app/staticfiles:ro
+    depends_on:
+      - backend
+      - nuxt
+
+volumes:
+  sqlite_prod_data:
+  redis_prod_data:
+  media_prod_data:
+  protected_media_prod_data:
+  static_prod_data:

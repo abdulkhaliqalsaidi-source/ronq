@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="100" fill="#D4070E"/>
-  <path d="M120 180 L235 130 L235 400 L120 440 Z" fill="#FFFFFF"/>
-  <path d="M277 130 L392 180 L392 440 L277 400 Z" fill="#FFFFFF"/>
-  <rect x="246" y="140" width="20" height="260" rx="4" fill="#F0F0F0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="rawnaqMaskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E1F63"/>
+      <stop offset="100%" stop-color="#D81B60"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#rawnaqMaskGrad)"/>
+  <path d="M256 108L296 216L404 256L296 296L256 404L216 296L108 256L216 216Z" fill="#FFFFFF"/>
+  <circle cx="364" cy="148" r="24" fill="#FFFFFF" opacity="0.88"/>
 </svg>

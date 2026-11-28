@@ -1,4 +1,4 @@
-"""Import the saved Jarir homepage snapshot into the live Django catalog."""
+"""Import saved product metadata without creating direct-sale workflows."""
 import json
 import re
 from collections import defaultdict
@@ -19,9 +19,7 @@ from catalog.models import (
     ProductAttributeValue,
     ProductVariant,
 )
-from core.models import FAQItem, HeroBanner, PromoBanner, StaticPage, StoreSettings, TaxClass
-from delivery.models import Zone
-from payments.models import PaymentMethod
+from core.models import FAQItem, StaticPage, StoreSettings, TaxClass
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
@@ -408,77 +406,40 @@ class Command(BaseCommand):
                     },
                 )
 
-        # 6. Setup Store CMS: Hero Banners, Static Pages, FAQs
-        hero_slides = snapshot.get("heroSlides", [])
-        if hero_slides:
-            for idx, slide in enumerate(hero_slides, start=1):
-                img_path = slide.get("image", "")
-                alt_raw = slide.get("alt", "")
-                link = "/brand/apple" if idx == 1 else ("/category/phones" if idx == 2 else "/category/all")
-                clean_title = (
-                    alt_raw.replace("mb_ksa_", "")
-                    .replace("_ar1", "")
-                    .replace("_ar", "")
-                    .replace("mb-", "")
-                    .replace("-ar", "")
-                    .replace("_", " ")
-                    .strip()
-                    .title()
-                )
-                HeroBanner.objects.update_or_create(
-                    id=idx,
-                    defaults={
-                        "title": clean_title or f"عروض مداد الترويجية {idx}",
-                        "subtitle": "عروض وخصومات حصرية بأفضل الأسعار وبضمان سنتين",
-                        "image_desktop": img_path,
-                        "image_mobile": img_path,
-                        "link_url": link,
-                        "badge_text": "عرض مميز",
-                        "sort_order": idx,
-                        "is_active": True,
-                    },
-                )
-
+        # 6. Keep informational pages accurate to the affiliate-only model.
         if not StaticPage.objects.exists():
             StaticPage.objects.create(
                 title="من نحن",
                 title_en="About Us",
                 slug="about-us",
-                content="مكتبة مداد هي الوجهة الأولى في المملكة العربية السعودية للكتب، الأجهزة الإلكترونية، واللوازم المدرسية والمكتبية منذ أكثر من 40 عاماً.",
+                content="مِداد دليل لاكتشاف المنتجات ومقارنة عروض المتاجر الشريكة. قد يحصل مِداد على عمولة عند الشراء عبر بعض الروابط.",
                 is_published=True,
             )
             StaticPage.objects.create(
-                title="سياسة الاستبدال والاسترجاع",
-                title_en="Return & Exchange Policy",
-                slug="returns-policy",
-                content="يحق للعميل استرجاع أو استبدال المنتجات خلال 3 أيام من تاريخ الاستلام، بشرط أن تكون بحالتها الأصلية مع الفاتورة.",
-                is_published=True,
-            )
-            StaticPage.objects.create(
-                title="سياسة الضمان والصيانة",
-                title_en="Warranty & Repairs",
-                slug="warranty-policy",
-                content="جميع الأجهزة الإلكترونية المشمولة بالضمان مضمونة من الوكيل المعتمد لمدة 24 شهراً وفقاً لأنظمة وزارة التجارة.",
+                title="كيف تعمل روابط العمولة؟",
+                title_en="How affiliate links work",
+                slug="affiliate-disclosure",
+                content="نقارن عروض المتاجر، وعند اختيار عرض ينتقل الزائر إلى موقع البائع لإتمام الشراء. يتولى البائع الدفع والتوصيل والإرجاع والضمان. قد يحصل مِداد على عمولة دون تكلفة إضافية على المشتري.",
                 is_published=True,
             )
 
         if not FAQItem.objects.exists():
             FAQItem.objects.create(
-                category="الطلبات والتوصيل",
-                question="ما هي مدة التوصيل داخل المملكة؟",
-                answer="يتم توصيل الطلبات خلال 24 إلى 48 ساعة داخل المدن الرئيسية، وخلال 3 إلى 5 أيام لباقي المناطق.",
+                category="العروض والعمولة",
+                question="كيف أشتري منتجاً يعجبني؟",
+                answer="اختر عرضاً متاحاً ثم انتقل إلى موقع المتجر الشريك لإكمال الشراء هناك.",
                 sort_order=1,
             )
             FAQItem.objects.create(
-                category="الدفع",
-                question="ما هي خيارات الدفع المتاحة؟",
-                answer="نوفر الدفع عبر مدى، فيزا، ماستركارد، آبل باي، تابي، تمارا، والدفع عند الاستلام.",
+                category="العروض والعمولة",
+                question="هل يدفع العميل عمولة لمِداد؟",
+                answer="قد يحصل مِداد على عمولة من بعض الروابط، دون تكلفة إضافية على العميل.",
                 sort_order=2,
             )
             FAQItem.objects.create(
-                category="الضمان",
-                question="كيف أستفيد من ضمان الأجهزة؟",
-                answer="يمكنك زيارة أي من فروع مكتبة مداد وتقديم فاتورة الشراء الإلكترونية، أو التوجه مباشرة لمركز صيانة الوكيل.",
+                category="الطلبات لدى البائع",
+                question="من يتولى الدفع والتوصيل والإرجاع والضمان؟",
+                answer="تُجرى عملية الشراء ويقدّم البائع خدمات الدفع والتوصيل والإرجاع والضمان وفق سياساته.",
                 sort_order=3,
             )
 
@@ -488,9 +449,6 @@ class Command(BaseCommand):
         settings.primary_color = "#D4070E"
         settings.secondary_color = "#1A2330"
         settings.currency = "SAR"
-        settings.enable_delivery = True
-        settings.enable_wallet_payment = True
-        settings.return_policy = "استرجاع واستبدال خلال 3 أيام للأجهزة و7 أيام للكتب وفق الشروط."
         settings.save()
 
         self.stdout.write(self.style.SUCCESS(

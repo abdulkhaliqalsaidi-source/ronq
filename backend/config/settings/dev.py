@@ -2,6 +2,7 @@
 from .base import *  # noqa: F401, F403
 
 DEBUG = True
+ALLOW_MOCK_INTEGRATIONS = True
 ALLOWED_HOSTS = ["*"]
 
 # Allow all origins in dev

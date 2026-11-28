@@ -3,12 +3,10 @@ from typing import Any
 from django.contrib.auth import authenticate
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.exceptions import AuthenticationFailed, PermissionDenied, ValidationError
+from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from core.models import AdminAuditLog, StoreSettings
-from orders.models import Order
-from payments.models import PaymentProof
 
 
 def get_client_ip(request) -> str | None:
@@ -110,70 +108,3 @@ def update_store_settings(
         ip_address=ip_address,
     )
     return settings_obj
-
-
-@transaction.atomic
-def transition_admin_order(
-    *,
-    order: Order,
-    new_status: str,
-    actor,
-    note: str = "",
-    rejection_reason: str = "",
-    ip_address: str | None = None,
-) -> Order:
-    """Transition an order status using the central Order state machine and log audit."""
-    previous_status = order.status
-    try:
-        order.transition_to(
-            new_status,
-            changed_by=actor,
-            note=note,
-            rejection_reason=rejection_reason,
-        )
-    except Exception as exc:
-        raise ValidationError(str(exc))
-
-    log_admin_action(
-        user=actor,
-        action="transition_order",
-        resource_type="order",
-        resource_id=order.number or str(order.pk),
-        details={"from": previous_status, "to": new_status, "note": note},
-        ip_address=ip_address,
-    )
-    return order
-
-
-@transaction.atomic
-def review_payment_proof(
-    *,
-    proof: PaymentProof,
-    decision: str,
-    actor,
-    ip_address: str | None = None,
-) -> PaymentProof:
-    """Approve or reject a wallet/bank transfer payment proof."""
-    if decision not in (PaymentProof.Status.CONFIRMED, PaymentProof.Status.REJECTED):
-        raise ValidationError("قرار المراجعة غير صالح.")
-
-    proof.status = decision
-    proof.reviewed_by = actor
-    proof.reviewed_at = timezone.now()
-    proof.save(update_fields=["status", "reviewed_by", "reviewed_at"])
-
-    if decision == PaymentProof.Status.CONFIRMED:
-        order = proof.order
-        order.payment_status = "paid"
-        order.save(update_fields=["payment_status"])
-
-    log_admin_action(
-        user=actor,
-        action=f"payment_proof_{decision}",
-        resource_type="payment_proof",
-        resource_id=str(proof.pk),
-        details={"order": proof.order.number, "decision": decision},
-        ip_address=ip_address,
-    )
-    return proof
-

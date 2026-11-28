@@ -2,9 +2,12 @@ from django.conf import settings as django_settings
 from django.core.mail import send_mail
 from django.db.models import Q
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.reverse import reverse
 from rest_framework.views import APIView
 
 from .models import (
@@ -34,6 +37,7 @@ class StoreSettingsView(APIView):
     """GET /api/v1/store-settings/ — public, no auth required, cached."""
     permission_classes = [AllowAny]
 
+    @extend_schema(responses={200: StoreSettingsSerializer}, tags=["Core"])
     def get(self, request):
         from django.core.cache import cache
         cached = cache.get(CACHE_KEY_STORE_SETTINGS)
@@ -49,6 +53,11 @@ class NewsletterSubscriptionView(APIView):
     permission_classes = [AllowAny]
     throttle_scope = "newsletter"
 
+    @extend_schema(
+        request=NewsletterSubscriptionSerializer,
+        responses={201: OpenApiTypes.OBJECT},
+        tags=["Core"],
+    )
     def post(self, request):
         serializer = NewsletterSubscriptionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -129,6 +138,7 @@ class HealthLiveView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, tags=["Health"])
     def get(self, request):
         return Response({"status": "alive", "service": "jarir-backend"}, status=status.HTTP_200_OK)
 
@@ -137,6 +147,7 @@ class HealthReadyView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT, 503: OpenApiTypes.OBJECT}, tags=["Health"])
     def get(self, request):
         from django.db import connection
         checks = {"database": False}
@@ -152,3 +163,41 @@ class HealthReadyView(APIView):
             {"status": "ready" if is_healthy else "unhealthy", "checks": checks},
             status=status.HTTP_200_OK if is_healthy else status.HTTP_503_SERVICE_UNAVAILABLE,
         )
+
+
+class ApiV1RootView(APIView):
+    """Public directory of available v1 storefront and admin API entrypoints."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, tags=["Core"])
+    def get(self, request):
+        named_routes = [
+            ("health-live", "health-live"),
+            ("health-ready", "health-ready"),
+            ("store-settings", "store-settings"),
+            ("categories", "category-list"),
+            ("categories-tree", "category-tree"),
+            ("brands", "brand-list"),
+            ("collections", "collection-list"),
+            ("products", "product-list"),
+            ("catalog-facets", "catalog-facets"),
+            ("search-suggest", "search-suggest"),
+            ("affiliate-stores", "affiliate-stores"),
+            ("blog", "public-blog-list"),
+            ("seo-meta", "public-seo-meta"),
+            ("faqs", "faqs-list"),
+            ("hero-banners", "hero-banners"),
+            ("promo-banners", "promo-banners"),
+            ("admin", "admin-api-root"),
+            ("schema", "schema"),
+            ("docs", "swagger-ui"),
+        ]
+        directory: dict[str, str] = {}
+        for key, url_name in named_routes:
+            try:
+                directory[key] = reverse(url_name, request=request)
+            except Exception:
+                continue
+        return Response(directory, status=status.HTTP_200_OK)

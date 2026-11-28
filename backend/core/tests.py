@@ -29,13 +29,13 @@ class TestCoreEndpoints:
 
     def test_store_settings(self):
         settings = StoreSettings.get_solo()
-        settings.store_name = "مِداد"
+        settings.store_name = "رَوْنَق"
         settings.currency = "SAR"
         settings.save()
 
         response = self.client.get("/api/v1/store-settings/")
         assert response.status_code == 200
-        assert response.data["store_name"] == "مِداد"
+        assert response.data["store_name"] == "رَوْنَق"
         assert response.data["currency"] == "SAR"
 
     def test_cms_hero_and_promo_banners(self):
@@ -92,4 +92,24 @@ class TestCoreEndpoints:
         assert log.pk is not None
         assert "PRICE_CHANGE" in str(log)
         assert log.details["new_price"] == "4299.00"
+
+    def test_bootstrap_deploy_command(self, monkeypatch):
+        from django.contrib.auth import get_user_model
+        from django.core.management import call_command
+        from affiliate.models import AffiliateStore
+        from seo.models import SeoSettings
+
+        User = get_user_model()
+        monkeypatch.setenv("DJANGO_SUPERUSER_USERNAME", "deploy_admin")
+        monkeypatch.setenv("DJANGO_SUPERUSER_EMAIL", "deploy@rawnaq.sa")
+        monkeypatch.setenv("DJANGO_SUPERUSER_PASSWORD", "StrongDeploy!2026")
+        monkeypatch.setenv("PUBLIC_SITE_URL", "https://rawnaq-demo.onrender.com")
+        monkeypatch.setenv("SEED_DEMO_ON_EMPTY", "True")
+
+        call_command("bootstrap_deploy")
+
+        assert User.objects.filter(username="deploy_admin", is_superuser=True).exists()
+        assert SeoSettings.get_solo().public_base_url == "https://rawnaq-demo.onrender.com"
+        assert AffiliateStore.objects.filter(slug="sephora-sa").exists()
+        assert AffiliateStore.objects.filter(slug="golden-scent").exists()
 

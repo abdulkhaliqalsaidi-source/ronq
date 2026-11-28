@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+  <rect width="480" height="480" fill="#FAF7F5"/>
+  <circle cx="240" cy="220" r="148" fill="#FFFFFF" stroke="#E8D5CF" stroke-width="2"/>
+  <circle cx="240" cy="220" r="132" fill="#FDF8F0" fill-opacity="0.5"/>
+  <path d="M192 126H288L276 286H204L192 126Z" fill="#FAF7F5" stroke="#4A1942" stroke-width="4"/>
+       <rect x="212" y="286" width="56" height="32" rx="6" fill="#C9A96E"/>
+       <circle cx="240" cy="196" r="24" fill="#C9A96E"/>
+       <text x="240" y="202" text-anchor="middle" font-family="Segoe UI, sans-serif" font-weight="800" font-size="14" fill="#2C1810">SPF50+</text>
+  <path d="M352 104l5 10 10 5-10 5-5 10-5-10-10-5 10-5 5-10z" fill="#C9A96E"/>
+  <text x="240" y="422" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="700" font-size="18" fill="#4A1942">حماية فائقة من الشمس</text>
+</svg>

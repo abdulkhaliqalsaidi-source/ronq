@@ -4,47 +4,53 @@
     <div class="text-caption text-grey-darken-1 mb-4 d-flex align-center gap-1">
       <router-link to="/" class="text-decoration-none text-grey-darken-1">الرئيسية</router-link>
       <v-icon size="14">mdi-chevron-left</v-icon>
-      <span class="text-navy font-weight-bold">المتاجر الرسمية</span>
+      <span class="text-navy font-weight-bold">العلامات التجارية</span>
       <v-icon size="14">mdi-chevron-left</v-icon>
       <span class="text-jarir-red font-weight-bold">{{ brandName }}</span>
     </div>
 
     <!-- Brand Store Hero Banner & Header -->
     <div class="brand-hero jarir-card overflow-hidden mb-6 bg-white">
-      <div class="brand-banner-area bg-navy pa-6 text-white d-flex flex-column flex-md-row justify-space-between align-md-center gap-4">
-        <div class="d-flex align-center gap-4">
-          <div class="brand-logo-circle bg-white pa-2 rounded-xs shadow-sm">
-            <v-icon size="42" color="#1A2330">{{ brandIcon }}</v-icon>
+      <div class="brand-banner-area bg-plum pa-6 text-white d-flex flex-column flex-md-row justify-space-between align-md-center ga-4">
+        <div class="d-flex align-center ga-4">
+          <div class="brand-logo-circle bg-white pa-2 rounded-xs shadow-sm flex-shrink-0">
+            <img
+              v-if="currentBrand?.logo"
+              :src="currentBrand.logo"
+              :alt="brandName"
+              style="width: 100%; height: 100%; object-fit: contain;"
+            />
+            <v-icon v-else size="42" color="#9E1F63">{{ brandIcon }}</v-icon>
           </div>
           <div>
-            <div class="d-flex align-center gap-2">
+            <div class="d-flex align-center ga-2 flex-wrap">
               <h1 class="brand-title font-weight-black text-h5 mb-0">{{ brandName }}</h1>
               <span class="verified-store-badge">
-                <v-icon size="14" color="#059669">mdi-check-decagram</v-icon>
-                متجر رسمي معتمد
+                <v-icon size="14" color="#2E7D32">mdi-check-decagram</v-icon>
+                علامة معتمدة
               </span>
             </div>
-            <p class="brand-desc text-caption text-grey-lighten-2 mt-1 mb-0">
-              تسوق جميع أجهزة ومنتجات {{ brandName }} الأصلية مع ضمان مداد لمدة 24 شهراً وخدمات الصيانة والتقسيط.
+            <p class="brand-desc text-caption mt-1 mb-0" style="color: #F4ECE9;">
+              {{ currentBrand?.description || `اكتشف منتجات ${brandName} الأصلية وقارن أفضل العروض والأسعار عبر المتاجر الشريكة في السعودية والخليج.` }}
             </p>
           </div>
         </div>
 
-        <div class="brand-stats d-flex gap-4 text-center">
+        <div class="brand-stats d-flex ga-4 text-center">
           <div class="stat-box bg-white-10 pa-2 rounded-xs">
             <div class="font-weight-black text-body-1 text-white">{{ products.length }}</div>
-            <div class="text-caption text-grey-lighten-2">منتج متاح</div>
+            <div class="text-caption" style="color: #F4ECE9;">منتج متاح</div>
           </div>
           <div class="stat-box bg-white-10 pa-2 rounded-xs">
             <div class="font-weight-black text-body-1 text-white">100%</div>
-            <div class="text-caption text-grey-lighten-2">أصلي معتمد</div>
+            <div class="text-caption" style="color: #F4ECE9;">أصلي معتمد</div>
           </div>
         </div>
       </div>
 
       <!-- Quick Category Pills -->
-      <div class="brand-pills-bar px-4 py-3 bg-grey-lighten-5 border-t d-flex align-center gap-2 overflow-x-auto">
-        <span class="text-caption font-weight-bold text-grey-darken-2 ms-2">الأقسام:</span>
+      <div class="brand-pills-bar px-4 py-3 bg-grey-lighten-5 border-t d-flex align-center ga-2 overflow-x-auto">
+        <span class="text-caption font-weight-bold text-grey-darken-2">الأقسام:</span>
         <button
           class="category-pill"
           :class="{ active: selectedCategory === 'all' }"
@@ -70,15 +76,6 @@
         عرض ({{ filteredProducts.length }}) منتج
       </div>
       <div class="d-flex align-center gap-3">
-        <!-- In stock toggle -->
-        <v-switch
-          v-model="inStockOnly"
-          color="#D4070E"
-          label="المتوفر فقط"
-          density="compact"
-          hide-details
-          class="me-2"
-        />
         <!-- Sort Select -->
         <v-select
           v-model="sortBy"
@@ -102,10 +99,10 @@
 
     <!-- Empty state -->
     <div v-else-if="filteredProducts.length === 0" class="jarir-card py-12 text-center bg-white">
-      <v-icon size="54" color="#d1d5db" class="mb-3">mdi-package-variant</v-icon>
-      <h3 class="text-h6 font-weight-bold mb-2">لا توجد منتجات مطابقة حالياً</h3>
+      <v-icon size="54" color="#8A7060" class="mb-3">mdi-package-variant</v-icon>
+      <h2 class="text-h6 font-weight-bold mb-2 text-navy">لا توجد منتجات مطابقة حالياً</h2>
       <p class="text-grey mb-4 text-caption">جرّب تغيير فلاتر التصفية أو تصفح الأقسام الأخرى</p>
-      <v-btn color="#D4070E" class="jarir-btn-primary" @click="selectedCategory = 'all'">إعادة تعيين</v-btn>
+      <v-btn color="#181818" class="jarir-btn-primary" @click="selectedCategory = 'all'">إعادة تعيين</v-btn>
     </div>
 
     <!-- Products Grid -->
@@ -120,33 +117,41 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, shallowRef, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ProductCard from '@/components/ProductCard.vue'
 import { catalogApi } from '@/api'
 import { useCatalogStore } from '@/stores/catalog'
+import { usePageSeo } from '@/composables/usePageSeo'
+
+usePageSeo()
 
 const route = useRoute()
 const catalogStore = useCatalogStore()
 
-const brandSlug = computed(() => route.params.slug || 'apple')
-const loading = ref(false)
+const brandSlug = computed(() => route.params.slug || 'sephora')
+const loading = shallowRef(false)
 const products = ref([])
-const selectedCategory = ref('all')
-const inStockOnly = ref(false)
-const sortBy = ref('featured')
+const selectedCategory = shallowRef('all')
+const sortBy = shallowRef('featured')
 
 const brandMap = {
-  apple: { name: 'Apple', icon: 'mdi-apple' },
-  samsung: { name: 'Samsung', icon: 'mdi-cellphone-text' },
-  huawei: { name: 'Huawei', icon: 'mdi-cellphone-wireless' },
-  playstation: { name: 'Sony PlayStation', icon: 'mdi-sony-playstation' },
-  sony: { name: 'Sony', icon: 'mdi-sony-playstation' },
-  hp: { name: 'HP', icon: 'mdi-laptop' },
-  lenovo: { name: 'Lenovo', icon: 'mdi-laptop-account' },
-  asus: { name: 'Asus', icon: 'mdi-laptop' },
-  microsoft: { name: 'Microsoft', icon: 'mdi-microsoft' },
-  xiaomi: { name: 'Xiaomi', icon: 'mdi-cellphone' },
+  sephora: { name: 'Sephora', icon: 'mdi-lipstick' },
+  iherb: { name: 'iHerb', icon: 'mdi-pill' },
+  'golden-scent': { name: 'Golden Scent', icon: 'mdi-spray' },
+  namshi: { name: 'Namshi', icon: 'mdi-tshirt-crew-outline' },
+  loreal: { name: "L'Oréal", icon: 'mdi-bottle-tonic-outline' },
+  mac: { name: 'MAC Cosmetics', icon: 'mdi-brush' },
+  dior: { name: 'Dior', icon: 'mdi-spray' },
+  chanel: { name: 'Chanel', icon: 'mdi-spray' },
+  nivea: { name: 'Nivea', icon: 'mdi-lotion-outline' },
+  'la-roche-posay': { name: 'La Roche-Posay', icon: 'mdi-bottle-tonic-plus-outline' },
+  cetaphil: { name: 'Cetaphil', icon: 'mdi-bottle-tonic-outline' },
+  myprotein: { name: 'Myprotein', icon: 'mdi-arm-flex-outline' },
+  'huda-beauty': { name: 'Huda Beauty', icon: 'mdi-face-woman-shimmer-outline' },
+  nars: { name: 'NARS', icon: 'mdi-brush' },
+  'charlotte-tilbury': { name: 'Charlotte Tilbury', icon: 'mdi-lipstick' },
+  flormar: { name: 'Flormar', icon: 'mdi-palette-outline' },
 }
 
 const currentBrand = computed(() => {
@@ -158,8 +163,8 @@ const brandIcon = computed(() => brandMap[brandSlug.value.toLowerCase()]?.icon |
 
 const sortOptions = [
   { title: 'المميزة أولاً', value: 'featured' },
-  { title: 'السعر: من الأقل', value: 'price_asc' },
-  { title: 'السعر: من الأعلى', value: 'price_desc' },
+  { title: 'أفضل عرض أولاً', value: 'offer_price_asc' },
+  { title: 'أعلى سعر عرض', value: 'offer_price_desc' },
   { title: 'الأعلى تقييماً', value: 'rating' },
 ]
 
@@ -169,7 +174,6 @@ async function loadBrandProducts() {
     const { data } = await catalogApi.getProducts({ brand: brandSlug.value })
     products.value = data.results || data || []
   } catch (err) {
-    // Fallback: match from local store products
     products.value = (catalogStore.products || []).filter(
       (p) => p.name.toLowerCase().includes(brandSlug.value.toLowerCase()) ||
              (p.brand && String(p.brand).toLowerCase() === brandSlug.value.toLowerCase())
@@ -195,14 +199,10 @@ const filteredProducts = computed(() => {
     list = list.filter((p) => (p.category_name || p.category?.name) === selectedCategory.value)
   }
 
-  if (inStockOnly.value) {
-    list = list.filter((p) => p.stock_quantity > 0)
-  }
-
-  if (sortBy.value === 'price_asc') {
-    list.sort((a, b) => Number(a.price) - Number(b.price))
-  } else if (sortBy.value === 'price_desc') {
-    list.sort((a, b) => Number(b.price) - Number(a.price))
+  if (sortBy.value === 'offer_price_asc') {
+    list.sort((a, b) => Number(a.affiliate_summary?.best_price_sar || Infinity) - Number(b.affiliate_summary?.best_price_sar || Infinity))
+  } else if (sortBy.value === 'offer_price_desc') {
+    list.sort((a, b) => Number(b.affiliate_summary?.best_price_sar || 0) - Number(a.affiliate_summary?.best_price_sar || 0))
   } else if (sortBy.value === 'rating') {
     list.sort((a, b) => (Number(b.rating_cache) || 0) - (Number(a.rating_cache) || 0))
   }
@@ -224,20 +224,20 @@ onMounted(() => {
 
 <style scoped>
 .text-navy {
-  color: #1A2330;
+  color: var(--midad-text);
 }
-.bg-navy {
-  background: #1A2330;
+.bg-plum {
+  background: linear-gradient(135deg, #181818 0%, #521336 100%);
 }
 .bg-white-10 {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.14);
 }
 .text-jarir-red {
-  color: #D4070E;
+  color: var(--midad-primary);
 }
 
 .brand-hero {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--jarir-border);
 }
 
 .brand-logo-circle {
@@ -246,12 +246,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--jarir-border);
+  border-radius: 8px;
 }
 
 .verified-store-badge {
-  background: #ecfdf5;
-  color: #059669;
+  background: #f1fdf4;
+  color: #2E7D32;
   font-size: 0.74rem;
   font-weight: 700;
   padding: 3px 8px;
@@ -263,12 +264,12 @@ onMounted(() => {
 
 .category-pill {
   background: #ffffff;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--jarir-border);
   border-radius: 20px;
   padding: 4px 14px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--midad-text-secondary);
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
@@ -276,9 +277,9 @@ onMounted(() => {
 
 .category-pill:hover,
 .category-pill.active {
-  background: #1A2330;
+  background: var(--midad-primary);
   color: #ffffff;
-  border-color: #1A2330;
+  border-color: var(--midad-primary);
 }
 
 .products-grid {

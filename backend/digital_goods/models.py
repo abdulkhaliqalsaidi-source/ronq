@@ -1,29 +1,6 @@
-import base64
-from django.conf import settings
+"""Legacy digital-fulfillment schema retained for historical database records."""
+
 from django.db import models
-from cryptography.fernet import Fernet
-
-
-def get_cipher() -> Fernet:
-    """Returns a Fernet cipher instance using project secret key."""
-    raw_key = getattr(settings, "DIGITAL_VAULT_KEY", None)
-    if not raw_key:
-        # Stable 32-byte fallback key derived from settings.SECRET_KEY
-        key_bytes = (settings.SECRET_KEY[:32].ljust(32, "0")).encode("utf-8")
-        raw_key = base64.urlsafe_b64encode(key_bytes).decode("ascii")
-    return Fernet(raw_key.encode("ascii") if isinstance(raw_key, str) else raw_key)
-
-
-def encrypt_digital_code(plaintext: str) -> str:
-    """Encrypts digital license code or PIN before storing in database."""
-    cipher = get_cipher()
-    return cipher.encrypt(plaintext.strip().encode("utf-8")).decode("ascii")
-
-
-def decrypt_digital_code(ciphertext: str) -> str:
-    """Decrypts digital code at the moment of authorized retrieval."""
-    cipher = get_cipher()
-    return cipher.decrypt(ciphertext.encode("ascii")).decode("utf-8")
 
 
 class DigitalProductMetadata(models.Model):
@@ -55,6 +32,8 @@ class DigitalProductMetadata(models.Model):
 
 
 class DigitalCode(models.Model):
+    """Encrypted historical code record; import, assignment, and reveal are disabled."""
+
     product = models.ForeignKey(
         "catalog.Product",
         on_delete=models.CASCADE,
@@ -84,13 +63,6 @@ class DigitalCode(models.Model):
     def __str__(self):
         status = "مصروف" if self.is_assigned else "متاح بالمخزن"
         return f"{self.product.name} (دفعة {self.batch_number or '1'}) — [{status}]"
-
-    def set_plain_code(self, plain_code: str):
-        self.encrypted_code = encrypt_digital_code(plain_code)
-
-    def get_plain_code(self) -> str:
-        return decrypt_digital_code(self.encrypted_code)
-
 
 class DigitalDownloadFile(models.Model):
     product = models.ForeignKey(

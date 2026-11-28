@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 400" fill="none">
+  <defs>
+    <linearGradient id="niceHero3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7F7F7"/>
+      <stop offset="100%" stop-color="#FCEBF2"/>
+    </linearGradient>
+  </defs>
+  <rect width="1320" height="400" fill="url(#niceHero3)"/>
+  <circle cx="240" cy="200" r="200" fill="#FFFFFF"/>
+  <rect x="168" y="152" width="144" height="114" rx="20" fill="#181818"/>
+  <path d="M204 152V124C204 102 276 102 276 124V152" stroke="#9E1F63" stroke-width="11" fill="none"/>
+  <rect x="224" y="194" width="32" height="24" rx="6" fill="#FFFFFF"/>
+  <rect x="975" y="70" width="245" height="38" rx="19" fill="#181818"/>
+  <text x="1097" y="95" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="800" font-size="16" fill="#FFFFFF">أزياء ومكملات الموسم</text>
+  <text x="1220" y="176" text-anchor="end" font-family="Tajawal, Arial, sans-serif" font-weight="900" font-size="48" fill="#181818">تألقي بأحدث الإطلالات</text>
+  <text x="1220" y="230" text-anchor="end" font-family="Tajawal, Arial, sans-serif" font-weight="500" font-size="22" fill="#555555">تشكيلة مختارة من الحقائب، الأزياء، وفيتامينات الجمال من شركائنا</text>
+  <rect x="1000" y="274" width="220" height="50" rx="25" fill="#9E1F63"/>
+  <text x="1110" y="305" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="800" font-size="17" fill="#FFFFFF">تصفحي التشكيلة</text>
+</svg>

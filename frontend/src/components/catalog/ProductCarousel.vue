@@ -1,134 +1,163 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import ProductCard from '@/components/ProductCard.vue'
+import FlashCountdownBadge from '@/components/home/FlashCountdownBadge.vue'
+
+defineProps({
+  title: { type: String, required: true },
+  products: { type: Array, default: () => [] },
+  viewAllUrl: { type: [String, Object], default: null },
+  showCountdown: { type: Boolean, default: false },
+})
+
+const { locale } = useI18n()
+const isArabic = computed(() => locale.value === 'ar')
+const trackRef = ref(null)
+
+function scroll(direction) {
+  if (!trackRef.value) return
+  const step = 320
+  const delta = isArabic.value
+    ? (direction === 'next' ? -step : step)
+    : (direction === 'next' ? step : -step)
+  trackRef.value.scrollBy({ left: delta, behavior: 'smooth' })
+}
+</script>
+
 <template>
-  <section class="product-carousel-section my-8">
-    <div class="section-header d-flex align-center justify-space-between mb-4 pb-2 border-b">
-      <div class="d-flex align-center gap-3">
-        <h2 class="section-title text-h6 font-weight-black text-navy mb-0">{{ title }}</h2>
-        <div v-if="countdown" class="countdown-badge d-flex align-center gap-1">
-          <v-icon size="14" color="#D4070E">mdi-clock-outline</v-icon>
-          <span class="font-weight-bold">{{ countdown }}</span>
-        </div>
+  <section class="product-carousel-section my-7">
+    <div class="section-header">
+      <div class="d-flex flex-wrap align-center ga-3">
+        <h2 class="section-title">{{ title }}</h2>
+        <FlashCountdownBadge v-if="showCountdown" />
       </div>
 
-      <div class="d-flex align-center gap-2">
-        <router-link
-          v-if="viewAllUrl"
-          :to="viewAllUrl"
-          class="view-all-link text-caption font-weight-bold text-jarir-red me-2"
-        >
-          عرض الكل
-          <v-icon size="14">mdi-chevron-left</v-icon>
+      <div class="d-flex align-center ga-2">
+        <router-link v-if="viewAllUrl" :to="viewAllUrl" class="view-all-link">
+          <span>{{ $t('home.viewAll') }}</span>
+          <v-icon size="15">{{ isArabic ? 'mdi-chevron-left' : 'mdi-chevron-right' }}</v-icon>
         </router-link>
 
-        <!-- Scroll buttons -->
         <button
-          class="carousel-arrow"
-          @click="scroll('right')"
-          aria-label="السابق"
+          type="button"
+          class="carousel-arrow d-none d-sm-flex"
+          :aria-label="isArabic ? 'السابق' : 'Previous'"
+          @click="scroll('prev')"
         >
-          <v-icon size="18">mdi-chevron-right</v-icon>
+          <v-icon size="18">{{ isArabic ? 'mdi-chevron-right' : 'mdi-chevron-left' }}</v-icon>
         </button>
         <button
-          class="carousel-arrow"
-          @click="scroll('left')"
-          aria-label="التالي"
+          type="button"
+          class="carousel-arrow d-none d-sm-flex"
+          :aria-label="isArabic ? 'التالي' : 'Next'"
+          @click="scroll('next')"
         >
-          <v-icon size="18">mdi-chevron-left</v-icon>
+          <v-icon size="18">{{ isArabic ? 'mdi-chevron-left' : 'mdi-chevron-right' }}</v-icon>
         </button>
       </div>
     </div>
 
-    <!-- Carousel Track -->
     <div ref="trackRef" class="carousel-track">
-      <div
-        v-for="product in products"
-        :key="product.id"
-        class="carousel-item"
-      >
+      <div v-for="product in products" :key="product.id" class="carousel-item">
         <ProductCard :product="product" />
       </div>
     </div>
   </section>
 </template>
 
-<script setup>
-import { ref } from 'vue'
-import ProductCard from '@/components/ProductCard.vue'
-
-defineProps({
-  title: {
-    type: String,
-    required: true,
-  },
-  products: {
-    type: Array,
-    default: () => [],
-  },
-  viewAllUrl: {
-    type: [String, Object],
-    default: null,
-  },
-  countdown: {
-    type: String,
-    default: '',
-  },
-})
-
-const trackRef = ref(null)
-
-function scroll(direction) {
-  if (!trackRef.value) return
-  const scrollAmount = direction === 'left' ? -300 : 300
-  trackRef.value.scrollBy({ left: scrollAmount, behavior: 'smooth' })
-}
-</script>
-
 <style scoped>
-.text-navy {
-  color: #1A2330;
-}
-.text-jarir-red {
-  color: #D4070E;
-  text-decoration: none;
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-.countdown-badge {
-  background: #fef2f2;
-  color: #D4070E;
-  padding: 2px 10px;
-  border-radius: 12px;
-  border: 1px solid #fee2e2;
-  font-size: 0.76rem;
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--midad-obsidian);
+  margin: 0;
+  position: relative;
+  padding-inline-start: 12px;
+}
+
+.section-title::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--midad-primary);
+}
+
+.view-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--midad-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--midad-primary-light);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.view-all-link:hover {
+  background: var(--midad-primary);
+  color: #FFFFFF;
 }
 
 .carousel-arrow {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
-  display: flex;
+  border: 1px solid var(--jarir-border);
+  background: #FFFFFF;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #1A2330;
+  color: var(--midad-obsidian);
   transition: all 0.15s ease;
 }
+
 .carousel-arrow:hover {
-  background: #1A2330;
-  color: #ffffff;
-  border-color: #1A2330;
+  background: var(--midad-obsidian);
+  color: #FFFFFF;
+  border-color: var(--midad-obsidian);
 }
 
 .carousel-track {
   display: flex;
-  gap: 16px;
+  gap: 14px;
   overflow-x: auto;
   scroll-behavior: smooth;
-  padding-bottom: 8px;
-  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
 }
 
 .carousel-item {
-  flex: 0 0 240px;
+  flex: 0 0 232px;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 640px) {
+  .section-title {
+    font-size: 1.05rem;
+  }
+  .carousel-item {
+    flex: 0 0 172px;
+  }
 }
 </style>

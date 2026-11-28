@@ -2,7 +2,7 @@
   <v-main class="admin-login-page d-flex align-center justify-center pa-4">
     <v-card max-width="430" width="100%" rounded="lg" elevation="2" class="pa-6 pa-sm-8 border">
       <div class="text-center mb-6">
-        <img src="/assets/midad/logo-mark.svg" alt="مِداد" height="44" class="mb-3" />
+        <img src="/assets/rawnaq/logo.svg" alt="رَوْنَق" height="50" class="mb-3" />
         <h1 class="text-h5 font-weight-black text-navy mb-1">لوحة تحكم المتجر</h1>
         <p class="text-body-2 text-grey-darken-1 mb-0">
           سجّل الدخول بحساب الإدارة لإدارة المنتجات والإعدادات
@@ -49,7 +49,7 @@
           type="submit"
           block
           size="large"
-          color="#0D2240"
+          color="#4A1942"
           class="text-white font-weight-bold"
           :loading="adminAuth.loading"
         >
@@ -58,7 +58,7 @@
       </v-form>
 
       <div class="text-center mt-5">
-        <router-link to="/" class="text-caption text-decoration-none text-grey-darken-1">
+        <router-link to="/" class="text-caption text-decoration-none text-grey-darken-1 d-inline-flex align-center py-2 px-3">
           العودة إلى واجهة المتجر
         </router-link>
       </div>
@@ -67,7 +67,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAdminAuthStore } from '@/stores/adminAuth'
 
@@ -75,10 +75,10 @@ const route = useRoute()
 const router = useRouter()
 const adminAuth = useAdminAuthStore()
 
-const username = ref('')
-const password = ref('')
-const showPassword = ref(false)
-const errorMessage = ref('')
+const username = shallowRef('')
+const password = shallowRef('')
+const showPassword = shallowRef(false)
+const errorMessage = shallowRef('')
 
 async function submitLogin() {
   if (!username.value || !password.value) {
@@ -99,10 +99,9 @@ async function submitLogin() {
 <style scoped>
 .admin-login-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  background: linear-gradient(135deg, #FAF7F5 0%, #FDF0F8 100%);
 }
 .text-navy {
-  color: #0D2240;
+  color: var(--midad-primary, #4A1942);
 }
 </style>
-

@@ -1,21 +1,45 @@
 """
 payments.models
 
-PaymentMethod: configures available payment options from admin.
-PaymentProof:  customer-uploaded proof for wallet payments.
-
-Design decisions:
-- PaymentProof.receipt_image is re-encoded via Pillow in the upload view
-  (not via signal) to validate before saving — security-first approach.
-- PaymentProof has a FK to Order (defined as string to avoid circular import).
-- reviewed_by links to auth.User (staff member who confirmed/rejected).
+Legacy direct-sale payment records are retained only for read-only order history.
+There are no active checkout, gateway, or customer payment-submission flows.
 """
+from django.conf import settings
+from django.core.files.storage import FileSystemStorage
 from django.db import models
 from django.contrib.auth import get_user_model
+from django.utils.deconstruct import deconstructible
+
+
+import os
+from django.conf import settings
+from django.core.files.storage import FileSystemStorage
+from django.db import models
+from django.contrib.auth import get_user_model
+from django.utils.deconstruct import deconstructible
+
+
+@deconstructible
+class ProtectedMediaStorage(FileSystemStorage):
+    """Stores sensitive files (such as customer payment proofs) outside public MEDIA_ROOT."""
+
+    @property
+    def base_location(self):
+        return str(settings.PROTECTED_MEDIA_ROOT)
+
+    @property
+    def location(self):
+        return os.path.abspath(self.base_location)
+
+    def deconstruct(self):
+        return ("payments.models.ProtectedMediaStorage", [], {})
+
+
+protected_media_storage = ProtectedMediaStorage()
 
 
 class PaymentMethod(models.Model):
-    """Configurable payment option: COD or mobile wallet."""
+    """Historical payment option referenced by archived order records."""
 
     class Type(models.TextChoices):
         COD = "cod", "الدفع عند الاستلام"
@@ -56,8 +80,7 @@ class PaymentMethod(models.Model):
 
 class PaymentProof(models.Model):
     """
-    Customer-submitted proof of wallet payment.
-    Reviewed manually by staff from Django Admin.
+    Historical customer-submitted payment proof retained for read-only reference.
     """
 
     class Status(models.TextChoices):
@@ -83,6 +106,7 @@ class PaymentProof(models.Model):
     receipt_image = models.ImageField(
         "صورة الإيصال",
         upload_to="receipts/",
+        storage=protected_media_storage,
         blank=True,
     )
     status = models.CharField(

@@ -2,15 +2,15 @@
   <div>
     <div class="d-flex flex-wrap justify-space-between align-center ga-3 mb-6">
       <div>
-        <h1 class="text-h5 font-weight-black text-navy mb-1">مرحباً بك في لوحة تحكم مِداد</h1>
+        <h1 class="text-h5 font-weight-black text-navy mb-1">مرحباً بك في لوحة تحكم رَوْنَق</h1>
         <p class="text-body-2 text-grey-darken-1 mb-0">
-          ملخص فوري لحالة المتجر، المخزون، والطلبات
+          إدارة منتجات الجمال والأزياء وعروض المتاجر الشريكة وروابط الإحالة
         </p>
       </div>
 
       <v-btn
         variant="outlined"
-        color="#0D2240"
+        color="#4A1942"
         prepend-icon="mdi-refresh"
         :loading="loading"
         @click="loadOverview"
@@ -44,64 +44,22 @@
       </v-col>
     </v-row>
 
-    <!-- Analytics Row: Sales Summary & Top Products -->
+    <!-- Affiliate-only quick actions -->
     <v-row class="mb-6">
-      <v-col cols="12" md="5">
-        <v-card rounded="lg" elevation="0" class="pa-4 border h-100">
-          <h2 class="text-subtitle-1 font-weight-black text-navy mb-3">ملخص المبيعات وحالات الطلبات</h2>
-          <div class="d-flex justify-space-between align-center pa-3 bg-grey-lighten-4 rounded mb-4">
-            <div>
-              <div class="text-caption text-grey-darken-1">إجمالي الإيرادات (الطلبات السارية)</div>
-              <div class="text-h5 font-weight-black text-navy">{{ analytics.total_revenue }}</div>
-            </div>
-            <div class="text-end">
-              <div class="text-caption text-grey-darken-1">متوسط قيمة الطلب</div>
-              <div class="text-subtitle-1 font-weight-bold text-cyan-darken-2">{{ analytics.avg_order_value }}</div>
-            </div>
+      <v-col cols="12">
+        <v-card rounded="lg" elevation="0" class="pa-5 border d-flex flex-wrap align-center justify-space-between ga-4">
+          <div>
+            <h2 class="text-subtitle-1 font-weight-black text-navy mb-1">منصة رَوْنَق تعمل بنظام التسويق بالعمولة بالكامل</h2>
+            <p class="text-body-2 text-grey-darken-1 mb-0">تتم مقارنة عروض المتاجر الشريكة مع روابط إحالة موثقة، وينتقل الزائر مباشرة لمتجر الشريك لإتمام الشراء.</p>
           </div>
-
-          <div v-for="st in analytics.status_breakdown" :key="st.status" class="mb-3">
-            <div class="d-flex justify-space-between text-caption font-weight-bold mb-1">
-              <span>{{ st.status }}</span>
-              <span>{{ st.count }}</span>
-            </div>
-            <v-progress-linear
-              :model-value="stats.orders.total ? (st.count / stats.orders.total) * 100 : 0"
-              color="#0096C7"
-              height="6"
-              rounded
-            />
+          <div class="d-flex flex-wrap ga-2">
+            <v-btn color="#4A1942" variant="flat" to="/dashboard/catalog?quick=1" prepend-icon="mdi-plus-circle-outline">
+              إضافة منتج أفلييت سريع
+            </v-btn>
+            <v-btn color="#8B4A6B" variant="outlined" to="/dashboard/affiliate?tab=feeds" prepend-icon="mdi-file-import-outline">
+              استيراد ملف أو رابط تغذية
+            </v-btn>
           </div>
-          <div v-if="!loading && analytics.status_breakdown.length === 0" class="text-caption text-grey text-center py-4">
-            لا توجد بيانات طلبات بعد
-          </div>
-        </v-card>
-      </v-col>
-
-      <v-col cols="12" md="7">
-        <v-card rounded="lg" elevation="0" class="border h-100">
-          <div class="pa-4 border-b">
-            <h2 class="text-subtitle-1 font-weight-black text-navy mb-0">أكثر المنتجات مبيعاً</h2>
-          </div>
-          <v-table density="comfortable">
-            <thead>
-              <tr>
-                <th class="text-right">المنتج</th>
-                <th class="text-right">الكمية المباعة</th>
-                <th class="text-right">الإيراد</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="!loading && analytics.top_products.length === 0">
-                <td colspan="3" class="text-center text-grey py-6">لا توجد مبيعات مسجلة بعد</td>
-              </tr>
-              <tr v-for="tp in analytics.top_products" :key="tp.product_name">
-                <td class="font-weight-bold text-navy text-body-2">{{ tp.product_name }}</td>
-                <td>{{ tp.qty }}</td>
-                <td class="font-weight-bold">{{ tp.revenue }}</td>
-              </tr>
-            </tbody>
-          </v-table>
         </v-card>
       </v-col>
     </v-row>
@@ -113,7 +71,7 @@
           <h2 class="text-subtitle-1 font-weight-black text-navy mb-0">آخر العمليات الإدارية</h2>
           <div class="text-caption text-grey-darken-1">أحدث 5 حركات مسجلة في سجل التدقيق</div>
         </div>
-        <v-btn variant="text" color="#0096C7" to="/dashboard/audit-logs" class="font-weight-bold">
+        <v-btn variant="text" color="#8B4A6B" to="/dashboard/audit-logs" class="font-weight-bold">
           عرض الكل
         </v-btn>
       </div>
@@ -121,10 +79,10 @@
       <v-table density="comfortable">
         <thead>
           <tr>
-            <th class="text-right">الموظف</th>
-            <th class="text-right">الإجراء</th>
-            <th class="text-right">المورد</th>
-            <th class="text-right">التوقيت</th>
+            <th class="text-start">الموظف</th>
+            <th class="text-start">الإجراء</th>
+            <th class="text-start">المورد</th>
+            <th class="text-start">التوقيت</th>
           </tr>
         </thead>
         <tbody>
@@ -155,7 +113,6 @@ const {
   loading,
   error: errorMessage,
   overview: stats,
-  analytics,
   auditLogs,
 } = storeToRefs(dashboardStore)
 
@@ -163,36 +120,36 @@ const recentLogs = computed(() => auditLogs.value.slice(0, 5))
 
 const kpiCards = computed(() => [
   {
-    title: 'إجمالي المنتجات',
-    value: stats.value.products.total,
-    subtitle: `${stats.value.products.active} نشط · ${stats.value.products.low_stock} مخزون منخفض`,
+    title: 'منتجات الأفلييت',
+    value: stats.value.products?.active ?? 0,
+    subtitle: `${stats.value.products?.with_offers ?? 0} منتجاً بعروض فعالة من أصل ${stats.value.products?.total ?? 0}`,
     icon: 'mdi-package-variant-closed',
-    color: '#0096C7',
-    bg: '#e0f2fe',
+    color: '#4A1942',
+    bg: '#FDF0F8',
+  },
+  {
+    title: 'عروض المتاجر الشريكة',
+    value: stats.value.affiliate?.offers_active ?? 0,
+    subtitle: `${stats.value.affiliate?.stores_active ?? 0} متجراً شريكاً مفعلاً`,
+    icon: 'mdi-tag-multiple-outline',
+    color: '#8B4A6B',
+    bg: '#F9EEF5',
+  },
+  {
+    title: 'نقرات الإحالة',
+    value: stats.value.affiliate?.total_clicks ?? 0,
+    subtitle: `${stats.value.affiliate?.today_clicks ?? 0} نقرة مسجلة اليوم`,
+    icon: 'mdi-cursor-default-click-outline',
+    color: '#2E7D32',
+    bg: '#f1fdf4',
   },
   {
     title: 'الأقسام النشطة',
-    value: stats.value.categories.total,
+    value: stats.value.categories?.total ?? 0,
     subtitle: 'تصنيفات المتجر المعروضة',
     icon: 'mdi-shape-outline',
-    color: '#0D2240',
-    bg: '#e2e8f0',
-  },
-  {
-    title: 'الطلبات',
-    value: stats.value.orders.total,
-    subtitle: `${stats.value.orders.new} طلب جديد بانتظار التأكيد`,
-    icon: 'mdi-cart-check',
-    color: '#059669',
-    bg: '#d1fae5',
-  },
-  {
-    title: 'العملاء المسجلون',
-    value: stats.value.customers.total,
-    subtitle: 'إجمالي حسابات العملاء',
-    icon: 'mdi-account-group-outline',
-    color: '#d97706',
-    bg: '#fef3c7',
+    color: '#B45309',
+    bg: '#FDF8F0',
   },
 ])
 
@@ -210,7 +167,6 @@ onMounted(loadOverview)
 
 <style scoped>
 .text-navy {
-  color: #0D2240;
+  color: var(--midad-primary, #4A1942);
 }
 </style>
-

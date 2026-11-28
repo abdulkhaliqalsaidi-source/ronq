@@ -10,7 +10,7 @@ defineProps({
 defineEmits(['update:search', 'update:minPrice', 'update:maxPrice', 'update:inStock', 'update:ordering'])
 
 const sortOptions = [
-  { title: 'ترتيب مداد', value: '-created_at' },
+  { title: 'ترتيب رَوْنَق', value: '-created_at' },
   { title: 'السعر: الأقل أولاً', value: 'price' },
   { title: 'السعر: الأعلى أولاً', value: '-price' },
   { title: 'الاسم', value: 'name' },
@@ -21,7 +21,7 @@ const sortOptions = [
   <section class="catalog-filters" aria-label="تصفية المنتجات">
     <v-text-field
       :model-value="search"
-      placeholder="ابحث في منتجات مداد"
+      placeholder="ابحث في منتجات رَوْنَق"
       prepend-inner-icon="mdi-magnify"
       variant="outlined"
       density="compact"

@@ -11,6 +11,9 @@
     <div class="category-header d-flex flex-column flex-sm-row justify-space-between align-sm-center gap-3 pb-4 mb-6 border-b">
       <div>
         <h1 class="text-h5 font-weight-black text-navy mb-1">{{ pageTitle }}</h1>
+        <p v-if="category?.description" class="text-body-2 text-grey-darken-1 mb-1">
+          {{ category.description }}
+        </p>
         <p class="text-caption text-grey-darken-1 mb-0" v-if="listing.totalCount.value">
           عرض {{ listing.totalCount.value.toLocaleString('ar-SA') }} منتج
         </p>
@@ -19,12 +22,12 @@
       <!-- Quick category links if on 'all' -->
       <nav class="category-pills-row d-flex gap-2 overflow-x-auto" aria-label="الأقسام" v-if="categorySlug === 'all'">
         <router-link
-          v-for="item in availableCategories"
+          v-for="item in rootCategories"
           :key="item.slug"
           :to="`/category/${item.slug}`"
           class="cat-pill text-caption text-decoration-none"
         >
-          {{ item.name }}
+          {{ categoryLabel(item) }}
         </router-link>
       </nav>
     </div>
@@ -38,13 +41,7 @@
           :current-category="categorySlug"
           :brands="facetBrands"
           :selected-brand="listingBrand"
-          :min-price="listing.minPrice.value"
-          :max-price="listing.maxPrice.value"
-          :in-stock="listing.inStock.value"
           @update:selected-brand="(val) => onBrandChange(val)"
-          @update:min-price="(val) => listing.minPrice.value = val"
-          @update:max-price="(val) => listing.maxPrice.value = val"
-          @update:in-stock="(val) => listing.inStock.value = val"
           @select-category="(slug) => $router.push(`/category/${slug}`)"
           @reset="resetFilters"
         />
@@ -58,7 +55,7 @@
           <v-btn
             class="d-md-none"
             variant="outlined"
-            color="#1A2330"
+            color="#9E1F63"
             size="small"
             prepend-icon="mdi-tune-variant"
             @click="mobileFilterDrawer = true"
@@ -73,7 +70,7 @@
               density="compact"
               variant="outlined"
               hide-details
-              placeholder="ابحث في هذه الفئة..."
+              placeholder="ابحث في هذا القسم..."
               prepend-inner-icon="mdi-magnify"
               clearable
               class="w-100"
@@ -81,15 +78,14 @@
           </div>
 
           <!-- Sort Selector -->
-          <div class="d-flex align-center gap-2">
+          <div class="d-flex align-center ga-2">
             <span class="text-caption font-weight-bold text-grey-darken-2 d-none d-sm-inline">ترتيب حسب:</span>
             <select
               v-model="listing.ordering.value"
+              aria-label="ترتيب المنتجات"
               class="sort-select text-caption font-weight-medium"
             >
-              <option value="-created_at">الأحدث والمميز</option>
-              <option value="price">السعر: من الأقل للأعلى</option>
-              <option value="-price">السعر: من الأعلى للأقل</option>
+              <option value="-created_at">الأحدث</option>
               <option value="-rating_cache">الأعلى تقييماً</option>
               <option value="name">الاسم أبجدياً</option>
             </select>
@@ -114,12 +110,12 @@
 
         <!-- Empty State -->
         <div v-else-if="!listing.loading.value" class="empty-products jarir-card bg-white pa-8 text-center my-6">
-          <v-icon size="48" color="#9ca3af" class="mb-3">mdi-package-variant-closed</v-icon>
+          <v-icon size="48" color="#8A7060" class="mb-3">mdi-package-variant-closed</v-icon>
           <h2 class="text-h6 font-weight-bold text-navy mb-2">لا توجد منتجات مطابقة للبحث أو التصفية</h2>
           <p class="text-body-2 text-grey-darken-1 mb-4">
-            جرّب تغيير كلمات البحث أو تخفيف شروط التصفية ونطاق السعر.
+            جرّب تغيير كلمات البحث أو تخفيف شروط التصفية.
           </p>
-          <v-btn color="#D4070E" variant="flat" size="small" class="font-weight-bold" @click="resetFilters">
+          <v-btn color="#181818" variant="flat" size="small" class="font-weight-bold text-white" @click="resetFilters">
             إعادة ضبط خيارات التصفية
           </v-btn>
         </div>
@@ -127,7 +123,7 @@
         <!-- Load More Pagination -->
         <div v-if="listing.hasMore.value" class="d-flex justify-center mt-6">
           <v-btn
-            color="#1A2330"
+            color="#181818"
             variant="outlined"
             size="large"
             class="font-weight-bold px-8"
@@ -155,20 +151,14 @@
           :current-category="categorySlug"
           :brands="facetBrands"
           :selected-brand="listingBrand"
-          :min-price="listing.minPrice.value"
-          :max-price="listing.maxPrice.value"
-          :in-stock="listing.inStock.value"
           @update:selected-brand="(val) => onBrandChange(val)"
-          @update:min-price="(val) => listing.minPrice.value = val"
-          @update:max-price="(val) => listing.maxPrice.value = val"
-          @update:in-stock="(val) => listing.inStock.value = val"
           @select-category="(slug) => { $router.push(`/category/${slug}`); mobileFilterDrawer = false; }"
           @reset="resetFilters"
         />
         <v-btn
           block
-          color="#D4070E"
-          class="font-weight-bold mt-4"
+          color="#181818"
+          class="font-weight-bold mt-4 text-white"
           @click="mobileFilterDrawer = false"
         >
           تطبيق الفلاتر
@@ -179,45 +169,55 @@
 </template>
 
 <script setup>
-import { computed, ref, watch, onMounted } from 'vue'
+import { computed, ref, shallowRef, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import FacetSidebar from '@/components/catalog/FacetSidebar.vue'
 import ProductGrid from '@/components/catalog/ProductGrid.vue'
 import { useCatalogStore } from '@/stores/catalog'
 import { useCatalogListing } from '@/composables/useCatalogListing'
 import { catalogApi } from '@/api'
+import { usePageSeo } from '@/composables/usePageSeo'
+
+usePageSeo()
 
 const route = useRoute()
 const router = useRouter()
+const { locale } = useI18n()
 const catalogStore = useCatalogStore()
+const isArabic = computed(() => locale.value === 'ar')
 
 const categorySlug = computed(() => String(route.params.slug || 'all'))
 const collectionSlug = computed(() => String(route.query.collection || ''))
-const listingBrand = ref(String(route.query.brand || ''))
+const listingBrand = shallowRef(String(route.query.brand || ''))
 
 const availableCategories = computed(() => catalogStore.categories || [])
+const rootCategories = computed(() => availableCategories.value.filter((item) => !item.parent))
 const collection = computed(() => (catalogStore.collections || []).find((item) => item.slug === collectionSlug.value))
 const category = computed(() => availableCategories.value.find((item) => item.slug === categorySlug.value))
+function categoryLabel(cat) {
+  if (!isArabic.value && cat?.name_en) return cat.name_en
+  return cat?.name || ''
+}
 const pageTitle = computed(() =>
-  collection.value?.name ||
-  collection.value?.title ||
+  (!isArabic.value && collection.value?.name_en ? collection.value.name_en : (collection.value?.name || collection.value?.title)) ||
   (listingBrand.value ? `منتجات ${listingBrand.value.toUpperCase()}` : null) ||
-  category.value?.name ||
-  (categorySlug.value === 'all' ? 'جميع المنتجات' : 'منتجات مداد')
+  (category.value ? categoryLabel(category.value) : null) ||
+  (categorySlug.value === 'all' ? (isArabic.value ? 'جميع المنتجات' : 'All Products') : 'منتجات رَوْنَق')
 )
 
 const listing = useCatalogListing({
   categorySlug,
   collectionSlug,
   brandSlug: listingBrand,
-  initialSearch: String(route.query.q || '')
+  initialSearch: String(route.query.q || route.query.search || '')
 })
 
-const mobileFilterDrawer = ref(false)
+const mobileFilterDrawer = shallowRef(false)
 const facetBrands = ref([])
 const facetCategories = ref([])
 
-watch(() => route.query.q, (value) => {
+watch(() => route.query.q || route.query.search, (value) => {
   listing.search.value = String(value || '')
 })
 
@@ -243,7 +243,6 @@ async function loadFacets() {
     if (data.brands) facetBrands.value = data.brands
     if (data.categories) facetCategories.value = data.categories
   } catch {
-    // Fallback to active categories from store
     facetCategories.value = (catalogStore.categories || []).map((c) => ({ slug: c.slug, name: c.name }))
   }
 }
@@ -260,9 +259,6 @@ onMounted(async () => {
 
 function resetFilters() {
   listing.search.value = ''
-  listing.minPrice.value = ''
-  listing.maxPrice.value = ''
-  listing.inStock.value = false
   listing.ordering.value = '-created_at'
   onBrandChange('')
 }
@@ -270,10 +266,10 @@ function resetFilters() {
 
 <style scoped>
 .text-navy {
-  color: #1A2330;
+  color: var(--midad-text);
 }
 .text-jarir-red {
-  color: #D4070E;
+  color: var(--midad-primary);
 }
 
 .catalog-layout {
@@ -291,32 +287,35 @@ function resetFilters() {
 
 .cat-pill {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
-  padding: 4px 12px;
+  border: 1px solid var(--jarir-border);
+  padding: 6px 12px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
   border-radius: 16px;
-  color: #374151;
+  color: var(--midad-text-secondary);
   white-space: nowrap;
   transition: all 0.15s ease;
 }
 
 .cat-pill:hover {
-  background: #1A2330;
+  background: var(--midad-primary);
   color: #ffffff;
-  border-color: #1A2330;
+  border-color: var(--midad-primary);
 }
 
 .sort-select {
-  border: 1px solid #d1d5db;
-  border-radius: 2px;
+  border: 1px solid var(--jarir-border);
+  border-radius: 6px;
   padding: 6px 10px;
+  min-height: 36px;
   background: #ffffff;
-  color: #1A2330;
+  color: var(--midad-text);
   cursor: pointer;
 }
 
 .sort-select:focus {
-  outline: none;
-  border-color: #1A2330;
+  border-color: var(--midad-primary);
 }
 
 .catalog-loading {

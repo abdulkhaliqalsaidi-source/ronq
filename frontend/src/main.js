@@ -15,19 +15,22 @@ import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
 // Vuetify & Global Styles
 import 'vuetify/styles'
 import { createVuetify } from 'vuetify'
-import { ar } from 'vuetify/locale'
+import { ar, en } from 'vuetify/locale'
 import '@mdi/font/css/materialdesignicons.css'
 import './styles/tokens.css'
 
-import { i18n } from './i18n'
+import { i18n, bindVuetifyLocale } from './i18n'
 import router from './router'
 import App from './App.vue'
 
+const savedLocale = localStorage.getItem('jarir_locale') || 'ar'
+
 const vuetify = createVuetify({
   locale: {
-    locale: 'ar',
-    messages: { ar },
-    rtl: { ar: true },
+    locale: savedLocale,
+    fallback: 'ar',
+    messages: { ar, en },
+    rtl: { ar: true, en: false },
   },
   theme: {
     defaultTheme: 'midadLight',
@@ -35,34 +38,34 @@ const vuetify = createVuetify({
       midadLight: {
         dark: false,
         colors: {
-          primary: '#0D2240',
-          secondary: '#0096C7',
+          primary: '#9E1F63',    // Nice One Berry-Rose
+          secondary: '#181818',  // Obsidian Charcoal
           surface: '#FFFFFF',
-          background: '#f8fafc',
-          error: '#E11D48',
-          success: '#059669',
-          info: '#0284C7',
-          warning: '#D97706',
+          background: '#FFFFFF',
+          error: '#C0392B',
+          success: '#0E8A47',
+          info: '#9E1F63',
+          warning: '#B45309',
         }
       },
       jarirLight: {
         dark: false,
         colors: {
-          primary: '#0D2240',
-          secondary: '#0096C7',
+          primary: '#9E1F63',
+          secondary: '#181818',
           surface: '#FFFFFF',
-          background: '#f8fafc',
-          error: '#E11D48',
-          success: '#059669',
-          info: '#0284C7',
-          warning: '#D97706',
+          background: '#FFFFFF',
+          error: '#C0392B',
+          success: '#0E8A47',
+          info: '#9E1F63',
+          warning: '#B45309',
         }
       }
     }
   },
   defaults: {
-    VBtn: { rounded: 'xs', elevation: 0 },
-    VCard: { rounded: 'xs', elevation: 0 },
+    VBtn: { rounded: 'lg', elevation: 0 },
+    VCard: { rounded: 'lg', elevation: 0 },
     VTextField: { variant: 'outlined', density: 'comfortable' },
     VSelect: { variant: 'outlined', density: 'comfortable' },
   }
@@ -85,5 +88,6 @@ app.use(i18n)
 app.use(VueQueryPlugin, { queryClient })
 app.use(router)
 app.use(vuetify)
+bindVuetifyLocale(vuetify)
 
 app.mount('#app')

@@ -37,21 +37,21 @@ class StoreSettings(SingletonModel):
     """
 
     # Branding
-    store_name = models.CharField("اسم المتجر", max_length=120, default="مِداد")
-    tagline = models.CharField("الشعار النصي", max_length=160, blank=True, default="منبع المعرفة والتقنية")
+    store_name = models.CharField("اسم المتجر", max_length=120, default="رَوْنَق")
+    tagline = models.CharField("الشعار النصي", max_length=160, blank=True, default="رونقكِ بأفضل سعر")
     logo = models.ImageField("الشعار", upload_to="core/logo/", blank=True)
     favicon = models.ImageField("أيقونة المتصفح (Favicon)", upload_to="core/favicon/", blank=True)
     primary_color = models.CharField(
-        "اللون الرئيسي", max_length=7, default="#0D2240",
-        help_text="HEX color e.g. #0D2240"
+        "اللون الرئيسي", max_length=7, default="#4A1942",
+        help_text="HEX color e.g. #4A1942"
     )
     secondary_color = models.CharField(
-        "اللون الثانوي", max_length=7, default="#0096C7",
-        help_text="HEX color e.g. #0096C7"
+        "اللون الثانوي", max_length=7, default="#8B4A6B",
+        help_text="HEX color e.g. #8B4A6B"
     )
     accent_color = models.CharField(
-        "لون التمييز والعروض", max_length=7, default="#D4070E",
-        help_text="HEX color e.g. #D4070E"
+        "لون التمييز والعروض", max_length=7, default="#C9A96E",
+        help_text="HEX color e.g. #C9A96E"
     )
 
     # Contact
@@ -70,9 +70,6 @@ class StoreSettings(SingletonModel):
         null=True, blank=True,
         help_text="إذا تُرك فارغاً لا يُعرض سعر الدولار"
     )
-
-    # Policy
-    return_policy = models.TextField("سياسة الاسترجاع", blank=True)
 
     # Regional & Storefront Display Mode
     class OperatingCountry(models.TextChoices):
@@ -97,10 +94,6 @@ class StoreSettings(SingletonModel):
         blank=True,
         default="",
     )
-
-    # Feature flags — expand as needed (Spec §4 core.StoreSettings)
-    enable_delivery = models.BooleanField("تفعيل التوصيل", default=True)
-    enable_wallet_payment = models.BooleanField("تفعيل دفع المحافظ", default=True)
 
     class Meta:
         verbose_name = "إعدادات المتجر"
@@ -198,13 +191,27 @@ class PromoBanner(models.Model):
 
 
 class StaticPage(models.Model):
+    class PageType(models.TextChoices):
+        STATIC = "static", "صفحة ثابتة"
+        LANDING = "landing", "صفحة هبوط (Landing Page)"
+
     title = models.CharField("عنوان الصفحة", max_length=150)
     title_en = models.CharField("عنوان الصفحة بالإنجليزية", max_length=150, blank=True)
     slug = models.SlugField("المسار", max_length=160, unique=True, allow_unicode=True)
+    page_type = models.CharField(
+        "نوع الصفحة",
+        max_length=20,
+        choices=PageType.choices,
+        default=PageType.STATIC,
+        db_index=True,
+    )
     content = models.TextField("المحتوى بالعربية")
     content_en = models.TextField("المحتوى بالإنجليزية", blank=True)
     meta_title = models.CharField("عنوان SEO", max_length=200, blank=True)
     meta_description = models.TextField("وصف SEO", blank=True)
+    canonical_url = models.URLField("الرابط الأساسي (Canonical)", max_length=500, blank=True, default="")
+    robots_directive = models.CharField("توجيه الروبوتات", max_length=60, blank=True, default="index, follow")
+    focus_keyword = models.CharField("الكلمة المفتاحية المستهدفة", max_length=120, blank=True, default="")
     is_published = models.BooleanField("منشورة", default=True)
     created_at = models.DateTimeField("تاريخ الإنشاء", auto_now_add=True)
     updated_at = models.DateTimeField("آخر تعديل", auto_now=True)

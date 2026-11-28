@@ -1,108 +1,110 @@
-"""
-Enterprise Role-Based Access Control (RBAC) Setup for Jarir Bookstore:
-1. مدير المتجر (Store Manager / Admin): Full store control.
-2. موظف مبيعات (Sales): Orders processing, catalog viewing, customer communication.
-3. مسؤول المستودع (Warehouse / Fulfillment): Inventory updates, order picking & packing.
-4. كاشير المعرض (Branch Cashier): Click & collect order verification and pickup handoff.
-5. مندوب التوصيل (Courier): Viewing assigned orders, updating delivery status, capturing delivery proof.
-6. دعم العملاء (Customer Support): Reading orders, managing customer support inquiries.
-7. المحاسبة والمالية (Finance & Tax): ZATCA invoices, payment transactions, refund proofs, tax reports.
-"""
-from django.core.management.base import BaseCommand
+"""Create staff groups for the affiliate-only storefront and legacy archives."""
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
+from django.core.management.base import BaseCommand
 
-from core.models import StoreSettings, TaxClass, HeroBanner, PromoBanner, FAQItem, StaticPage
-from catalog.models import Category, Product, ProductImage, ProductVariant, Brand, Collection, BookMetadata
-from delivery.models import Zone, Courier
-from orders.models import Order, OrderItem, OrderStatusEvent
-from payments.models import PaymentMethod, PaymentProof
+from affiliate.models import AffiliateStore, ClickLog, FeedSource, FeedSyncRun, ProductOffer
+from b2b.models import B2BQuoteRequest, CorporateClient
+from catalog.models import BookMetadata, Brand, Category, Collection, Product, ProductImage, ProductVariant
+from core.models import FAQItem, HeroBanner, NewsletterSubscriber, PromoBanner, StaticPage, StoreSettings, TaxClass
 from customers.models import Customer
-from notifications.models import NotificationTemplate, NotificationLog
+from loyalty.models import JarirDiscountCard
+from orders.models import Order, OrderItem, OrderStatusEvent
+from payments.models import PaymentProof
+from promotions.models import BankBinPromotion, Coupon, FreeGiftRule, GiftCard
+from repairs.models import RepairTicket
+from returns.models import CreditNote, ReturnItem, ReturnRequest
+from reviews.models import ProductQuestion, ProductReview
+from seo.models import (
+    BlogArticle,
+    CoreWebVitalsRecord,
+    SearchConsoleMetric,
+    SeoAlert,
+    SeoNotification,
+    SeoRecommendation,
+    SeoScanRun,
+    SeoSettings,
+)
+from trade_in.models import TradeInDeviceModel, TradeInQuote
+
+
+def permissions_for(models, actions):
+    permissions = []
+    for model in models:
+        content_type = ContentType.objects.get_for_model(model)
+        codenames = [f"{action}_{model._meta.model_name}" for action in actions]
+        permissions.extend(Permission.objects.filter(content_type=content_type, codename__in=codenames))
+    return permissions
+
+
+def set_group_permissions(name, permissions):
+    group, _ = Group.objects.get_or_create(name=name)
+    group.permissions.set(permissions)
+    return group
 
 
 class Command(BaseCommand):
-    help = "تهيئة مجموعات وصلاحيات الأدوار المؤسسية لمنظومة مكتبة مداد (7 أدوار)"
+    help = "تهيئة صلاحيات متجر العمولة وأرشيف السجلات السابقة"
 
     def handle(self, *args, **options):
-        # 1. Store Manager (Full access)
-        manager_group, _ = Group.objects.get_or_create(name="مدير المتجر")
-        all_models = [
+        active_models = [
             StoreSettings, TaxClass, HeroBanner, PromoBanner, FAQItem, StaticPage,
             Category, Product, ProductImage, ProductVariant, Brand, Collection, BookMetadata,
-            Zone, Courier, Order, OrderItem, OrderStatusEvent, PaymentMethod, PaymentProof,
-            Customer, NotificationTemplate, NotificationLog
+            AffiliateStore, ProductOffer, FeedSource, FeedSyncRun, ClickLog,
+            NewsletterSubscriber, ProductReview, ProductQuestion,
+            SeoSettings, BlogArticle, SeoScanRun, SeoAlert, SeoNotification,
+            SeoRecommendation, SearchConsoleMetric, CoreWebVitalsRecord,
         ]
-        manager_permissions = []
-        for model in all_models:
-            ct = ContentType.objects.get_for_model(model)
-            manager_permissions.extend(Permission.objects.filter(content_type=ct))
-        manager_group.permissions.set(manager_permissions)
-        self.stdout.write(self.style.SUCCESS("✓ 1. مدير المتجر: صلاحيات شاملة"))
+        archive_models = [
+            Order, OrderItem, OrderStatusEvent, PaymentProof, Customer,
+            B2BQuoteRequest, CorporateClient, TradeInDeviceModel, TradeInQuote,
+            RepairTicket, JarirDiscountCard, ReturnRequest, ReturnItem, CreditNote,
+            BankBinPromotion, Coupon, FreeGiftRule, GiftCard,
+        ]
 
-        # 2. Sales Employee
-        sales_group, _ = Group.objects.get_or_create(name="موظف مبيعات")
-        sales_models_view = [Category, Product, ProductVariant, Brand, Collection, Zone, Customer, PaymentMethod]
-        sales_permissions = []
-        for model in sales_models_view:
-            ct = ContentType.objects.get_for_model(model)
-            sales_permissions.extend(Permission.objects.filter(content_type=ct, codename__startswith="view_"))
-        for model in [Order, OrderItem, OrderStatusEvent, PaymentProof]:
-            ct = ContentType.objects.get_for_model(model)
-            sales_permissions.extend(Permission.objects.filter(
-                content_type=ct,
-                codename__in=[f"view_{model._meta.model_name}", f"change_{model._meta.model_name}"]
-            ))
-        sales_group.permissions.set(sales_permissions)
-        self.stdout.write(self.style.SUCCESS("✓ 2. موظف مبيعات: متابعة وتحديث الطلبات والكتالوج"))
+        manager_permissions = permissions_for(active_models, ("view", "add", "change", "delete"))
+        manager_permissions += permissions_for(archive_models, ("view",))
+        manager_permissions += list(Permission.objects.filter(
+            content_type=ContentType.objects.get_for_model(FeedSource),
+            codename__in=("manage_feeds",),
+        ))
+        set_group_permissions("مدير المتجر", manager_permissions)
 
-        # 3. Warehouse / Fulfillment
-        warehouse_group, _ = Group.objects.get_or_create(name="مسؤول المستودع والتجهيز")
-        warehouse_permissions = []
-        for model in [Product, ProductVariant]:
-            ct = ContentType.objects.get_for_model(model)
-            warehouse_permissions.extend(Permission.objects.filter(
-                content_type=ct,
-                codename__in=[f"view_{model._meta.model_name}", f"change_{model._meta.model_name}"]
-            ))
-        for model in [Order, OrderItem, OrderStatusEvent]:
-            ct = ContentType.objects.get_for_model(model)
-            warehouse_permissions.extend(Permission.objects.filter(
-                content_type=ct,
-                codename__in=[f"view_{model._meta.model_name}", f"change_{model._meta.model_name}"]
-            ))
-        warehouse_group.permissions.set(warehouse_permissions)
-        self.stdout.write(self.style.SUCCESS("✓ 3. مسؤول المستودع: إدارة المخزون وتجهيز الطلبات"))
+        affiliate_models = [AffiliateStore, ProductOffer, FeedSource, FeedSyncRun, ClickLog]
+        affiliate_permissions = permissions_for(affiliate_models, ("view", "add", "change", "delete"))
+        affiliate_permissions += list(Permission.objects.filter(
+            content_type=ContentType.objects.get_for_model(FeedSource),
+            codename="manage_feeds",
+        ))
+        affiliate_permissions += list(Permission.objects.filter(
+            content_type=ContentType.objects.get_for_model(ProductOffer),
+            codename="view_affiliate_analytics",
+        ))
+        set_group_permissions("مدير العروض بالعمولة", affiliate_permissions)
 
-        # 5. Courier
-        courier_group, _ = Group.objects.get_or_create(name="مندوب التوصيل")
-        courier_permissions = []
-        for model in [Order, OrderStatusEvent]:
-            ct = ContentType.objects.get_for_model(model)
-            courier_permissions.extend(Permission.objects.filter(
-                content_type=ct,
-                codename__in=[f"view_{model._meta.model_name}", f"change_{model._meta.model_name}"]
-            ))
-        courier_group.permissions.set(courier_permissions)
-        self.stdout.write(self.style.SUCCESS("✓ 5. مندوب التوصيل: مسارات الشحنات وتحديث التسليم"))
+        catalog_models = [Category, Product, ProductImage, ProductVariant, Brand, Collection, BookMetadata]
+        set_group_permissions(
+            "مدير الكتالوج",
+            permissions_for(catalog_models, ("view", "add", "change", "delete")),
+        )
 
-        # 6. Customer Support
-        support_group, _ = Group.objects.get_or_create(name="دعم العملاء")
-        support_permissions = []
-        for model in [Customer, Order, OrderItem, OrderStatusEvent, Product, Category, FAQItem]:
-            ct = ContentType.objects.get_for_model(model)
-            support_permissions.extend(Permission.objects.filter(content_type=ct, codename__startswith="view_"))
-        support_group.permissions.set(support_permissions)
-        self.stdout.write(self.style.SUCCESS("✓ 6. دعم العملاء: استعلامات العملاء والطلبات"))
+        content_models = [HeroBanner, PromoBanner, StaticPage, FAQItem, NewsletterSubscriber, ProductReview, ProductQuestion]
+        set_group_permissions(
+            "محرر المحتوى",
+            permissions_for(content_models, ("view", "add", "change", "delete")),
+        )
 
-        # 7. Finance & Tax
-        finance_group, _ = Group.objects.get_or_create(name="المحاسبة والمالية")
-        finance_permissions = []
-        for model in [Order, OrderItem, PaymentMethod, PaymentProof, TaxClass]:
-            ct = ContentType.objects.get_for_model(model)
-            finance_permissions.extend(Permission.objects.filter(
-                content_type=ct,
-                codename__in=[f"view_{model._meta.model_name}", f"change_{model._meta.model_name}"]
-            ))
-        finance_group.permissions.set(finance_permissions)
-        self.stdout.write(self.style.SUCCESS("✓ 7. المحاسبة والمالية: الفواتير وإثباتات الدفع والضرائب"))
+        set_group_permissions("مشاهد الأرشيف", permissions_for(archive_models, ("view",)))
+
+        legacy_groups = [
+            "موظف مبيعات",
+            "مسؤول المستودع والتجهيز",
+            "كاشير المعرض",
+            "مندوب التوصيل",
+            "دعم العملاء",
+            "المحاسبة والمالية",
+        ]
+        for group in Group.objects.filter(name__in=legacy_groups):
+            group.permissions.clear()
+
+        self.stdout.write(self.style.SUCCESS("تم تجهيز أدوار العمولة وأرشيف الطلبات للقراءة فقط."))

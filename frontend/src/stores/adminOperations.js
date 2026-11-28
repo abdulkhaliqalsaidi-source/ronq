@@ -4,7 +4,6 @@ import {
   adminCmsApi,
   adminMarketingApi,
   adminNotificationsApi,
-  adminServicesApi,
 } from '@/api/admin'
 
 export const useAdminOperationsStore = defineStore('adminOperations', () => {
@@ -13,18 +12,11 @@ export const useAdminOperationsStore = defineStore('adminOperations', () => {
   const error = ref('')
 
   // Marketing
-  const coupons = ref([])
-  const customers = ref([])
   const reviews = ref([])
   const subscribers = ref([])
 
   // CMS
   const cmsItems = ref([])
-
-  // Services
-  const b2bQuotes = ref([])
-  const tradeInQuotes = ref([])
-  const repairTickets = ref([])
 
   // Notifications
   const templates = ref([])
@@ -36,9 +28,7 @@ export const useAdminOperationsStore = defineStore('adminOperations', () => {
     try {
       const { data } = await adminMarketingApi[tab].list(params)
       const list = Array.isArray(data) ? data : data.results || []
-      if (tab === 'coupons') coupons.value = list
-      else if (tab === 'customers') customers.value = list
-      else if (tab === 'reviews') reviews.value = list
+      if (tab === 'reviews') reviews.value = list
       else subscribers.value = list
       return list
     } catch (err) {
@@ -104,38 +94,6 @@ export const useAdminOperationsStore = defineStore('adminOperations', () => {
     await fetchCms(tab)
   }
 
-  async function fetchServices(tab) {
-    loading.value = true
-    error.value = ''
-    try {
-      const { data } = await adminServicesApi[tab].list()
-      const list = Array.isArray(data) ? data : data.results || []
-      if (tab === 'b2bQuotes') b2bQuotes.value = list
-      else if (tab === 'tradeInQuotes') tradeInQuotes.value = list
-      else repairTickets.value = list
-      return list
-    } catch (err) {
-      error.value = err.userMessage || 'تعذر تحميل بيانات الخدمات.'
-      throw err
-    } finally {
-      loading.value = false
-    }
-  }
-
-  async function updateService(tab, id, payload) {
-    saving.value = true
-    error.value = ''
-    try {
-      await adminServicesApi[tab].update(id, payload)
-      await fetchServices(tab)
-    } catch (err) {
-      error.value = err.userMessage || 'تعذر التحديث.'
-      throw err
-    } finally {
-      saving.value = false
-    }
-  }
-
   async function fetchNotifications(tab) {
     loading.value = true
     error.value = ''
@@ -164,14 +122,9 @@ export const useAdminOperationsStore = defineStore('adminOperations', () => {
     loading,
     saving,
     error,
-    coupons,
-    customers,
     reviews,
     subscribers,
     cmsItems,
-    b2bQuotes,
-    tradeInQuotes,
-    repairTickets,
     templates,
     notificationLogs,
     fetchMarketing,
@@ -180,8 +133,6 @@ export const useAdminOperationsStore = defineStore('adminOperations', () => {
     fetchCms,
     saveCms,
     removeCms,
-    fetchServices,
-    updateService,
     fetchNotifications,
     updateTemplate,
   }

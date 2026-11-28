@@ -2,17 +2,17 @@
   <div class="admin-shell">
     <v-navigation-drawer
       v-model="drawer"
-      location="right"
+      location="start"
       width="268"
-      color="#0D2240"
+      :color="sidebarColor"
       theme="dark"
       class="admin-sidebar"
     >
       <div class="pa-4 d-flex align-center ga-3 border-b border-opacity-25">
-        <img :src="storeLogo" :alt="storeName" height="34" style="max-width: 110px; object-fit: contain;" />
+        <img :src="storeLogo" :alt="storeName" height="36" width="36" style="object-fit: contain; border-radius: 10px;" />
         <div>
           <div class="text-subtitle-1 font-weight-black text-white lh-1">{{ storeName }}</div>
-          <div class="text-caption text-cyan-lighten-2">لوحة تحكم المتجر</div>
+          <div class="text-caption" style="color: #E3C996;">لوحة تحكم المتجر</div>
         </div>
       </div>
 
@@ -29,7 +29,7 @@
           :prepend-icon="item.icon"
           :title="item.title"
           rounded="lg"
-          active-color="#0096C7"
+          active-color="#C9A96E"
           class="mb-1"
         />
       </v-list>
@@ -39,10 +39,11 @@
           <v-btn
             block
             variant="tonal"
-            color="cyan-lighten-2"
+            color="#C9A96E"
             prepend-icon="mdi-store-outline"
-            to="/"
+            href="/"
             target="_blank"
+            rel="noopener"
             class="font-weight-bold"
           >
             معاينة المتجر
@@ -61,6 +62,58 @@
       <v-spacer />
 
       <div class="d-flex align-center ga-3 pe-4">
+        <v-menu location="bottom end" max-width="380">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              icon
+              variant="text"
+              aria-label="مركز إشعارات SEO"
+              @click="loadRecentNotifications"
+            >
+              <v-badge
+                :content="seoUnreadCount"
+                :model-value="seoUnreadCount > 0"
+                :color="seoCriticalCount > 0 ? 'error' : '#8B4A6B'"
+              >
+                <v-icon size="22" color="#4A1942">mdi-bell-outline</v-icon>
+              </v-badge>
+            </v-btn>
+          </template>
+          <v-card rounded="lg" class="pa-3 border" min-width="320">
+            <div class="d-flex justify-space-between align-center mb-2">
+              <strong class="text-subtitle-2 text-navy">تنبيهات وإشعارات SEO</strong>
+              <v-btn size="x-small" variant="text" color="#8B4A6B" @click="markAllSeoRead">تحديد الكل كمقروء</v-btn>
+            </div>
+            <v-divider class="mb-2" />
+            <div v-if="!recentSeoNotifications.length" class="text-caption text-grey py-3 text-center">
+              لا توجد إشعارات SEO غير مقروءة حالياً.
+            </div>
+            <v-list v-else density="compact" class="py-0">
+              <v-list-item
+                v-for="item in recentSeoNotifications"
+                :key="item.id"
+                :subtitle="item.message"
+                class="px-1"
+                @click="openSeoNotifications"
+              >
+                <template #title>
+                  <div class="d-flex align-center ga-1">
+                    <v-chip size="x-small" :color="item.severity === 'critical' ? 'error' : 'warning'" variant="tonal">
+                      {{ item.severity }}
+                    </v-chip>
+                    <span class="text-caption font-weight-bold text-truncate">{{ item.title }}</span>
+                  </div>
+                </template>
+              </v-list-item>
+            </v-list>
+            <v-divider class="my-2" />
+            <v-btn block size="small" variant="tonal" color="#4A1942" to="/dashboard/seo?tab=notifications">
+              فتح مركز إشعارات SEO
+            </v-btn>
+          </v-card>
+        </v-menu>
+
         <div class="text-end d-none d-sm-block">
           <div class="text-body-2 font-weight-bold text-navy">
             {{ adminAuth.user?.username }}
@@ -96,36 +149,62 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAdminAuthStore } from '@/stores/adminAuth'
 import { useCatalogStore } from '@/stores/catalog'
+import { useSeoAdmin } from '@/composables/useSeoAdmin'
+import { seoAdminApi } from '@/api/seoAdmin'
 
 const route = useRoute()
 const router = useRouter()
 const { lgAndUp } = useDisplay()
 const adminAuth = useAdminAuthStore()
 const catalogStore = useCatalogStore()
+const { unreadCount: seoUnreadCount, criticalUnreadCount: seoCriticalCount, refreshNotificationBadge } = useSeoAdmin()
+const recentSeoNotifications = ref([])
 
-const storeName = computed(() => catalogStore.storeSettings?.store_name || 'مِداد')
-const storeLogo = computed(() => catalogStore.storeSettings?.logo || '/assets/midad/logo-mark.svg')
-const sidebarColor = computed(() => catalogStore.storeSettings?.primary_color || '#0D2240')
+const storeName = computed(() => catalogStore.storeSettings?.store_name || 'رَوْنَق')
+const storeLogo = computed(() => catalogStore.storeSettings?.logo || '/assets/rawnaq/logo-mark.svg')
+const sidebarColor = computed(() => catalogStore.storeSettings?.primary_color || '#4A1942')
 
 onMounted(() => {
   catalogStore.fetchStoreSettings()
+  refreshNotificationBadge()
 })
+
+async function loadRecentNotifications() {
+  try {
+    const { data } = await seoAdminApi.notifications.list({ unread: 1, page_size: 6 })
+    recentSeoNotifications.value = data.results ?? data ?? []
+    await refreshNotificationBadge()
+  } catch {
+    recentSeoNotifications.value = []
+  }
+}
+
+async function markAllSeoRead() {
+  await seoAdminApi.notifications.markAllRead()
+  recentSeoNotifications.value = []
+  await refreshNotificationBadge()
+}
+
+function openSeoNotifications() {
+  router.push('/dashboard/seo?tab=notifications')
+}
 
 const drawer = ref(lgAndUp.value)
 
 const pageTitle = computed(() => route.meta.adminTitle || 'لوحة التحكم')
 
-const activeNavItems = [
+const navItems = [
   { title: 'النظرة العامة', icon: 'mdi-view-dashboard-outline', to: '/dashboard', exact: true },
   { title: 'المنتجات والأقسام', icon: 'mdi-package-variant-closed', to: '/dashboard/catalog', exact: false },
-  { title: 'الطلبات والمدفوعات', icon: 'mdi-receipt-text-outline', to: '/dashboard/orders', exact: false },
-  { title: 'العملاء والتسويق', icon: 'mdi-account-group-outline', to: '/dashboard/marketing', exact: false },
-  { title: 'الخدمات (B2B / صيانة)', icon: 'mdi-wrench-outline', to: '/dashboard/services', exact: false },
+  { title: 'التسويق بالعمولة والروابط', icon: 'mdi-tag-multiple-outline', to: '/dashboard/affiliate', exact: false, permission: 'affiliate.view_affiliatestore' },
+  { title: 'التقييمات والنشرة البريدية', icon: 'mdi-star-outline', to: '/dashboard/marketing', exact: false },
+  { title: 'المحتوى والبانرات (CMS)', icon: 'mdi-view-carousel-outline', to: '/dashboard/cms', exact: false },
+  { title: 'نظام إدارة وتحليل SEO', icon: 'mdi-search-web', to: '/dashboard/seo', exact: false },
   { title: 'الإشعارات والقوالب', icon: 'mdi-bell-cog-outline', to: '/dashboard/notifications', exact: false },
   { title: 'إعدادات المتجر والهوية', icon: 'mdi-cog-outline', to: '/dashboard/settings', exact: false },
-  { title: 'المحتوى والبانرات (CMS)', icon: 'mdi-view-carousel-outline', to: '/dashboard/cms', exact: false },
   { title: 'سجل التدقيق والعمليات', icon: 'mdi-history', to: '/dashboard/audit-logs', exact: false },
 ]
+const activeNavItems = computed(() => navItems.filter((item) => !item.permission || adminAuth.hasPermission(item.permission)))
 
 function handleLogout() {
   adminAuth.logout()
@@ -142,10 +221,9 @@ function handleLogout() {
   margin-inline: auto;
 }
 .text-navy {
-  color: #0D2240;
+  color: var(--midad-primary, #4A1942);
 }
 .lh-1 {
   line-height: 1.2;
 }
 </style>
-

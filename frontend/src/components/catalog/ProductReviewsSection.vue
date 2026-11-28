@@ -33,16 +33,16 @@
                 v-for="star in 5"
                 :key="star"
                 size="18"
-                :color="star <= Math.round(overallRating || 0) ? '#eab308' : '#e5e7eb'"
+                :color="star <= Math.round(overallRating || 0) ? '#D4AF37' : '#EEEEEE'"
               >
                 mdi-star
               </v-icon>
             </div>
             <div class="text-caption text-grey">استناداً إلى {{ reviewsCount }} تقييم</div>
             <v-btn
-              color="#D4070E"
+              color="#181818"
               size="small"
-              class="font-weight-bold mt-3"
+              class="font-weight-bold mt-3 text-white"
               prepend-icon="mdi-pencil"
               @click="showReviewDialog = true"
             >
@@ -51,20 +51,20 @@
           </div>
 
           <!-- Breakdown Bars -->
-          <div class="breakdown-bars flex-1">
+          <div class="breakdown-bars flex-grow-1">
             <div
               v-for="star in [5, 4, 3, 2, 1]"
               :key="star"
-              class="d-flex align-center gap-2 mb-1"
+              class="d-flex align-center ga-3 mb-2"
             >
-              <span class="text-caption font-weight-bold text-navy w-12">{{ star }} نجوم</span>
-              <div class="progress-track flex-1 bg-grey-lighten-3 rounded-xs overflow-hidden">
+              <span class="text-caption font-weight-bold text-navy star-label">{{ star }} نجوم</span>
+              <div class="progress-track flex-grow-1 bg-grey-lighten-3 rounded-xs overflow-hidden">
                 <div
-                  class="progress-fill bg-amber"
+                  class="progress-fill"
                   :style="{ width: `${getStarPercentage(star)}%` }"
                 ></div>
               </div>
-              <span class="text-caption text-grey w-10 text-left">{{ getStarCount(star) }}</span>
+              <span class="text-caption text-grey star-count">{{ getStarCount(star) }}</span>
             </div>
           </div>
         </div>
@@ -72,13 +72,13 @@
 
       <!-- Reviews List -->
       <div v-if="reviewsLoading" class="text-center py-6">
-        <v-progress-circular indeterminate color="#D4070E" />
+        <v-progress-circular indeterminate color="#9E1F63" />
       </div>
 
       <div v-else-if="reviews.length === 0" class="empty-reviews text-center py-6 text-grey">
         <v-icon size="40" color="#d1d5db" class="mb-2">mdi-message-draw</v-icon>
-        <p class="text-body-2 mb-2">كن أول من يقيّم هذا المنتج ويشارك تجربته مع عملاء مداد.</p>
-        <v-btn color="#D4070E" variant="outlined" size="small" @click="showReviewDialog = true">
+        <p class="text-body-2 mb-2">كن أول من يقيّم هذا المنتج ويشارك تجربته مع زوار رَوْنَق.</p>
+        <v-btn color="#9E1F63" variant="outlined" size="small" @click="showReviewDialog = true">
           أضف أول تقييم
         </v-btn>
       </div>
@@ -94,7 +94,7 @@
               <span class="font-weight-bold text-navy text-body-2">{{ rev.reviewer_name }}</span>
               <span v-if="rev.is_verified_purchase" class="verified-badge text-caption">
                 <v-icon size="14" color="#059669">mdi-check-decagram</v-icon>
-                مشتري معتمد
+                تجربة موثقة
               </span>
             </div>
             <span class="text-caption text-grey">{{ formatDate(rev.created_at) }}</span>
@@ -105,7 +105,7 @@
               v-for="star in 5"
               :key="star"
               size="15"
-              :color="star <= rev.rating ? '#eab308' : '#e5e7eb'"
+              :color="star <= rev.rating ? '#D4AF37' : '#EEEEEE'"
             >
               mdi-star
             </v-icon>
@@ -134,12 +134,13 @@
     <div v-else class="questions-tab">
       <div class="d-flex justify-space-between align-center mb-4">
         <div>
-          <h3 class="text-subtitle-1 font-weight-bold text-navy mb-1">أسئلة العملاء وإجابات فريق مداد</h3>
-          <p class="text-caption text-grey mb-0">اطرح أي سؤال حول التوافق، الضمان، أو الملحقات.</p>
+          <h3 class="text-subtitle-1 font-weight-bold text-navy mb-1">أسئلة الزوار وإجابات فريق رَوْنَق</h3>
+          <p class="text-caption text-grey mb-0">اطرح أي سؤال حول المكونات، نوع البشرة المناسب، أو الأصالة.</p>
         </div>
         <v-btn
-          color="#1A2330"
+          color="#181818"
           size="small"
+          class="text-white"
           prepend-icon="mdi-help-circle"
           @click="showQuestionDialog = true"
         >
@@ -150,7 +151,7 @@
       <div v-if="questions.length === 0" class="empty-questions text-center py-6 text-grey jarir-card bg-white pa-6">
         <v-icon size="40" color="#d1d5db" class="mb-2">mdi-comment-question-outline</v-icon>
         <p class="text-body-2 mb-2">لا توجد أسئلة مسجلة حول هذا المنتج حتى الآن.</p>
-        <v-btn color="#1A2330" variant="outlined" size="small" @click="showQuestionDialog = true">
+        <v-btn color="#9E1F63" variant="outlined" size="small" @click="showQuestionDialog = true">
           كن أول من يطرح سؤالاً
         </v-btn>
       </div>
@@ -165,7 +166,7 @@
             <span class="q-badge font-weight-black">س</span>
             <div class="flex-1">
               <div class="font-weight-bold text-navy text-body-2">{{ q.question }}</div>
-              <div class="text-caption text-grey">{{ q.customer_name || 'عميل مداد' }} — {{ formatDate(q.created_at) }}</div>
+              <div class="text-caption text-grey">{{ q.customer_name || 'زائر رَوْنَق' }} — {{ formatDate(q.created_at) }}</div>
             </div>
           </div>
 
@@ -173,11 +174,11 @@
             <span class="a-badge font-weight-black text-jarir-red">ج</span>
             <div>
               <div class="text-body-2 text-grey-darken-3">{{ q.answer }}</div>
-              <div class="text-caption text-jarir-red font-weight-bold mt-1">فريق دعم مكتبة مداد</div>
+              <div class="text-caption text-jarir-red font-weight-bold mt-1">فريق منصة رَوْنَق للجمال</div>
             </div>
           </div>
           <div v-else class="text-caption text-grey mt-2">
-            <v-icon size="14">mdi-clock-outline</v-icon> قيد المراجعة والرد من فريق المتجر
+            <v-icon size="14">mdi-clock-outline</v-icon> قيد المراجعة والرد من فريق الدليل
           </div>
         </div>
       </div>
@@ -203,7 +204,7 @@
                 class="star-pick-btn"
                 @click="reviewRating = star"
               >
-                <v-icon size="28" :color="star <= reviewRating ? '#eab308' : '#d1d5db'">
+                <v-icon size="28" :color="star <= reviewRating ? '#D4AF37' : '#EEEEEE'">
                   mdi-star
                 </v-icon>
               </button>
@@ -240,9 +241,9 @@
           <v-btn
             type="submit"
             block
-            color="#D4070E"
+            color="#181818"
             size="large"
-            class="font-weight-bold"
+            class="font-weight-bold text-white"
             :loading="submittingReview"
             :disabled="!reviewerName || !reviewComment"
           >
@@ -273,7 +274,7 @@
           <v-textarea
             v-model="questionText"
             label="سؤالك *"
-            placeholder="مثال: هل يتوافق هذا الجهاز مع شواحن الماج سيف؟"
+            placeholder="مثال: هل يناسب هذا المنتج البشرة الحساسة أو الجافة؟"
             density="compact"
             variant="outlined"
             rows="3"
@@ -284,7 +285,7 @@
           <v-btn
             type="submit"
             block
-            color="#1A2330"
+            color="#181818"
             size="large"
             class="font-weight-bold text-white"
             :loading="submittingQuestion"
@@ -303,7 +304,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, shallowRef, computed, onMounted } from 'vue'
 import { reviewsApi } from '@/api'
 
 const props = defineProps({
@@ -312,29 +313,29 @@ const props = defineProps({
   initialReviewsCount: { type: Number, default: 0 },
 })
 
-const activeTab = ref('reviews')
+const activeTab = shallowRef('reviews')
 const reviews = ref([])
 const breakdown = ref({})
 const questions = ref([])
-const reviewsLoading = ref(false)
+const reviewsLoading = shallowRef(false)
 
-const showReviewDialog = ref(false)
-const showQuestionDialog = ref(false)
-const submittingReview = ref(false)
-const submittingQuestion = ref(false)
+const showReviewDialog = shallowRef(false)
+const showQuestionDialog = shallowRef(false)
+const submittingReview = shallowRef(false)
+const submittingQuestion = shallowRef(false)
 
-const reviewRating = ref(5)
-const reviewerName = ref(localStorage.getItem('jarir_user_name') || '')
-const reviewTitle = ref('')
-const reviewComment = ref('')
+const reviewRating = shallowRef(5)
+const reviewerName = shallowRef(localStorage.getItem('jarir_user_name') || '')
+const reviewTitle = shallowRef('')
+const reviewComment = shallowRef('')
 
-const questionName = ref(localStorage.getItem('jarir_user_name') || '')
-const questionText = ref('')
+const questionName = shallowRef(localStorage.getItem('jarir_user_name') || '')
+const questionText = shallowRef('')
 
 const votedReviews = ref(new Set())
-const snackOpen = ref(false)
-const snackColor = ref('success')
-const snackMessage = ref('')
+const snackOpen = shallowRef(false)
+const snackColor = shallowRef('success')
+const snackMessage = shallowRef('')
 
 const overallRating = computed(() => props.initialRating)
 const reviewsCount = computed(() => reviews.value.length || props.initialReviewsCount)
@@ -450,28 +451,37 @@ onMounted(() => {
 
 <style scoped>
 .text-navy {
-  color: #1A2330;
+  color: var(--midad-text);
 }
 .text-jarir-red {
-  color: #D4070E;
+  color: var(--midad-primary);
 }
 
 .tab-btn {
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
-  color: #6b7280;
+  color: var(--jarir-text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .tab-btn.active {
-  color: #D4070E;
-  border-bottom-color: #D4070E;
+  color: var(--midad-primary);
+  border-bottom-color: var(--midad-primary);
 }
 
 .overall-rating {
   min-width: 160px;
+}
+
+.star-label {
+  min-width: 56px;
+}
+
+.star-count {
+  min-width: 28px;
+  text-align: end;
 }
 
 .progress-track {
@@ -480,13 +490,13 @@ onMounted(() => {
 
 .progress-fill {
   height: 100%;
-  background: #f59e0b;
+  background: var(--midad-accent);
   border-radius: 2px;
 }
 
 .verified-badge {
-  background: #ecfdf5;
-  color: #059669;
+  background: #f1fdf4;
+  color: #2E7D32;
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 4px;
@@ -497,7 +507,7 @@ onMounted(() => {
 
 .helpful-btn {
   background: none;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--jarir-border);
   border-radius: 4px;
   padding: 3px 8px;
   cursor: pointer;
@@ -506,15 +516,15 @@ onMounted(() => {
 
 .helpful-btn:hover,
 .helpful-btn.voted {
-  border-color: #059669;
-  color: #059669;
+  border-color: #2E7D32;
+  color: #2E7D32;
 }
 
 .q-badge, .a-badge {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #1A2330;
+  background: var(--midad-primary);
   color: #fff;
   display: flex;
   align-items: center;
@@ -523,8 +533,8 @@ onMounted(() => {
 }
 
 .a-badge {
-  background: #fee2e2;
-  color: #D4070E;
+  background: var(--midad-primary-light);
+  color: var(--midad-primary);
 }
 
 .star-pick-btn {

@@ -4,9 +4,64 @@ from typing import Any
 from django.utils import timezone
 from django.core.mail import send_mail
 from django.conf import settings
+from core.http_client import post_json
 from .models import NotificationLog, NotificationTemplate, NotificationChannel, NotificationStatus
 
 logger = logging.getLogger(__name__)
+
+
+def _allow_mock() -> bool:
+    return bool(getattr(settings, "ALLOW_MOCK_INTEGRATIONS", settings.DEBUG))
+
+
+def _dispatch_sms(recipient: str, content: str) -> None:
+    sms_api_url = getattr(settings, "SMS_GATEWAY_URL", "")
+    sms_token = getattr(settings, "SMS_GATEWAY_TOKEN", "")
+    if not sms_api_url:
+        if not _allow_mock():
+            raise RuntimeError("لم تُضبط خدمة الرسائل النصية (SMS_GATEWAY_URL)")
+        logger.info("[DEV MOCK SMS] to=%s: %s", recipient, content)
+        return
+
+    headers = {"Authorization": f"Bearer {sms_token}"} if sms_token else {}
+    post_json(sms_api_url, {"to": recipient, "message": content}, headers=headers, timeout=10)
+
+
+def _dispatch_whatsapp(recipient: str, content: str) -> None:
+    wa_token = getattr(settings, "WHATSAPP_API_TOKEN", "")
+    wa_phone_id = getattr(settings, "WHATSAPP_PHONE_NUMBER_ID", "")
+    if not wa_token or not wa_phone_id:
+        if not _allow_mock():
+            raise RuntimeError("لم تُضبط بيانات WhatsApp Cloud API")
+        logger.info("[DEV MOCK WHATSAPP] to=%s: %s", recipient, content)
+        return
+
+    version = getattr(settings, "WHATSAPP_API_VERSION", "v20.0")
+    url = f"https://graph.facebook.com/{version}/{wa_phone_id}/messages"
+    post_json(
+        url,
+        {
+            "messaging_product": "whatsapp",
+            "to": recipient.lstrip("+"),
+            "type": "text",
+            "text": {"body": content},
+        },
+        headers={"Authorization": f"Bearer {wa_token}"},
+        timeout=10,
+    )
+
+
+def _dispatch_push(recipient: str, subject: str, content: str) -> None:
+    push_url = getattr(settings, "PUSH_GATEWAY_URL", "")
+    push_token = getattr(settings, "PUSH_GATEWAY_TOKEN", "")
+    if not push_url:
+        if not _allow_mock():
+            raise RuntimeError("لم تُضبط خدمة إشعارات الدفع (PUSH_GATEWAY_URL)")
+        logger.info("[DEV MOCK PUSH] to=%s: %s", recipient, content)
+        return
+
+    headers = {"Authorization": f"Bearer {push_token}"} if push_token else {}
+    post_json(push_url, {"to": recipient, "title": subject or "رَوْنَق", "body": content}, headers=headers, timeout=10)
 
 
 def render_template_string(template_str: str, context: dict[str, Any]) -> str:
@@ -52,24 +107,18 @@ def send_notification(
     try:
         if channel == NotificationChannel.EMAIL:
             send_mail(
-                subject=subject or "إشعار من متجر مِداد",
+                subject=subject or "إشعار من منصة رَوْنَق",
                 message=content,
-                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@midad.com"),
+                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@rawnaq.sa"),
                 recipient_list=[recipient],
                 fail_silently=False,
             )
         elif channel == NotificationChannel.SMS:
-            # SMS gateway dispatch (via configured provider, e.g. Unifonic/Taqnyat)
-            sms_api_url = getattr(settings, "SMS_GATEWAY_URL", None)
-            logger.info("SMS sent to %s (via %s): %s", recipient, sms_api_url or "mock", content)
+            _dispatch_sms(recipient, content)
         elif channel == NotificationChannel.WHATSAPP:
-            # WhatsApp Cloud API dispatch
-            wa_token = getattr(settings, "WHATSAPP_API_TOKEN", None)
-            wa_phone_id = getattr(settings, "WHATSAPP_PHONE_NUMBER_ID", None)
-            logger.info("WhatsApp Cloud API message sent to %s (id: %s): %s", recipient, wa_phone_id or "mock", content)
+            _dispatch_whatsapp(recipient, content)
         elif channel == NotificationChannel.PUSH:
-            # Web/Mobile Push dispatch
-            logger.info("Push notification delivered to %s: %s", recipient, content)
+            _dispatch_push(recipient, subject, content)
         else:
             raise ValueError(f"قناة الإشعار غير مدعومة: {channel}")
 
@@ -96,12 +145,12 @@ def trigger_templated_notification(
     template = NotificationTemplate.objects.filter(code=template_code, is_active=True).first()
     if not template:
         # Create a fallback notification with a formatted message
-        content = f"إشعار من متجر مِداد ({template_code}): " + ", ".join(f"{k}: {v}" for k, v in context.items())
+        content = f"إشعار من منصة رَوْنَق ({template_code}): " + ", ".join(f"{k}: {v}" for k, v in context.items())
         return send_notification(
             recipient=recipient,
             channel=channel_override or NotificationChannel.EMAIL,
             content=content,
-            subject=f"إشعار طلب مِداد ({template_code})",
+            subject=f"إشعار رَوْنَق ({template_code})",
             template_code=template_code,
             metadata=context,
         )
@@ -118,56 +167,3 @@ def trigger_templated_notification(
         template_code=template_code,
         metadata=context,
     )
-
-
-def notify_order_milestone(
-    order,
-    milestone: str,
-    extra_context: dict[str, Any] | None = None,
-) -> NotificationLog | None:
-    """
-    Dispatches automated customer notifications on critical order lifecycle milestones.
-    Supports EMAIL, SMS, and WHATSAPP with resilient fallback.
-    """
-    recipient = getattr(order, "phone", None) or getattr(order, "email", None)
-    if not recipient:
-        return None
-
-    channel = NotificationChannel.SMS if getattr(order, "phone", None) else NotificationChannel.EMAIL
-    total_val = getattr(order, "total", getattr(order, "total_amount", "0.00"))
-
-    context = {
-        "order_number": order.number,
-        "customer_name": order.customer_name,
-        "total_amount": str(total_val),
-        "status": order.get_status_display(),
-        "pickup_pin": getattr(order, "pickup_pin", ""),
-    }
-    if extra_context:
-        context.update(extra_context)
-
-    template_code = f"ORDER_{milestone.upper()}"
-
-    # Default localized bodies if template not yet in DB
-    default_messages = {
-        "ORDER_CONFIRMED": f"مرحباً {order.customer_name}، تم تأكيد طلبك رقم {order.number} بقيمة {total_val} ر.س. شكراً لتسوقك من متجر مِداد.",
-        "ORDER_PICKUP_READY": f"مرحباً {order.customer_name}، طلبك رقم {order.number} جاهز للاستلام من المعرض. رمز الاستلام هو: {getattr(order, 'pickup_pin', '')}.",
-        "ORDER_OUT_FOR_DELIVERY": f"مرحباً {order.customer_name}، طلبك رقم {order.number} في الطريق إليك الآن مع مندوب التوصيل.",
-        "ORDER_DELIVERED": f"مرحباً {order.customer_name}، تم تسليم طلبك رقم {order.number} بنجاح. نتمنى لك تجربة ممتعة!",
-        "ORDER_CANCELLED": f"مرحباً {order.customer_name}، تم إلغاء طلبك رقم {order.number}. سيتم استرداد المبلغ إلى وسيلة الدفع الخاصة بك.",
-    }
-
-    content = default_messages.get(template_code, f"تحديث بخصوص طلبك رقم {order.number}: {milestone}")
-
-    try:
-        return send_notification(
-            recipient=recipient,
-            channel=channel,
-            content=content,
-            subject=f"تحديث طلبك من متجر مِداد #{order.number}",
-            template_code=template_code,
-            metadata=context,
-        )
-    except Exception as exc:
-        logger.warning("Could not dispatch milestone notification for order %s: %s", order.number, exc)
-        return None

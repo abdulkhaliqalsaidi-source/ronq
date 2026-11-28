@@ -1,10 +1,11 @@
 import axios from 'axios'
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1/').replace(/\/?$/, '/')
 const ADMIN_ACCESS_KEY = 'midad_admin_jwt_access'
 const ADMIN_REFRESH_KEY = 'midad_admin_jwt_refresh'
 
 const adminApi = axios.create({
-  baseURL: '/api/v1/admin/',
+  baseURL: `${API_BASE_URL}admin/`,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -46,9 +47,12 @@ adminApi.interceptors.response.use(
         originalRequest._retry = true
         isRefreshing = true
         try {
-          const res = await axios.post('/api/v1/auth/token/refresh/', { refresh })
+          const res = await axios.post(`${API_BASE_URL}auth/token/refresh/`, { refresh })
           const newAccess = res.data.access
           localStorage.setItem(ADMIN_ACCESS_KEY, newAccess)
+          if (res.data.refresh) {
+            localStorage.setItem(ADMIN_REFRESH_KEY, res.data.refresh)
+          }
           isRefreshing = false
           resolveQueue(newAccess)
           originalRequest.headers.Authorization = `Bearer ${newAccess}`
@@ -91,6 +95,20 @@ export const adminSettingsApi = {
   },
 }
 
+export const adminAffiliateApi = {
+  stores: makeCrudApi('affiliate/stores'),
+  offers: makeCrudApi('affiliate/offers'),
+  clicks: makeCrudApi('affiliate/clicks'),
+  feeds: makeCrudApi('affiliate/feeds'),
+  syncRuns: makeCrudApi('affiliate/sync-runs'),
+  analytics: (params = {}) => adminApi.get('affiliate/analytics/', { params }),
+  syncFeed: (id, dryRun = true, immediate = true) =>
+    adminApi.post(`affiliate/feeds/${id}/sync/`, { dry_run: dryRun, immediate }),
+  quickCreateProduct: (payload) => adminApi.post('affiliate/quick-product/', payload),
+  downloadFeedTemplate: (format = 'csv') =>
+    adminApi.get('affiliate/feed-template/', { params: { template: format }, responseType: 'blob' }),
+}
+
 function makeCrudApi(resource) {
   return {
     list: (params = {}) => adminApi.get(`${resource}/`, { params }),
@@ -121,34 +139,9 @@ export const adminCatalogApi = {
   productVariants: makeCrudApi('product-variants'),
 }
 
-export const adminOrdersApi = {
-  orders: {
-    list: (params = {}) => adminApi.get('orders/', { params }),
-    get: (id) => adminApi.get(`orders/${id}/`),
-    transition: (id, payload) => adminApi.post(`orders/${id}/transition/`, payload),
-    updatePaymentStatus: (id, payment_status) => adminApi.patch(`orders/${id}/payment-status/`, { payment_status }),
-  },
-  zones: makeCrudApi('zones'),
-  paymentMethods: makeCrudApi('payment-methods'),
-  paymentProofs: {
-    list: (params = {}) => adminApi.get('payment-proofs/', { params }),
-    review: (id, status) => adminApi.post(`payment-proofs/${id}/review/`, { status }),
-  },
-}
-
 export const adminMarketingApi = {
-  customers: {
-    list: (params = {}) => adminApi.get('customers/', { params }),
-  },
-  coupons: makeCrudApi('coupons'),
   reviews: makeCrudApi('reviews'),
   subscribers: makeCrudApi('subscribers'),
-}
-
-export const adminServicesApi = {
-  b2bQuotes: makeCrudApi('b2b-quotes'),
-  tradeInQuotes: makeCrudApi('tradein-quotes'),
-  repairTickets: makeCrudApi('repair-tickets'),
 }
 
 export const adminNotificationsApi = {
@@ -158,10 +151,5 @@ export const adminNotificationsApi = {
   },
 }
 
-export const adminAnalyticsApi = {
-  getSummary: () => adminApi.get('analytics/summary/'),
-}
-
 export { ADMIN_ACCESS_KEY, ADMIN_REFRESH_KEY }
 export default adminApi
-

@@ -18,11 +18,11 @@
       <v-table v-if="activeTab === 'templates'" density="comfortable">
         <thead>
           <tr>
-            <th class="text-right">الرمز</th>
-            <th class="text-right">الاسم</th>
-            <th class="text-right">القناة</th>
-            <th class="text-right">الحالة</th>
-            <th class="text-right">تعديل</th>
+            <th class="text-start">الرمز</th>
+            <th class="text-start">الاسم</th>
+            <th class="text-start">القناة</th>
+            <th class="text-start">الحالة</th>
+            <th class="text-start">تعديل</th>
           </tr>
         </thead>
         <tbody>
@@ -48,11 +48,11 @@
       <v-table v-else density="comfortable">
         <thead>
           <tr>
-            <th class="text-right">المستلم</th>
-            <th class="text-right">القناة</th>
-            <th class="text-right">الموضوع</th>
-            <th class="text-right">الحالة</th>
-            <th class="text-right">التوقيت</th>
+            <th class="text-start">المستلم</th>
+            <th class="text-start">القناة</th>
+            <th class="text-start">الموضوع</th>
+            <th class="text-start">الحالة</th>
+            <th class="text-start">التوقيت</th>
           </tr>
         </thead>
         <tbody>

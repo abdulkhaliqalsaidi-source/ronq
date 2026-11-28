@@ -1,6 +1,9 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 
-from b2b.models import B2BQuoteRequest
+from affiliate.selectors import get_offer_summaries
+from affiliate.services import _generate_unique_slug, safe_image_url
 from catalog.models import Brand, Category, Product, ProductImage, ProductVariant
 from catalog.serializers import resolve_asset_or_media_url
 from core.models import (
@@ -13,14 +16,8 @@ from core.models import (
     StoreSettings,
 )
 from customers.models import Customer
-from delivery.models import Zone
 from notifications.models import NotificationLog, NotificationTemplate
-from orders.models import Order, OrderItem, OrderStatusEvent
-from payments.models import PaymentMethod, PaymentProof
-from promotions.models import Coupon
-from repairs.models import RepairTicket
 from reviews.models import ProductReview
-from trade_in.models import TradeInQuote
 
 
 class AdminLoginSerializer(serializers.Serializer):
@@ -60,12 +57,7 @@ class AdminStoreSettingsSerializer(serializers.ModelSerializer):
             "whatsapp_number",
             "currency",
             "usd_rate",
-            "return_policy",
             "operating_country",
-            "tax_note",
-            "footer_description",
-            "enable_delivery",
-            "enable_wallet_payment",
         ]
 
 
@@ -109,10 +101,14 @@ class AdminStaticPageSerializer(serializers.ModelSerializer):
             "title",
             "title_en",
             "slug",
+            "page_type",
             "content",
             "content_en",
             "meta_title",
             "meta_description",
+            "canonical_url",
+            "robots_directive",
+            "focus_keyword",
             "is_published",
             "created_at",
             "updated_at",
@@ -149,8 +145,15 @@ class AdminCategorySerializer(serializers.ModelSerializer):
             "parent",
             "parent_name",
             "image",
+            "image_alt",
             "icon",
             "icon_name",
+            "description",
+            "seo_title",
+            "seo_description",
+            "canonical_url",
+            "robots_directive",
+            "focus_keyword",
             "is_active",
             "is_featured",
             "sort_order",
@@ -176,6 +179,11 @@ class AdminBrandSerializer(serializers.ModelSerializer):
             "slug",
             "logo",
             "banner",
+            "description",
+            "seo_title",
+            "seo_description",
+            "canonical_url",
+            "robots_directive",
             "is_featured",
             "is_active",
             "sort_order",
@@ -192,7 +200,7 @@ class AdminBrandSerializer(serializers.ModelSerializer):
 class AdminProductImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductImage
-        fields = ["id", "product", "image", "sort_order"]
+        fields = ["id", "product", "image", "alt_text", "sort_order"]
 
 
 class AdminProductVariantSerializer(serializers.ModelSerializer):
@@ -204,9 +212,6 @@ class AdminProductVariantSerializer(serializers.ModelSerializer):
             "title",
             "sku",
             "barcode",
-            "price",
-            "compare_at_price",
-            "stock_quantity",
             "condition",
             "is_active",
         ]
@@ -218,6 +223,9 @@ class AdminProductSerializer(serializers.ModelSerializer):
     slug = serializers.SlugField(required=False, allow_blank=True, max_length=240)
     images = AdminProductImageSerializer(many=True, read_only=True)
     variants = AdminProductVariantSerializer(many=True, read_only=True)
+    primary_image = serializers.SerializerMethodField()
+    primary_image_url = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=500)
+    affiliate_summary = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -234,135 +242,87 @@ class AdminProductSerializer(serializers.ModelSerializer):
             "brand",
             "brand_name",
             "tax_class",
-            "price",
-            "compare_at_price",
-            "stock_quantity",
             "is_active",
             "is_featured",
             "is_best_seller",
-            "is_preorder",
-            "warranty_info",
             "description",
+            "seo_title",
+            "seo_description",
+            "canonical_url",
+            "robots_directive",
+            "focus_keyword",
+            "primary_image_alt",
+            "affiliate_content",
             "attributes",
+            "primary_image",
+            "primary_image_url",
+            "affiliate_summary",
             "images",
             "variants",
             "created_at",
+            "updated_at",
         ]
-        read_only_fields = ["id", "images", "variants", "created_at"]
+        read_only_fields = ["id", "primary_image", "affiliate_summary", "images", "variants", "created_at", "updated_at"]
 
+    def validate_primary_image_url(self, value: str) -> str:
+        cleaned = (value or "").strip()
+        if cleaned and not safe_image_url(cleaned):
+            raise serializers.ValidationError("يجب أن يكون رابط الصورة HTTPS صالحاً أو مسار /assets/...")
+        return cleaned
 
-class AdminOrderItemSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = OrderItem
-        fields = ["id", "product", "product_name", "quantity", "unit_price", "line_total"]
-        read_only_fields = fields
+    def get_primary_image(self, obj: Product) -> str | None:
+        request = self.context.get("request")
+        first_img = obj.images.first()
+        if first_img and first_img.image:
+            return resolve_asset_or_media_url(first_img.image, request)
+        raw_attr = (obj.attributes or {}).get("_primary_image", "")
+        if isinstance(raw_attr, str) and raw_attr.startswith("https://"):
+            return raw_attr
+        if raw_attr:
+            return resolve_asset_or_media_url(raw_attr, request)
+        return None
 
+    def get_affiliate_summary(self, obj: Product) -> dict[str, str | int | None]:
+        summaries = self.context.get("offer_summaries")
+        if summaries is None:
+            summaries = get_offer_summaries([obj.pk])
+        summary = summaries.get(obj.pk, {"offer_count": 0, "best_price_sar": None})
+        best = summary.get("best_price_sar")
+        return {
+            "offer_count": int(summary.get("offer_count", 0)),
+            "best_price_sar": f"{Decimal(str(best)):.2f}" if best is not None else None,
+        }
 
-class AdminOrderStatusEventSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = OrderStatusEvent
-        fields = ["id", "from_status", "to_status", "note", "created_at"]
-        read_only_fields = fields
+    def create(self, validated_data):
+        image_url = validated_data.pop("primary_image_url", None)
+        validated_data.setdefault("price", "0.00")
+        validated_data.setdefault("stock_quantity", 50)
+        if not validated_data.get("slug"):
+            seed = validated_data.get("name_en") or validated_data.get("name") or "product"
+            validated_data["slug"] = _generate_unique_slug(Product, seed, "prod")
+        if image_url:
+            attrs = dict(validated_data.get("attributes") or {})
+            attrs["_primary_image"] = image_url
+            validated_data["attributes"] = attrs
+        return super().create(validated_data)
 
-
-class AdminOrderSerializer(serializers.ModelSerializer):
-    zone_name = serializers.CharField(source="zone.name", read_only=True)
-    payment_method_name = serializers.CharField(source="payment_method.name", read_only=True)
-    items = AdminOrderItemSerializer(many=True, read_only=True)
-    status_events = AdminOrderStatusEventSerializer(source="events", many=True, read_only=True)
-
-    class Meta:
-        model = Order
-        fields = [
-            "id",
-            "number",
-            "customer",
-            "customer_name",
-            "phone",
-            "country_code",
-            "city",
-            "address_text",
-            "zone",
-            "zone_name",
-            "payment_method",
-            "payment_method_name",
-            "fulfillment_type",
-            "status",
-            "payment_status",
-            "subtotal",
-            "delivery_fee",
-            "discount_amount",
-            "vat_amount",
-            "total",
-            "notes",
-            "created_at",
-            "items",
-            "status_events",
-        ]
-        read_only_fields = fields
-
-
-class AdminZoneSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Zone
-        fields = ["id", "name", "country_code", "delivery_fee", "is_active", "sort_order"]
-
-
-class AdminPaymentMethodSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = PaymentMethod
-        fields = ["id", "name", "type", "account_number", "instructions", "is_active", "sort_order"]
-
-
-class AdminPaymentProofSerializer(serializers.ModelSerializer):
-    order_number = serializers.CharField(source="order.number", read_only=True)
-    method_name = serializers.CharField(source="method.name", read_only=True)
-
-    class Meta:
-        model = PaymentProof
-        fields = [
-            "id",
-            "order",
-            "order_number",
-            "method",
-            "method_name",
-            "reference_number",
-            "receipt_image",
-            "status",
-            "created_at",
-        ]
-        read_only_fields = fields
+    def update(self, instance, validated_data):
+        image_url = validated_data.pop("primary_image_url", None)
+        if image_url is not None:
+            attrs = dict(validated_data.get("attributes") or instance.attributes or {})
+            if image_url:
+                attrs["_primary_image"] = image_url
+            else:
+                attrs.pop("_primary_image", None)
+            validated_data["attributes"] = attrs
+        return super().update(instance, validated_data)
 
 
 class AdminCustomerSerializer(serializers.ModelSerializer):
-    orders_count = serializers.IntegerField(read_only=True)
-    total_spent = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
-
     class Meta:
         model = Customer
-        fields = ["id", "name", "phone", "orders_count", "total_spent", "created_at"]
+        fields = ["id", "name", "phone", "created_at"]
         read_only_fields = fields
-
-
-class AdminCouponSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Coupon
-        fields = [
-            "id",
-            "code",
-            "description",
-            "discount_type",
-            "discount_value",
-            "min_order_amount",
-            "max_discount",
-            "usage_limit",
-            "usage_count",
-            "is_active",
-            "valid_from",
-            "valid_until",
-            "created_at",
-        ]
-        read_only_fields = ["id", "usage_count", "created_at"]
 
 
 class AdminProductReviewSerializer(serializers.ModelSerializer):
@@ -392,68 +352,6 @@ class AdminNewsletterSubscriberSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at"]
 
 
-class AdminB2BQuoteSerializer(serializers.ModelSerializer):
-    company_name = serializers.CharField(source="client.company_name", read_only=True)
-
-    class Meta:
-        model = B2BQuoteRequest
-        fields = [
-            "id",
-            "rfq_number",
-            "client",
-            "company_name",
-            "project_title",
-            "requested_items",
-            "total_quoted_amount",
-            "status",
-            "admin_notes",
-            "created_at",
-        ]
-        read_only_fields = ["id", "rfq_number", "client", "company_name", "requested_items", "created_at"]
-
-
-class AdminTradeInQuoteSerializer(serializers.ModelSerializer):
-    device_name = serializers.CharField(source="device_model.name", read_only=True)
-
-    class Meta:
-        model = TradeInQuote
-        fields = [
-            "id",
-            "customer_phone",
-            "device_model",
-            "device_name",
-            "screen_condition",
-            "body_condition",
-            "estimated_voucher_value",
-            "status",
-            "voucher_code",
-            "created_at",
-        ]
-        read_only_fields = ["id", "customer_phone", "device_model", "device_name", "screen_condition", "body_condition", "created_at"]
-
-
-class AdminRepairTicketSerializer(serializers.ModelSerializer):
-    customer_name = serializers.CharField(source="customer.name", read_only=True)
-
-    class Meta:
-        model = RepairTicket
-        fields = [
-            "id",
-            "ticket_number",
-            "customer",
-            "customer_name",
-            "device_name",
-            "serial_imei",
-            "fault_description",
-            "status",
-            "is_covered_under_warranty",
-            "repair_cost",
-            "technician_notes",
-            "created_at",
-        ]
-        read_only_fields = ["id", "ticket_number", "customer", "customer_name", "device_name", "serial_imei", "fault_description", "created_at"]
-
-
 class AdminNotificationTemplateSerializer(serializers.ModelSerializer):
     class Meta:
         model = NotificationTemplate
@@ -466,4 +364,3 @@ class AdminNotificationLogSerializer(serializers.ModelSerializer):
         model = NotificationLog
         fields = ["id", "recipient", "channel", "subject", "status", "error_message", "created_at", "sent_at"]
         read_only_fields = fields
-

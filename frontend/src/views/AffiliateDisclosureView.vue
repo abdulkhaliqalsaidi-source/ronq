@@ -1,0 +1,22 @@
+<script setup>
+import { usePageSeo } from '@/composables/usePageSeo'
+
+usePageSeo()
+</script>
+
+<template>
+  <main class="site-container disclosure-page py-8">
+    <v-card class="pa-5 pa-md-8 mx-auto" max-width="820" rounded="lg" elevation="0">
+      <v-icon color="primary" size="34" class="mb-3">mdi-information-outline</v-icon>
+      <h1 class="text-h5 font-weight-black mb-4">{{ $t('affiliate.learnMore') }}</h1>
+      <p class="text-body-1 line-height-relaxed">{{ $t('affiliate.disclosure') }}</p>
+      <p class="text-body-2 line-height-relaxed mb-0">{{ $t('affiliate.priceDisclaimer') }}</p>
+      <router-link to="/" class="d-inline-block mt-6">{{ $t('nav.home') }}</router-link>
+    </v-card>
+  </main>
+</template>
+
+<style scoped>
+.disclosure-page { min-height: 55vh; }
+.line-height-relaxed { line-height: 1.8; }
+</style>

@@ -1,5 +1,5 @@
 """
-Django base settings for Jarir Bookstore (مكتبة مداد) e-commerce platform.
+Django base settings for Rawnaq Beauty (منصة رَوْنَق) platform.
 Split into: base (this file) → dev.py → prod.py
 All secrets come from environment variables via python-decouple.
 """
@@ -54,8 +54,9 @@ LOCAL_APPS = [
     "trade_in",
     "repairs",
     "b2b",
-    "analytics",
     "admin_api",
+    "affiliate",
+    "seo",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -98,27 +99,20 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # ---------------------------------------------------------------------------
-# Database — PostgreSQL in prod (configurable via DB_ENGINE for local dev/testing)
+# Database — SQLite for local, container, and production deployments.
 # ---------------------------------------------------------------------------
-DB_ENGINE = config("DB_ENGINE", default="django.db.backends.postgresql")
-if "sqlite" in DB_ENGINE:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / config("DB_NAME", default="db.sqlite3"),
-        }
+SQLITE_DB_PATH = Path(config("DB_NAME", default="db.sqlite3"))
+if not SQLITE_DB_PATH.is_absolute():
+    SQLITE_DB_PATH = BASE_DIR / SQLITE_DB_PATH
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": SQLITE_DB_PATH,
+        # Wait briefly for another process to finish a write transaction.
+        "OPTIONS": {"timeout": 30},
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": DB_ENGINE,
-            "NAME": config("DB_NAME", default="jarir_db"),
-            "USER": config("DB_USER", default="postgres"),
-            "PASSWORD": config("DB_PASSWORD", default=""),
-            "HOST": config("DB_HOST", default="localhost"),
-            "PORT": config("DB_PORT", default="5432"),
-        }
-    }
+}
 
 
 # ---------------------------------------------------------------------------
@@ -148,6 +142,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 PROTECTED_MEDIA_ROOT = BASE_DIR / "protected_media"
+SERVE_MEDIA = config("SERVE_MEDIA", default=False, cast=bool)
 
 # Image processing constraints (enforced in catalog signals & serializers)
 MAX_UPLOAD_SIZE_MB = config("MAX_UPLOAD_SIZE_MB", default=3, cast=int)
@@ -187,12 +182,9 @@ REST_FRAMEWORK = {
         "anon": "300/minute",
         "user": "600/minute",
         # Custom scopes defined per-view
-        "order_create": "10/minute",
-        "order_track": "20/minute",
-        "payment_proof": "5/minute",
+        "admin_login": "10/minute",
         "newsletter": "5/minute",
-        "otp_request": "5/hour",
-        "otp_verify": "10/minute",
+        "affiliate_redirect": "120/minute",
     },
 }
 
@@ -200,8 +192,8 @@ REST_FRAMEWORK = {
 # OpenAPI 3.0 Documentation (drf-spectacular)
 # ---------------------------------------------------------------------------
 SPECTACULAR_SETTINGS = {
-    "TITLE": "منصة مِداد API (MIDAD Store)",
-    "DESCRIPTION": "واجهة برمجة التطبيقات لمنصة متجر مِداد للكتب والأجهزة الذكية",
+    "TITLE": "منصة رَوْنَق API (Rawnaq Beauty)",
+    "DESCRIPTION": "واجهة برمجة التطبيقات لمنصة رَوْنَق لمقارنة عروض العناية والجمال والعطور والمكملات والأزياء",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
@@ -227,12 +219,32 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = False
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "max_retries": 0,
+    "socket_connect_timeout": 1,
+    "socket_timeout": 2,
+    "retry_on_timeout": False,
+}
+CELERY_RESULT_BACKEND_TRANSPORT_OPTIONS = {
+    "retry_policy": {"max_retries": 0},
+    "socket_connect_timeout": 1,
+    "socket_timeout": 2,
+}
+AFFILIATE_IP_HASH_KEY = config("AFFILIATE_IP_HASH_KEY", default="")
+AFFILIATE_TRUSTED_PROXY_IPS = config("AFFILIATE_TRUSTED_PROXY_IPS", default="", cast=Csv())
 
-# Phone sign-in. In DEBUG, the generated code is returned to the local UI.
-# Production sends codes to the configured JSON SMS endpoint.
-OTP_CODE_TTL_SECONDS = config("OTP_CODE_TTL_SECONDS", default=300, cast=int)
-OTP_SMS_API_URL = config("OTP_SMS_API_URL", default="")
-OTP_SMS_API_TOKEN = config("OTP_SMS_API_TOKEN", default="")
+# Notifications (SMS / WhatsApp / Push)
+SMS_GATEWAY_URL = config("SMS_GATEWAY_URL", default="")
+SMS_GATEWAY_TOKEN = config("SMS_GATEWAY_TOKEN", default="")
+WHATSAPP_API_TOKEN = config("WHATSAPP_API_TOKEN", default="")
+WHATSAPP_PHONE_NUMBER_ID = config("WHATSAPP_PHONE_NUMBER_ID", default="")
+WHATSAPP_API_VERSION = config("WHATSAPP_API_VERSION", default="v20.0")
+PUSH_GATEWAY_URL = config("PUSH_GATEWAY_URL", default="")
+PUSH_GATEWAY_TOKEN = config("PUSH_GATEWAY_TOKEN", default="")
+
+# Affiliate storefront configuration
+ALLOW_MOCK_INTEGRATIONS = config("ALLOW_MOCK_INTEGRATIONS", default=False, cast=bool)
 
 # ---------------------------------------------------------------------------
 # CORS — restricted to frontend origin (overridden per environment)

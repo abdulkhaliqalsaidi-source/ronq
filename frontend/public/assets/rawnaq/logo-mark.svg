@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
+  <defs>
+    <linearGradient id="rawnaqMarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E1F63"/>
+      <stop offset="100%" stop-color="#D81B60"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="40" height="40" rx="11" fill="url(#rawnaqMarkGrad)"/>
+  <path d="M22 10L25.2 18.8L34 22L25.2 25.2L22 34L18.8 25.2L10 22L18.8 18.8Z" fill="#FFFFFF"/>
+  <circle cx="31" cy="13" r="2.1" fill="#FFFFFF" opacity="0.88"/>
+</svg>

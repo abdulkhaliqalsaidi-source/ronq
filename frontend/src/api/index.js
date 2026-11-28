@@ -5,8 +5,10 @@
  */
 import axios from 'axios'
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1/').replace(/\/?$/, '/')
+
 const api = axios.create({
-  baseURL: '/api/v1/',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -51,9 +53,12 @@ api.interceptors.response.use(
         isRefreshing = true
 
         try {
-          const res = await axios.post('/api/v1/auth/token/refresh/', { refresh: refreshToken })
+          const res = await axios.post(`${API_BASE_URL}auth/token/refresh/`, { refresh: refreshToken })
           const newAccess = res.data.access
           localStorage.setItem('jarir_jwt_access', newAccess)
+          if (res.data.refresh) {
+            localStorage.setItem('jarir_jwt_refresh', res.data.refresh)
+          }
           isRefreshing = false
           onRefreshed(newAccess)
           originalRequest.headers.Authorization = `Bearer ${newAccess}`
@@ -88,8 +93,8 @@ export const storeApi = {
   subscribeToNewsletter: (email) => api.post('newsletter/subscribe/', { email }),
   getHeroBanners: () => api.get('cms/hero-banners/'),
   getPromoBanners: () => api.get('cms/promo-banners/'),
-  getStaticPage: (slug) => api.get(`cms/pages/${slug}/`),
-  getFAQs: () => api.get('cms/faqs/'),
+  getStaticPage: (slug) => api.get(`pages/${slug}/`),
+  getFAQs: () => api.get('faqs/'),
 }
 
 export const catalogApi = {
@@ -99,8 +104,12 @@ export const catalogApi = {
   getCollections: () => api.get('collections/'),
   getProducts: (params = {}, config = {}) => api.get('products/', { params, ...config }),
   getProduct: (slug) => api.get(`products/${slug}/`),
-  getBundles: () => api.get('bundles/'),
   getFacets: (params = {}) => api.get('catalog/facets/', { params }),
+}
+
+export const affiliateApi = {
+  getProductOffers: (slug) => api.get(`products/${encodeURIComponent(slug)}/offers/`),
+  getStores: () => api.get('affiliate/stores/'),
 }
 
 export const searchApi = {
@@ -115,72 +124,13 @@ export const reviewsApi = {
   submitQuestion: (slug, data) => api.post(`products/${slug}/questions/`, data),
 }
 
-export const promotionsApi = {
-  previewCoupon: (code, subtotal) => api.post('promotions/coupon/preview/', { code, subtotal }),
-  checkBankBin: (card_bin, subtotal) => api.post('promotions/bank-offers/check/', { card_bin, subtotal }),
+export const blogApi = {
+  list: (params = {}) => api.get('blog/', { params }),
+  detail: (slug) => api.get(`blog/${encodeURIComponent(slug)}/`),
 }
 
-export const deliveryApi = {
-  getZones: () => api.get('delivery-zones/'),
-}
-
-export const paymentsApi = {
-  getMethods: () => api.get('payment-methods/'),
-}
-
-export const digitalApi = {
-  revealCode: (payload) => api.post('digital-vault/reveal/', payload),
-}
-
-export const tradeInApi = {
-  getModels: (params = {}) => api.get('trade-in/models/', { params }),
-  estimate: (payload) => api.post('trade-in/estimate/', payload),
-}
-
-export const b2bApi = {
-  submitRFQ: (payload) => api.post('b2b/rfq/', payload),
-  getRFQ: (rfqNumber) => api.get(`b2b/rfq/${rfqNumber}/`),
-}
-
-export const repairsApi = {
-  createTicket: (payload) => api.post('repairs/tickets/', payload),
-  trackTicket: (params = {}) => api.get('repairs/track/', { params }),
-}
-
-export const returnsApi = {
-  submitReturn: (payload) => api.post('returns/request/', payload),
-  getReturn: (number) => api.get(`returns/${number}/`),
-}
-
-export const loyaltyApi = {
-  getCard: () => api.get('loyalty/card/'),
-  issueCard: (payload = {}) => api.post('loyalty/card/issue/', payload),
-}
-
-export const privacyApi = {
-  exportData: () => api.get('customer/data-export/'),
-  requestErasure: () => api.post('customer/data-erasure/'),
-}
-
-export const ordersApi = {
-  createOrder: (payload) => api.post('orders/', payload),
-  trackOrder: (payload) => api.post('orders/track/', payload),
-  getInvoice: (orderNumber) => api.get(`orders/${orderNumber}/invoice/`),
-  uploadPaymentProof: (orderNumber, formData) =>
-    api.post(`orders/${orderNumber}/payment-proof/`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
-}
-
-export const accountApi = {
-  requestPhoneCode: (phone, countryCode = 'SA') =>
-    api.post('auth/phone/request-code/', { phone, country_code: countryCode }),
-  verifyPhoneCode: (phone, code) =>
-    api.post('auth/phone/verify-code/', { phone, code }),
-  getProfile: () => api.get('auth/me/'),
-  updateProfile: (data) => api.patch('auth/me/', data),
-  getOrders: () => api.get('auth/orders/'),
-  logout: () => api.post('auth/logout/'),
+export const seoPublicApi = {
+  getMeta: (path) => api.get('seo/meta/', { params: { path } }),
 }
 
 export default api

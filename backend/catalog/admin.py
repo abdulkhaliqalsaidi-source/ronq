@@ -9,9 +9,6 @@ from .models import (
     BookMetadata,
     AttributeDefinition,
     ProductAttributeValue,
-    ProductBundle,
-    BundleItem,
-    WarrantyPlan,
 )
 
 
@@ -24,7 +21,7 @@ class ProductImageInline(admin.TabularInline):
 class ProductVariantInline(admin.StackedInline):
     model = ProductVariant
     extra = 0
-    fields = ("title", "sku", "barcode", "price", "compare_at_price", "stock_quantity", "condition", "is_active", "attributes")
+    fields = ("title", "sku", "barcode", "condition", "is_active", "attributes")
 
 
 class BookMetadataInline(admin.StackedInline):
@@ -69,8 +66,8 @@ class CollectionAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "category", "brand", "item_type", "price", "stock_quantity", "is_featured", "is_best_seller", "is_active")
-    list_editable = ("price", "stock_quantity", "is_featured", "is_best_seller", "is_active")
+    list_display = ("name", "category", "brand", "item_type", "is_featured", "is_best_seller", "is_active")
+    list_editable = ("is_featured", "is_best_seller", "is_active")
     list_filter = ("is_active", "is_featured", "is_best_seller", "item_type", "category", "brand")
     search_fields = ("name", "name_en", "sku", "barcode", "description")
     prepopulated_fields = {"slug": ("name",)}
@@ -78,8 +75,7 @@ class ProductAdmin(admin.ModelAdmin):
     inlines = [ProductImageInline, ProductVariantInline, BookMetadataInline, ProductAttributeValueInline]
     fieldsets = (
         ("المعلومات الأساسية", {"fields": ("name", "name_en", "slug", "category", "brand", "item_type", "tax_class", "description")}),
-        ("التعريف والباركود", {"fields": ("sku", "barcode", "warranty_info")}),
-        ("السعر والمخزون", {"fields": ("price", "compare_at_price", "stock_quantity")}),
+        ("التعريف والباركود", {"fields": ("sku", "barcode")}),
         ("حالة العرض والترويج", {"fields": ("is_active", "is_featured", "is_best_seller", "attributes")}),
         ("التقييمات والتواريخ", {"fields": ("rating_cache", "reviews_count_cache", "created_at")}),
     )
@@ -94,29 +90,6 @@ class AttributeDefinitionAdmin(admin.ModelAdmin):
 
 @admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):
-    list_display = ("product", "title", "sku", "price", "stock_quantity", "condition", "is_active")
+    list_display = ("product", "title", "sku", "condition", "is_active")
     list_filter = ("condition", "is_active")
     search_fields = ("title", "sku", "barcode", "product__name")
-
-
-class BundleItemInline(admin.TabularInline):
-    model = BundleItem
-    extra = 1
-    autocomplete_fields = ["product"]
-
-
-@admin.register(ProductBundle)
-class ProductBundleAdmin(admin.ModelAdmin):
-    list_display = ("name", "bundle_price", "original_price", "is_active", "created_at")
-    list_filter = ("is_active",)
-    search_fields = ("name", "slug", "description")
-    prepopulated_fields = {"slug": ("name",)}
-    inlines = [BundleItemInline]
-
-
-@admin.register(WarrantyPlan)
-class WarrantyPlanAdmin(admin.ModelAdmin):
-    list_display = ("name", "duration_months", "price", "product", "category", "is_active")
-    list_filter = ("duration_months", "is_active")
-    search_fields = ("name", "coverage_details")
-

@@ -1,7 +1,7 @@
 from decimal import Decimal
 import logging
 from celery import shared_task
-import requests
+from .http_client import get_json
 from .models import CurrencyRate
 
 logger = logging.getLogger(__name__)
@@ -20,12 +20,8 @@ FALLBACK_RATES = {
 def update_currency_rates():
     """Fetch daily currency exchange rates against SAR; use fallback if API fails."""
     try:
-        response = requests.get(
-            "https://open.er-api.com/v6/latest/SAR",
-            timeout=10,
-        )
-        if response.status_code == 200:
-            data = response.json()
+        status_code, data = get_json("https://open.er-api.com/v6/latest/SAR", timeout=10)
+        if status_code == 200:
             rates = data.get("rates", {})
             for target_currency in ["YER", "AED", "KWD", "QAR", "BHD", "OMR"]:
                 if target_currency in rates:

@@ -11,7 +11,7 @@
 
       <div class="action-buttons d-flex justify-center gap-4 flex-wrap">
         <v-btn
-          color="#D4070E"
+          color="#181818"
           size="large"
           class="text-white font-weight-bold px-8 jarir-btn"
           to="/"
@@ -23,7 +23,7 @@
 
         <v-btn
           variant="outlined"
-          color="#1A2330"
+          color="#9E1F63"
           size="large"
           class="font-weight-bold px-6 jarir-btn-outline"
           to="/category/all"
@@ -37,7 +37,9 @@
 </template>
 
 <script setup>
-// 404 Not Found Page for Jarir Bookstore
+import { usePageSeo } from '@/composables/usePageSeo'
+
+usePageSeo()
 </script>
 
 <style scoped>
@@ -48,17 +50,17 @@
 
 .not-found-card {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
+  border: 1px solid var(--jarir-border);
+  border-radius: var(--jarir-radius-md);
 }
 
 .not-found-badge {
   display: inline-block;
-  background: #fef2f2;
-  color: #D4070E;
+  background: var(--midad-primary-light);
+  color: var(--midad-primary);
   padding: 6px 20px;
   border-radius: 40px;
-  border: 1px solid #fee2e2;
+  border: 1px solid var(--midad-primary-border);
 }
 
 .error-code {
@@ -70,24 +72,24 @@
 .page-title {
   font-size: 1.6rem;
   font-weight: 800;
-  color: #1A2330;
+  color: var(--midad-text);
 }
 
 .page-subtitle {
   font-size: 0.98rem;
-  color: #6b7280;
+  color: var(--midad-text-secondary);
   max-width: 480px;
   margin: 0 auto;
   line-height: 1.6;
 }
 
 .jarir-btn {
-  border-radius: 4px;
-  background-color: #D4070E !important;
+  border-radius: var(--jarir-radius-md);
+  background-color: var(--midad-primary) !important;
 }
 
 .jarir-btn-outline {
-  border-radius: 4px;
-  border-color: #d1d5db !important;
+  border-radius: var(--jarir-radius-md);
+  border-color: var(--jarir-border) !important;
 }
 </style>

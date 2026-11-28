@@ -13,11 +13,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
-        name: 'مِداد — MIDAD',
-        short_name: 'مِداد',
-        description: 'متجر مِداد — منبع المعرفة ووجهة التقنية للكتب والإلكترونيات الذكية',
-        theme_color: '#0D2240',
-        background_color: '#ffffff',
+        name: 'رَوْنَق للجمال — Rawnaq Beauty',
+        short_name: 'رَوْنَق',
+        description: 'رَوْنَق — رونقكِ بأفضل سعر، دليلك لاكتشاف ومقارنة عروض العناية بالبشرة والجمال والعطور والمكملات والأزياء',
+        theme_color: '#4A1942',
+        background_color: '#FAF7F5',
         display: 'standalone',
         orientation: 'portrait',
         dir: 'rtl',
@@ -34,7 +34,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,jpg,jpeg,png,svg,webp,woff2}'],
         runtimeCaching: [
           {
-            urlPattern: /^https?:\/\/.*\/api\/v1\/products\/.*/,
+            urlPattern: /^https?:\/\/.*\/api\/v1\/products\/(?![^/]+\/offers\/).*/,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'api-products',
@@ -77,7 +77,23 @@ export default defineConfig({
         target: 'http://127.0.0.1:8000',
         changeOrigin: true
       },
+      '/go': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      },
       '/media': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      },
+      '/sitemap.xml': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      },
+      '/sitemaps': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true
+      },
+      '/robots.txt': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true
       }
@@ -86,6 +102,9 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./src/test/setup.js']
+    setupFiles: ['./src/test/setup.js'],
+    css: true,
+    server: { deps: { inline: ['vuetify'] } },
+    exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**']
   }
 })

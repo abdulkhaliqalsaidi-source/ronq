@@ -9,7 +9,7 @@
       </div>
 
       <v-btn
-        color="#0D2240"
+        color="#4A1942"
         class="text-white font-weight-bold"
         prepend-icon="mdi-content-save-outline"
         :loading="saving"
@@ -46,7 +46,7 @@
             label="الشعار النصي للمتجر (Tagline)"
             variant="outlined"
             density="comfortable"
-            placeholder="منبع المعرفة والتقنية"
+            placeholder="رونقكِ بأفضل سعر"
             class="mb-4"
           />
 
@@ -96,10 +96,10 @@
           <div class="pa-3 rounded-lg border bg-grey-lighten-5 mt-2">
             <div class="text-caption font-weight-bold text-grey-darken-1 mb-2">معاينة الهوية في الهيدر</div>
             <div class="d-flex align-center ga-2">
-              <img :src="logoPreview || '/assets/midad/logo-mark.svg'" alt="معاينة الشعار" height="34" style="max-width: 110px; object-fit: contain;" />
+              <img :src="logoPreview || '/assets/rawnaq/logo-mark.svg'" alt="معاينة الشعار" height="38" style="width: 38px; object-fit: contain; border-radius: 8px;" />
               <div>
-                <div class="font-weight-black text-body-2 text-navy">{{ form.store_name || 'مِداد' }}</div>
-                <div class="text-caption font-weight-bold" style="color: #0096C7;">{{ form.tagline || 'منبع المعرفة والتقنية' }}</div>
+                <div class="font-weight-black text-body-2 text-navy">{{ form.store_name || 'رَوْنَق' }}</div>
+                <div class="text-caption font-weight-bold" style="color: #8B4A6B;">{{ form.tagline || 'رونقكِ بأفضل سعر' }}</div>
               </div>
             </div>
           </div>
@@ -151,46 +151,6 @@
             class="mb-3"
           />
 
-          <v-text-field
-            v-model="form.tax_note"
-            label="ملاحظة الضريبة أسفل سعر المنتج (اختياري)"
-            placeholder="مثال: شامل ضريبة القيمة المضافة 15% أو الأسعار بالريال اليمني"
-            variant="outlined"
-            density="comfortable"
-            class="mb-3"
-          />
-
-          <div class="d-flex flex-column ga-1 mb-3">
-            <v-switch
-              v-model="form.enable_delivery"
-              label="تفعيل خدمة التوصيل للمنازل"
-              color="#0096C7"
-              hide-details
-            />
-            <v-switch
-              v-model="form.enable_wallet_payment"
-              label="تفعيل الدفع عبر المحافظ الإلكترونية"
-              color="#0096C7"
-              hide-details
-            />
-          </div>
-
-          <v-textarea
-            v-model="form.return_policy"
-            label="ملخص سياسة الاسترجاع"
-            rows="2"
-            variant="outlined"
-            density="comfortable"
-            class="mb-3"
-          />
-
-          <v-textarea
-            v-model="form.footer_description"
-            label="وصف المتجر في الفوتر (اختياري)"
-            rows="2"
-            variant="outlined"
-            density="comfortable"
-          />
         </v-card>
       </v-col>
     </v-row>
@@ -198,38 +158,35 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, shallowRef } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAdminDashboardStore } from '@/stores/adminDashboard'
+import { useCatalogStore } from '@/stores/catalog'
 
 const dashboardStore = useAdminDashboardStore()
+const catalogStore = useCatalogStore()
 const { loading, savingSettings: saving, error: errorMessage } = storeToRefs(dashboardStore)
 
-const successMessage = ref('')
+const successMessage = shallowRef('')
 const logoFile = ref(null)
-const logoPreview = ref('')
+const logoPreview = shallowRef('')
 const faviconFile = ref(null)
-const faviconPreview = ref('')
+const faviconPreview = shallowRef('')
 
-const currencyOptions = ['SAR', 'YER', 'AED', 'KWD', 'QAR', 'BHD', 'OMR', 'USD']
+const currencyOptions = ['SAR', 'AED', 'KWD', 'QAR', 'BHD', 'OMR', 'YER', 'USD']
 const operatingCountryOptions = [
   { title: 'جميع الدول (متعدد)', value: 'ALL' },
-  { title: 'اليمن فقط (YE)', value: 'YE' },
   { title: 'السعودية فقط (SA)', value: 'SA' },
+  { title: 'اليمن فقط (YE)', value: 'YE' },
 ]
 
 const form = ref({
-  store_name: 'مِداد',
-  tagline: 'منبع المعرفة والتقنية',
+  store_name: 'رَوْنَق',
+  tagline: 'رونقكِ بأفضل سعر',
   whatsapp_number: '',
   currency: 'SAR',
   usd_rate: '',
   operating_country: 'ALL',
-  tax_note: '',
-  footer_description: '',
-  return_policy: '',
-  enable_delivery: true,
-  enable_wallet_payment: true,
 })
 
 function onLogoSelected(files) {
@@ -249,17 +206,12 @@ function onFaviconSelected(files) {
 async function loadSettings() {
   const data = await dashboardStore.fetchSettings()
   form.value = {
-    store_name: data.store_name || 'مِداد',
-    tagline: data.tagline || 'منبع المعرفة والتقنية',
+    store_name: data.store_name || 'رَوْنَق',
+    tagline: data.tagline || 'رونقكِ بأفضل سعر',
     whatsapp_number: data.whatsapp_number || '',
     currency: data.currency || 'SAR',
     usd_rate: data.usd_rate ?? '',
     operating_country: data.operating_country || 'ALL',
-    tax_note: data.tax_note || '',
-    footer_description: data.footer_description || '',
-    return_policy: data.return_policy || '',
-    enable_delivery: Boolean(data.enable_delivery),
-    enable_wallet_payment: Boolean(data.enable_wallet_payment),
   }
   logoPreview.value = data.logo || ''
   faviconPreview.value = data.favicon || ''
@@ -276,11 +228,6 @@ async function saveSettings() {
     fd.append('usd_rate', String(form.value.usd_rate))
   }
   fd.append('operating_country', form.value.operating_country || 'ALL')
-  fd.append('tax_note', form.value.tax_note || '')
-  fd.append('footer_description', form.value.footer_description || '')
-  fd.append('return_policy', form.value.return_policy || '')
-  fd.append('enable_delivery', String(form.value.enable_delivery))
-  fd.append('enable_wallet_payment', String(form.value.enable_wallet_payment))
 
   const file = Array.isArray(logoFile.value) ? logoFile.value[0] : logoFile.value
   if (file instanceof File) {
@@ -297,6 +244,7 @@ async function saveSettings() {
   faviconPreview.value = data.favicon || faviconPreview.value
   logoFile.value = null
   faviconFile.value = null
+  await catalogStore.fetchStoreSettings(true)
   successMessage.value = 'تم حفظ إعدادات المتجر وتطبيقها بنجاح.'
 }
 
@@ -305,7 +253,6 @@ onMounted(loadSettings)
 
 <style scoped>
 .text-navy {
-  color: #0D2240;
+  color: var(--midad-primary, #4A1942);
 }
 </style>
-

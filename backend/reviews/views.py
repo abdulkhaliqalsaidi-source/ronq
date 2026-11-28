@@ -1,3 +1,5 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny
@@ -38,6 +40,7 @@ class ProductReviewsView(APIView):
     """
     permission_classes = [AllowAny]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, tags=["Reviews"])
     def get(self, request, slug):
         product = Product.objects.filter(slug=slug, is_active=True).first()
         if not product:
@@ -54,6 +57,7 @@ class ProductReviewsView(APIView):
             "results": serializer.data,
         }, status=status.HTTP_200_OK)
 
+    @extend_schema(request=ProductReviewCreateSerializer, responses={201: ProductReviewSerializer}, tags=["Reviews"])
     def post(self, request, slug):
         product = Product.objects.filter(slug=slug, is_active=True).first()
         if not product:
@@ -83,6 +87,7 @@ class ReviewVoteHelpfulView(APIView):
     """
     permission_classes = [AllowAny]
 
+    @extend_schema(request=None, responses={200: OpenApiTypes.OBJECT}, tags=["Reviews"])
     def post(self, request, pk):
         review = ProductReview.objects.filter(pk=pk).first()
         if not review:
@@ -104,6 +109,7 @@ class ProductQuestionsView(APIView):
     """
     permission_classes = [AllowAny]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, tags=["Reviews"])
     def get(self, request, slug):
         product = Product.objects.filter(slug=slug, is_active=True).first()
         if not product:
@@ -113,6 +119,7 @@ class ProductQuestionsView(APIView):
         serializer = ProductQuestionSerializer(questions, many=True)
         return Response({"results": serializer.data}, status=status.HTTP_200_OK)
 
+    @extend_schema(request=ProductQuestionCreateSerializer, responses={201: ProductQuestionSerializer}, tags=["Reviews"])
     def post(self, request, slug):
         product = Product.objects.filter(slug=slug, is_active=True).first()
         if not product:

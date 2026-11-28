@@ -1,5 +1,5 @@
 /**
- * Vue Router — lazy loaded routes for performance (Spec §7)
+ * Vue Router — lazy loaded routes for performance
  * All routes use dynamic import() for code splitting.
  */
 import { createRouter, createWebHistory } from 'vue-router'
@@ -9,127 +9,85 @@ const routes = [
     path: '/',
     name: 'home',
     component: () => import('@/views/HomeView.vue'),
-    meta: { title: 'مكتبة مداد — ليست مجرد مكتبة' }
+    meta: { title: 'رَوْنَق — رونقكِ بأفضل سعر | جمال وعطور وأزياء' }
   },
   {
     path: '/category/:slug',
     name: 'category',
     component: () => import('@/views/CategoryView.vue'),
-    meta: { title: 'تسوق حسب الفئة — مكتبة مداد' }
+    meta: { title: 'تسوق حسب القسم — رَوْنَق للجمال' }
   },
   {
     path: '/brand/:slug',
     name: 'brand-store',
     component: () => import('@/views/BrandStoreView.vue'),
-    meta: { title: 'المتجر الرسمي للعلامة التجارية — مكتبة مداد' }
+    meta: { title: 'العلامة التجارية — رَوْنَق للجمال' }
   },
   {
     path: '/product/:slug',
     name: 'product',
     component: () => import('@/views/ProductView.vue'),
-    meta: { title: 'المنتج — مكتبة مداد' }
-  },
-  {
-    path: '/cart',
-    name: 'cart',
-    component: () => import('@/views/CartView.vue'),
-    meta: { title: 'سلة التسوق — مكتبة مداد' }
-  },
-  {
-    path: '/checkout',
-    name: 'checkout',
-    component: () => import('@/views/CheckoutView.vue'),
-    meta: { title: 'إتمام الطلب — مكتبة مداد' }
-  },
-  {
-    path: '/order-success/:number',
-    name: 'order-success',
-    component: () => import('@/views/OrderSuccessView.vue'),
-    meta: { title: 'تم الطلب — مكتبة مداد' }
-  },
-  {
-    path: '/track',
-    name: 'track',
-    component: () => import('@/views/TrackOrderView.vue'),
-    meta: { title: 'تتبع طلبك — مكتبة مداد' }
-  },
-  {
-    path: '/account',
-    name: 'account',
-    component: () => import('@/views/AccountView.vue'),
-    meta: { title: 'حسابي — مكتبة مداد' }
+    meta: { title: 'تفاصيل المنتج — رَوْنَق للجمال' }
   },
   {
     path: '/wishlist',
     name: 'wishlist',
     component: () => import('@/views/WishlistView.vue'),
-    meta: { title: 'قائمة الرغبات — مكتبة مداد' }
+    meta: { title: 'قائمة الرغبات — رَوْنَق للجمال' }
   },
   {
     path: '/compare',
     name: 'compare',
     component: () => import('@/views/CompareView.vue'),
-    meta: { title: 'مقارنة المنتجات — مكتبة مداد' }
-  },
-  {
-    path: '/trade-in',
-    name: 'trade-in',
-    component: () => import('@/views/TradeInView.vue'),
-    meta: { title: 'خدمة الاستبدال (Trade-In) — مكتبة مداد' }
-  },
-  {
-    path: '/business',
-    name: 'business',
-    component: () => import('@/views/BusinessView.vue'),
-    meta: { title: 'مبيعات الشركات والمدارس (B2B) — مكتبة مداد' }
-  },
-  {
-    path: '/warranty-repair',
-    name: 'warranty-repair',
-    component: () => import('@/views/WarrantyRepairView.vue'),
-    meta: { title: 'مركز الضمان والصيانة (مداد كير) — مكتبة مداد' }
+    meta: { title: 'مقارنة المنتجات — رَوْنَق للجمال' }
   },
   {
     path: '/customer-care',
     name: 'customer-care',
     component: () => import('@/views/StoreInfoView.vue'),
-    meta: { title: 'خدمة العملاء — مكتبة مداد', infoPage: 'customerCare' }
-  },
-  {
-    path: '/returns',
-    name: 'returns',
-    component: () => import('@/views/StoreInfoView.vue'),
-    meta: { title: 'الإرجاع والاستبدال — مكتبة مداد', infoPage: 'returns' }
-  },
-  {
-    path: '/warranty',
-    name: 'warranty',
-    component: () => import('@/views/StoreInfoView.vue'),
-    meta: { title: 'الضمان والصيانة — مكتبة مداد', infoPage: 'warranty' }
-  },
-  {
-    path: '/catalogue',
-    name: 'catalogue',
-    component: () => import('@/views/StoreInfoView.vue'),
-    meta: { title: 'الكتالوجات والعروض — مكتبة مداد', infoPage: 'catalogue' }
-  },
-  {
-    path: '/installments',
-    name: 'installments',
-    component: () => import('@/views/StoreInfoView.vue'),
-    meta: { title: 'خيارات التقسيط — مكتبة مداد', infoPage: 'installments' }
+    meta: { title: 'خدمة العملاء — رَوْنَق للجمال', infoPage: 'customerCare' }
   },
   {
     path: '/about',
     name: 'about',
     component: () => import('@/views/StoreInfoView.vue'),
-    meta: { title: 'عن مكتبة مداد', infoPage: 'about' }
+    meta: { title: 'عن منصة رَوْنَق للجمال', infoPage: 'about' }
+  },
+  {
+    path: '/affiliate-disclosure',
+    name: 'affiliate-disclosure',
+    component: () => import('@/views/AffiliateDisclosureView.vue'),
+    meta: { title: 'الإفصاح عن روابط العمولة — رَوْنَق' }
+  },
+  {
+    path: '/blog',
+    name: 'blog-list',
+    component: () => import('@/views/BlogListView.vue'),
+    meta: { title: 'المقالات وأدلة الشراء — رَوْنَق للجمال' }
+  },
+  {
+    path: '/blog/:slug',
+    name: 'blog-article',
+    component: () => import('@/views/BlogArticleView.vue'),
+    meta: { title: 'مقال — رَوْنَق للجمال' }
+  },
+  {
+    path: '/pages/:slug',
+    name: 'static-page',
+    component: () => import('@/views/StaticPageView.vue'),
+    meta: { title: 'صفحة — رَوْنَق للجمال' }
+  },
+  {
+    path: '/landing/:slug',
+    name: 'landing-page',
+    component: () => import('@/views/StaticPageView.vue'),
+    meta: { title: 'عروض خاصة — رَوْنَق للجمال' }
   },
   {
     path: '/dashboard/login',
     name: 'admin-login',
     component: () => import('@/views/admin/AdminLoginView.vue'),
-    meta: { title: 'تسجيل دخول الإدارة — مِداد', layout: 'admin', guestOnlyAdmin: true }
+    meta: { title: 'تسجيل دخول الإدارة — رَوْنَق', layout: 'admin', guestOnlyAdmin: true }
   },
   {
     path: '/dashboard',
@@ -140,55 +98,55 @@ const routes = [
         path: '',
         name: 'admin-overview',
         component: () => import('@/views/admin/AdminOverviewView.vue'),
-        meta: { title: 'لوحة التحكم — مِداد', adminTitle: 'النظرة العامة', layout: 'admin', requiresAdmin: true }
+        meta: { title: 'لوحة التحكم — رَوْنَق', adminTitle: 'النظرة العامة', layout: 'admin', requiresAdmin: true }
       },
       {
         path: 'catalog',
         name: 'admin-catalog',
         component: () => import('@/views/admin/AdminCatalogView.vue'),
-        meta: { title: 'المنتجات والأقسام — مِداد', adminTitle: 'المنتجات والأقسام والماركات', layout: 'admin', requiresAdmin: true }
-      },
-      {
-        path: 'orders',
-        name: 'admin-orders',
-        component: () => import('@/views/admin/AdminOrdersView.vue'),
-        meta: { title: 'الطلبات والمدفوعات — مِداد', adminTitle: 'الطلبات والشحن والمدفوعات', layout: 'admin', requiresAdmin: true }
+        meta: { title: 'المنتجات والأقسام — رَوْنَق', adminTitle: 'المنتجات والأقسام والماركات', layout: 'admin', requiresAdmin: true }
       },
       {
         path: 'marketing',
         name: 'admin-marketing',
         component: () => import('@/views/admin/AdminMarketingView.vue'),
-        meta: { title: 'العملاء والتسويق — مِداد', adminTitle: 'العملاء والتسويق والتقييمات', layout: 'admin', requiresAdmin: true }
-      },
-      {
-        path: 'services',
-        name: 'admin-services',
-        component: () => import('@/views/admin/AdminServicesView.vue'),
-        meta: { title: 'الخدمات المتخصصة — مِداد', adminTitle: 'الخدمات المتخصصة (B2B / الاستبدال / الصيانة)', layout: 'admin', requiresAdmin: true }
+        meta: { title: 'التقييمات والنشرة — رَوْنَق', adminTitle: 'التقييمات والمشتركين', layout: 'admin', requiresAdmin: true }
       },
       {
         path: 'notifications',
         name: 'admin-notifications',
         component: () => import('@/views/admin/AdminNotificationsView.vue'),
-        meta: { title: 'الإشعارات والقوالب — مِداد', adminTitle: 'الإشعارات وسجل الإرسال', layout: 'admin', requiresAdmin: true }
+        meta: { title: 'الإشعارات والقوالب — رَوْنَق', adminTitle: 'الإشعارات وسجل الإرسال', layout: 'admin', requiresAdmin: true }
       },
       {
         path: 'settings',
         name: 'admin-settings',
         component: () => import('@/views/admin/AdminSettingsView.vue'),
-        meta: { title: 'إعدادات المتجر — مِداد', adminTitle: 'إعدادات المتجر والهوية', layout: 'admin', requiresAdmin: true }
+        meta: { title: 'إعدادات المتجر — رَوْنَق', adminTitle: 'إعدادات المتجر والهوية', layout: 'admin', requiresAdmin: true }
+      },
+      {
+        path: 'affiliate',
+        name: 'admin-affiliate',
+        component: () => import('@/views/admin/AdminAffiliateView.vue'),
+        meta: { title: 'التسويق بالعمولة — رَوْنَق', adminTitle: 'التسويق بالعمولة', layout: 'admin', requiresAdmin: true, requiredPerm: 'affiliate.view_affiliatestore' }
       },
       {
         path: 'cms',
         name: 'admin-cms',
         component: () => import('@/views/admin/AdminCmsView.vue'),
-        meta: { title: 'المحتوى والبانرات — مِداد', adminTitle: 'إدارة المحتوى والبانرات (CMS)', layout: 'admin', requiresAdmin: true }
+        meta: { title: 'المحتوى والبانرات — رَوْنَق', adminTitle: 'إدارة المحتوى والبانرات (CMS)', layout: 'admin', requiresAdmin: true }
       },
       {
         path: 'audit-logs',
         name: 'admin-audit-logs',
         component: () => import('@/views/admin/AdminAuditLogsView.vue'),
-        meta: { title: 'سجل التدقيق — مِداد', adminTitle: 'سجل التدقيق والعمليات', layout: 'admin', requiresAdmin: true }
+        meta: { title: 'سجل التدقيق — رَوْنَق', adminTitle: 'سجل التدقيق والعمليات', layout: 'admin', requiresAdmin: true }
+      },
+      {
+        path: 'seo',
+        name: 'admin-seo',
+        component: () => import('@/views/admin/AdminSeoView.vue'),
+        meta: { title: 'نظام إدارة وتحليل SEO — رَوْنَق', adminTitle: 'نظام إدارة وتحليل SEO', layout: 'admin', requiresAdmin: true }
       }
     ]
   },
@@ -196,7 +154,7 @@ const routes = [
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),
-    meta: { title: 'الصفحة غير موجودة — مكتبة مداد' }
+    meta: { title: 'الصفحة غير موجودة — رَوْنَق للجمال' }
   }
 ]
 
@@ -238,7 +196,7 @@ router.beforeEach(async (to) => {
 
 // Update page title on navigation
 router.afterEach((to) => {
-  document.title = to.meta.title || 'مكتبة مداد'
+  document.title = to.meta.title || 'رَوْنَق — رونقكِ بأفضل سعر'
 })
 
 export default router

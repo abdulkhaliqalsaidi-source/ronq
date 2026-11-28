@@ -1,90 +1,41 @@
-<template>
-  <article class="jarir-product-card" :id="`product-card-${product.id}`">
-    <div class="product-photo">
-      <span v-if="product.is_preorder" class="preorder-badge">طلب مسبق</span>
-      <span v-else-if="product.item_type === 'digital'" class="digital-badge">بطاقة رقمية</span>
-      <span v-else-if="discountPercent" class="saving-badge">-{{ discountPercent }}%</span>
-      <div class="product-actions-top">
-        <button
-          class="icon-action-btn"
-          type="button"
-          :aria-label="saved ? 'إزالة من المفضلة' : 'أضف إلى المفضلة'"
-          :aria-pressed="saved"
-          @click="toggleWishlist"
-          title="المفضلة"
-        >
-          <v-icon size="18">{{ saved ? 'mdi-heart' : 'mdi-heart-outline' }}</v-icon>
-        </button>
-        <button
-          class="icon-action-btn mt-1"
-          type="button"
-          :aria-label="compared ? 'إزالة من المقارنة' : 'أضف للمقارنة'"
-          :aria-pressed="compared"
-          @click="toggleCompare"
-          title="مقارنة"
-        >
-          <v-icon size="17">{{ compared ? 'mdi-scale-balance' : 'mdi-scale-balance' }}</v-icon>
-        </button>
-      </div>
-      <router-link :to="`/product/${product.slug}`" class="product-photo-link">
-        <img :src="product.primary_image || '/placeholder-product.svg'" :alt="product.name" loading="lazy" />
-      </router-link>
-    </div>
-
-    <div class="product-info">
-      <router-link :to="`/product/${product.slug}`" class="product-name">{{ product.name }}</router-link>
-      <div class="product-prices">
-        <del v-if="product.compare_at_price">{{ formatPrice(product.compare_at_price) }}</del>
-        <strong>{{ formatPrice(product.price) }}</strong>
-      </div>
-      <button
-        class="add-to-cart"
-        type="button"
-        :disabled="!canAddToCart || product.is_in_stock === false"
-        :id="`quick-add-${product.id}`"
-        @click="addToCart"
-      >
-        <v-icon size="18">mdi-cart-plus</v-icon>
-        <span>{{ product.is_preorder ? 'طلب مسبق الآن' : product.is_in_stock === false ? 'غير متوفر' : added ? 'تمت الإضافة' : canAddToCart ? 'أضف إلى السلة' : 'جارٍ تحميل الكتالوج' }}</span>
-      </button>
-      <span class="sr-only" aria-live="polite">{{ added ? 'تمت إضافة المنتج إلى السلة' : '' }}</span>
-    </div>
-  </article>
-</template>
-
 <script setup>
-import { computed, ref } from 'vue'
-import { useCartStore } from '@/stores/cart'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useCompareStore } from '@/stores/compare'
-import { useCatalogStore } from '@/stores/catalog'
 import { formatCurrency } from '@/utils/currency'
 
 const props = defineProps({ product: { type: Object, required: true } })
-const cartStore = useCartStore()
+const { locale } = useI18n()
 const wishlistStore = useWishlistStore()
 const compareStore = useCompareStore()
-const catalogStore = useCatalogStore()
-const added = ref(false)
 
-const discountPercent = computed(() => {
-  const oldPrice = Number(props.product.compare_at_price)
-  const price = Number(props.product.price)
-  return oldPrice > price && price >= 0 ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0
-})
+const isArabic = computed(() => locale.value === 'ar')
+const displayName = computed(() => (!isArabic.value && props.product.name_en) ? props.product.name_en : props.product.name)
+const brandLabel = computed(() => props.product.brand_name || '')
+const reviewCount = computed(() => Number(props.product.reviews_count_cache || 0))
+
 const saved = computed(() => wishlistStore.has(props.product.id))
 const compared = computed(() => compareStore.has(props.product.id))
-const canAddToCart = computed(() => Number.isInteger(props.product.id))
 
-function formatPrice(price) {
-  return formatCurrency(price, catalogStore.storeSettings?.currency)
-}
+const bestPrice = computed(() => props.product.affiliate_summary?.best_price_sar || null)
+const offerCount = computed(() => Number(props.product.affiliate_summary?.offer_count || 0))
+const originalPrice = computed(() => {
+  const orig = Number(props.product.best_original_price_sar)
+  const curr = Number(bestPrice.value)
+  return Number.isFinite(orig) && Number.isFinite(curr) && orig > curr ? props.product.best_original_price_sar : null
+})
 
-function addToCart() {
-  if (!canAddToCart.value || props.product.is_in_stock === false) return
-  cartStore.addItem(props.product, 1)
-  added.value = true
-  window.setTimeout(() => { added.value = false }, 1800)
+const discountPercent = computed(() => {
+  if (!originalPrice.value || !bestPrice.value) return 0
+  const orig = Number(originalPrice.value)
+  const curr = Number(bestPrice.value)
+  if (!orig || orig <= curr) return 0
+  return Math.round(((orig - curr) / orig) * 100)
+})
+
+function formatAffiliatePrice(price) {
+  return formatCurrency(price, 'SAR', isArabic.value ? 'ar' : 'en')
 }
 
 function toggleWishlist() {
@@ -96,55 +47,295 @@ function toggleCompare() {
 }
 </script>
 
+<template>
+  <article class="nice-product-card" :id="`product-card-${product.id}`">
+    <div class="card-media">
+      <span v-if="discountPercent > 0" class="discount-pill tabular-nums">
+        {{ isArabic ? `خصم ${discountPercent}%` : `${discountPercent}% OFF` }}
+      </span>
+
+      <div class="card-actions-top">
+        <button
+          class="icon-circle-btn"
+          :class="{ active: saved }"
+          type="button"
+          :aria-label="saved ? 'إزالة من المفضلة' : 'أضف إلى المفضلة'"
+          :aria-pressed="saved"
+          @click="toggleWishlist"
+          title="المفضلة"
+        >
+          <v-icon size="17">{{ saved ? 'mdi-heart' : 'mdi-heart-outline' }}</v-icon>
+        </button>
+        <button
+          class="icon-circle-btn"
+          :class="{ active: compared }"
+          type="button"
+          :aria-label="compared ? 'إزالة من المقارنة' : 'أضف للمقارنة'"
+          :aria-pressed="compared"
+          @click="toggleCompare"
+          title="مقارنة"
+        >
+          <v-icon size="16">mdi-scale-balance</v-icon>
+        </button>
+      </div>
+
+      <router-link :to="`/product/${product.slug}`" class="media-link" :aria-label="displayName">
+        <img :src="product.primary_image || '/placeholder-product.svg'" :alt="displayName" loading="lazy" />
+      </router-link>
+
+      <span v-if="offerCount > 0" class="stores-chip">
+        {{ $t('affiliate.offerCount', { count: offerCount }) }}
+      </span>
+    </div>
+
+    <div class="card-body">
+      <div v-if="brandLabel" class="brand-eyebrow text-truncate">
+        {{ brandLabel }}
+      </div>
+
+      <router-link :to="`/product/${product.slug}`" class="product-title">
+        {{ displayName }}
+      </router-link>
+
+      <div v-if="reviewCount > 0" class="rating-row tabular-nums">
+        <v-icon size="14" color="#D4AF37">mdi-star</v-icon>
+        <span class="rating-score">{{ Number(product.rating_cache || 0).toFixed(1) }}</span>
+        <span class="rating-count">({{ reviewCount }})</span>
+      </div>
+
+      <div class="price-row tabular-nums">
+        <template v-if="bestPrice">
+          <strong class="current-price">{{ formatAffiliatePrice(bestPrice) }}</strong>
+          <del v-if="originalPrice" class="old-price">{{ formatAffiliatePrice(originalPrice) }}</del>
+        </template>
+        <span v-else class="no-offers-text">{{ $t('affiliate.noOffers') }}</span>
+      </div>
+
+      <router-link :to="`/product/${product.slug}`" class="card-cta">
+        <v-icon size="15">mdi-open-in-new</v-icon>
+        <span>{{ $t('affiliate.comparePrices') }}</span>
+      </router-link>
+    </div>
+  </article>
+</template>
+
 <style scoped>
-.jarir-product-card { min-width: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e5e7eb; background: #fff; }
-.product-photo { position: relative; height: 195px; padding: 15px; background: #fff; }
-.product-photo-link { width: 100%; height: 100%; display: grid; place-items: center; }
-.product-photo img { width: 100%; height: 100%; object-fit: contain; }
-.saving-badge { position: absolute; z-index: 1; top: 10px; inset-inline-start: 10px; padding: 4px 7px; color: #fff; background: var(--jarir-red); font-size: 12px; font-weight: 700; }
-.preorder-badge { position: absolute; z-index: 1; top: 10px; inset-inline-start: 10px; padding: 4px 7px; color: #fff; background: #1e3a8a; font-size: 12px; font-weight: 700; border-radius: 2px; }
-.digital-badge { position: absolute; z-index: 1; top: 10px; inset-inline-start: 10px; padding: 4px 7px; color: #fff; background: #059669; font-size: 12px; font-weight: 700; border-radius: 2px; }
-.product-actions-top {
-  position: absolute;
-  z-index: 2;
-  top: 8px;
-  inset-inline-end: 8px;
+.nice-product-card {
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  background: #FFFFFF;
+  border: 1px solid var(--jarir-border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
-.icon-action-btn {
+
+.nice-product-card:hover {
+  border-color: #E2C6D5;
+  box-shadow: var(--jarir-shadow-md);
+  transform: translateY(-2px);
+}
+
+.card-media {
+  position: relative;
+  height: 205px;
+  background: #F7F7F7;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.media-link {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.media-link img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
+.nice-product-card:hover .media-link img {
+  transform: scale(1.04);
+}
+
+.discount-pill {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  z-index: 2;
+  background: var(--nice-sale, #D81B60);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.card-actions-top {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.icon-circle-btn {
   width: 32px;
   height: 32px;
+  border-radius: 50%;
+  border: 1px solid #EBEBEB;
+  background: rgba(255, 255, 255, 0.94);
+  color: #444444;
   display: grid;
   place-items: center;
-  border: 1px solid #e5e7eb;
-  border-radius: 50%;
-  color: #374151;
-  background: #fff;
   cursor: pointer;
   transition: all 0.15s ease;
 }
-.icon-action-btn:hover,
-.icon-action-btn[aria-pressed="true"] {
-  border-color: var(--jarir-red);
-  color: var(--jarir-red);
+
+.icon-circle-btn:hover,
+.icon-circle-btn.active {
+  border-color: var(--midad-primary);
+  color: var(--midad-primary);
+  background: var(--midad-primary-light);
 }
-.product-info { min-height: 145px; display: flex; flex: 1; flex-direction: column; gap: 9px; padding: 12px 13px 13px; border-top: 1px solid #f1f2f4; }
-.product-name { min-height: 40px; display: -webkit-box; overflow: hidden; color: #273444; text-decoration: none; font-size: 13px; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.product-name:hover { color: var(--jarir-red); }
-.product-prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.product-prices strong { color: var(--jarir-red); font-size: 15px; white-space: nowrap; }
-.product-prices del { color: #7c889b; font-size: 12px; white-space: nowrap; }
-.add-to-cart { min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: auto; border: 1px solid var(--jarir-red); color: var(--jarir-red); background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
-.add-to-cart:hover:not(:disabled) { color: #fff; background: var(--jarir-red); }
-.add-to-cart:disabled { border-color: #d9dde4; color: #7c889b; background: #f3f4f6; cursor: not-allowed; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+.stores-chip {
+  position: absolute;
+  bottom: 8px;
+  inset-inline-start: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #EAEAEA;
+  color: var(--midad-obsidian);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 12px 13px 13px;
+  gap: 6px;
+}
+
+.brand-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--midad-text-secondary);
+  letter-spacing: 0.02em;
+}
+
+.product-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 40px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--midad-obsidian);
+  text-decoration: none;
+}
+
+.product-title:hover {
+  color: var(--midad-primary);
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+}
+
+.rating-score {
+  font-weight: 800;
+  color: var(--midad-obsidian);
+}
+
+.rating-count {
+  color: var(--jarir-text-muted);
+}
+
+.price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 2px;
+}
+
+.current-price {
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--midad-obsidian);
+}
+
+.old-price {
+  font-size: 0.76rem;
+  color: var(--jarir-text-muted);
+}
+
+.no-offers-text {
+  font-size: 0.74rem;
+  color: var(--jarir-text-muted);
+}
+
+.card-cta {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 999px;
+  background: #F5F5F7;
+  color: var(--midad-obsidian);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  border: 1px solid #EAEAEA;
+  transition: all 0.18s ease;
+}
+
+.nice-product-card:hover .card-cta,
+.card-cta:hover {
+  background: var(--midad-obsidian);
+  color: #FFFFFF;
+  border-color: var(--midad-obsidian);
+}
 
 @media (max-width: 640px) {
-  .product-photo { height: 152px; padding: 10px; }
-  .product-info { min-height: 140px; gap: 7px; padding: 10px; }
-  .product-name { font-size: 12px; }
-  .product-prices strong { font-size: 15px; }
-  .add-to-cart { min-height: 32px; font-size: 11px; }
+  .card-media {
+    height: 168px;
+    padding: 12px;
+  }
+  .card-body {
+    padding: 10px 10px 11px;
+    gap: 5px;
+  }
+  .product-title {
+    font-size: 0.78rem;
+    min-height: 36px;
+  }
+  .current-price {
+    font-size: 0.92rem;
+  }
 }
 </style>

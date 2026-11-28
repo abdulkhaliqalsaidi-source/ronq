@@ -53,6 +53,11 @@ class TestReturns:
         assert res.data["number"].startswith("RMA-")
         assert res.data["status"] == "pending"
 
+        # Unverified lookup blocked; matching phone succeeds
+        assert self.client.get(f"/api/v1/returns/{res.data['number']}/").status_code == 404
+        detail_res = self.client.get(f"/api/v1/returns/{res.data['number']}/?phone=0504445566")
+        assert detail_res.status_code == 200
+
     def test_process_return_refund_and_credit_note(self):
         order_item = self.order.items.first()
         res = self.client.post("/api/v1/returns/request/", {

@@ -19,6 +19,11 @@ class Brand(models.Model):
     slug = models.SlugField("المسار", max_length=140, unique=True, allow_unicode=True)
     logo = models.ImageField("الشعار", upload_to="catalog/brands/logos/", blank=True)
     banner = models.ImageField("بنر العلامة التجارية", upload_to="catalog/brands/banners/", blank=True)
+    description = models.TextField("وصف العلامة التجارية", blank=True, default="")
+    seo_title = models.CharField("عنوان SEO", max_length=200, blank=True, default="")
+    seo_description = models.TextField("وصف SEO", blank=True, default="")
+    canonical_url = models.URLField("الرابط الأساسي (Canonical)", max_length=500, blank=True, default="")
+    robots_directive = models.CharField("توجيه الروبوتات", max_length=60, blank=True, default="index, follow")
     is_featured = models.BooleanField("مميزة في الرئيسية", default=False, db_index=True)
     is_active = models.BooleanField("نشطة", default=True, db_index=True)
     sort_order = models.PositiveSmallIntegerField("الترتيب", default=0)
@@ -50,6 +55,7 @@ class Category(models.Model):
         verbose_name="التصنيف الأب",
     )
     image = models.ImageField("الصورة", upload_to="catalog/categories/", blank=True)
+    image_alt = models.CharField("النص البديل للصورة", max_length=255, blank=True, default="")
     icon = models.ImageField("الأيقونة", upload_to="catalog/categories/icons/", blank=True)
     icon_name = models.CharField(
         "اسم الأيقونة (MDI)",
@@ -57,6 +63,12 @@ class Category(models.Model):
         blank=True,
         help_text="مثال: mdi-book-open-page-variant-outline",
     )
+    description = models.TextField("وصف التصنيف", blank=True, default="")
+    seo_title = models.CharField("عنوان SEO", max_length=200, blank=True, default="")
+    seo_description = models.TextField("وصف SEO", blank=True, default="")
+    canonical_url = models.URLField("الرابط الأساسي (Canonical)", max_length=500, blank=True, default="")
+    robots_directive = models.CharField("توجيه الروبوتات", max_length=60, blank=True, default="index, follow")
+    focus_keyword = models.CharField("الكلمة المفتاحية المستهدفة", max_length=120, blank=True, default="")
     is_active = models.BooleanField("مفعّل", default=True, db_index=True)
     is_featured = models.BooleanField("يظهر في القائمة الرئيسية", default=False, db_index=True)
     sort_order = models.PositiveSmallIntegerField("الترتيب", default=0)
@@ -112,7 +124,7 @@ class Product(models.Model):
         related_name="products",
         verbose_name="الفئة الضريبية",
     )
-    price = models.DecimalField("السعر شامل الضريبة", max_digits=12, decimal_places=2)
+    price = models.DecimalField("السعر القديم", max_digits=12, decimal_places=2, default=0)
     compare_at_price = models.DecimalField(
         "السعر قبل الخصم",
         max_digits=12,
@@ -132,6 +144,18 @@ class Product(models.Model):
     reviews_count_cache = models.PositiveIntegerField("عدد التقييمات", default=0)
     warranty_info = models.CharField("معلومات الضمان", max_length=255, blank=True, default="ضمان الوكيل لمدة 24 شهراً")
     description = models.TextField("الوصف والمواصفات", blank=True)
+    seo_title = models.CharField("عنوان SEO", max_length=200, blank=True, default="")
+    seo_description = models.TextField("وصف SEO", blank=True, default="")
+    canonical_url = models.URLField("الرابط الأساسي (Canonical)", max_length=500, blank=True, default="")
+    robots_directive = models.CharField("توجيه الروبوتات", max_length=60, blank=True, default="index, follow")
+    focus_keyword = models.CharField("الكلمة المفتاحية المستهدفة", max_length=120, blank=True, default="")
+    primary_image_alt = models.CharField("النص البديل للصورة الرئيسية", max_length=255, blank=True, default="")
+    affiliate_content = models.JSONField(
+        "محتوى الأفلييت التحريري",
+        default=dict,
+        blank=True,
+        help_text="بنية منظمة تشمل النظرة العامة، المميزات والعيوب، لمن يناسب المنتج، ونصائح الشراء.",
+    )
     attributes = models.JSONField(
         "خصائص إضافية سريعة",
         default=dict,
@@ -139,6 +163,7 @@ class Product(models.Model):
         help_text="مثال: {\"اللون\": \"رمادي فلكي\", \"سعة الذاكرة\": \"256 جيجابايت\"}",
     )
     created_at = models.DateTimeField("تاريخ الإضافة", auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField("آخر تحديث", auto_now=True, db_index=True)
 
     class Meta:
         verbose_name = "منتج"
@@ -234,6 +259,7 @@ class ProductImage(models.Model):
         verbose_name="المنتج",
     )
     image = models.ImageField("الصورة", upload_to="catalog/products/")
+    alt_text = models.CharField("النص البديل (Alt Text)", max_length=255, blank=True, default="")
     sort_order = models.PositiveSmallIntegerField("الترتيب", default=0)
 
     class Meta:

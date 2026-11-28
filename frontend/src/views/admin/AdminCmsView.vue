@@ -33,11 +33,11 @@
       <v-table density="comfortable">
         <thead>
           <tr>
-            <th class="text-right">#</th>
-            <th class="text-right">العنوان / الاسم</th>
-            <th class="text-right">التفاصيل</th>
-            <th class="text-right">الحالة</th>
-            <th class="text-right">إجراءات</th>
+            <th class="text-start">#</th>
+            <th class="text-start">العنوان / الاسم</th>
+            <th class="text-start">التفاصيل</th>
+            <th class="text-start">الحالة</th>
+            <th class="text-start">إجراءات</th>
           </tr>
         </thead>
         <tbody>

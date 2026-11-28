@@ -1,0 +1,217 @@
+/**
+ * Midad Beauty (مِداد) Design Tokens — Nice One Inspired Editorial Beauty UI
+ * Crisp Pure White #FFFFFF | Pearl Product Surface #F7F7F7 | Obsidian Charcoal #181818
+ * Signature Berry-Rose #9E1F63 | Vibrant Sale Magenta #D81B60 | Soft Blush #FDF2F6
+ */
+
+:root {
+  /* ── Core Beauty Retail Colors ─────────────────────────── */
+  --midad-primary: #9E1F63;        /* Deep Berry-Rose (6.57:1 contrast on #FFFFFF) */
+  --midad-primary-hover: #7D164E;  /* Deeper Berry */
+  --midad-primary-light: #FDF2F6;  /* Soft Rose Blush tint */
+  --midad-primary-border: #F4C8DA; /* Soft Rose hairline */
+
+  --midad-obsidian: #181818;       /* Primary Charcoal for sharp headers & CTAs */
+  --midad-obsidian-hover: #000000;
+  --nice-sale: #D81B60;            /* Discount / Flash pill badge */
+
+  --midad-accent: #D4AF37;         /* Soft Gold for rating stars */
+  --midad-accent-hover: #B8955A;
+  --midad-accent-light: #FFFDF7;
+
+  --midad-rose: #9E1F63;
+  --midad-rose-light: #FDF2F6;
+
+  --midad-ivory: #F7F7F7;          /* Clean Pearl Gray backdrop for product photos & controls */
+  --nice-surface-alt: #F7F7F7;
+  --nice-blush-bg: #FBF5F7;
+
+  --midad-text: #181818;           /* Deep Obsidian Charcoal (17.7:1 on white) */
+  --midad-text-secondary: #555555; /* Warm Graphite */
+
+  /* ── Compatibility aliases (preserved so shared components inherit automatically) */
+  --jarir-red: #9E1F63;
+  --jarir-red-deep: #7D164E;
+  --jarir-primary: #9E1F63;
+  --jarir-primary-hover: #7D164E;
+  --jarir-primary-light: #FDF2F6;
+  --jarir-primary-border: #F4C8DA;
+
+  --jarir-navy: #181818;
+  --jarir-navy-light: #2E2E2E;
+  --jarir-navy-subtle: #F7F7F7;
+
+  --midad-cyan: #9E1F63;
+  --midad-cyan-hover: #7D164E;
+  --midad-cyan-light: #FDF2F6;
+  --midad-cyan-border: #F4C8DA;
+
+  --midad-navy: #181818;
+  --midad-navy-light: #333333;
+  --midad-navy-subtle: #F7F7F7;
+
+  /* ── Neutrals ───────────────────────────────────────────── */
+  --jarir-text: #181818;
+  --jarir-text-secondary: #555555;
+  --jarir-text-muted: #767676;     /* >= 4.5:1 AA on white */
+  --jarir-text-light: #9A9A9A;
+
+  --jarir-bg: #FFFFFF;             /* Pure crisp white canvas */
+  --jarir-card-bg: #FFFFFF;
+  --jarir-border: #EDEDED;         /* Subtle luxury neutral border */
+  --jarir-border-light: #F5F5F5;
+
+  /* ── Accents ────────────────────────────────────────────── */
+  --jarir-green: #0E8A47;
+  --jarir-green-bg: #ECFDF3;
+  --jarir-amber: #D4AF37;
+  --jarir-amber-bg: #FFFBEB;
+  --jarir-blue: #9E1F63;
+  --jarir-blue-bg: #FDF2F6;
+
+  /* ── Typography ─────────────────────────────────────────── */
+  --jarir-font: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* ── Radii ──────────────────────────────────────────────── */
+  --jarir-radius-sm: 6px;
+  --jarir-radius-md: 12px;
+  --jarir-radius-lg: 16px;
+  --jarir-radius-pill: 9999px;
+
+  /* ── Shadows ────────────────────────────────────────────── */
+  --jarir-shadow-sm: 0 2px 8px rgba(24, 24, 24, 0.04);
+  --jarir-shadow-md: 0 10px 28px -6px rgba(24, 24, 24, 0.1), 0 4px 10px -4px rgba(158, 31, 99, 0.06);
+
+  /* ── Container ──────────────────────────────────────────── */
+  --jarir-max-width: 1320px;
+}
+
+/* Prevent horizontal overflow */
+html,
+body,
+.v-application,
+.v-application__wrap {
+  overflow-x: clip !important;
+  max-width: 100%;
+  background-color: #FFFFFF;
+}
+
+/* Visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--midad-primary);
+  outline-offset: 2px;
+}
+
+/* Global container & cards */
+.site-container {
+  width: 100%;
+  max-width: var(--jarir-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.jarir-card {
+  background: var(--jarir-card-bg);
+  border: 1px solid var(--jarir-border);
+  border-radius: var(--jarir-radius-md);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.jarir-card-hover:hover {
+  border-color: #DFDFDF;
+  box-shadow: var(--jarir-shadow-md);
+}
+
+.jarir-btn-primary {
+  background-color: var(--midad-obsidian) !important;
+  color: #FFFFFF !important;
+  border-radius: var(--jarir-radius-pill) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+.jarir-btn-primary:hover:not(:disabled) {
+  background-color: var(--midad-primary) !important;
+}
+
+.jarir-btn-primary:disabled,
+.jarir-btn-primary.v-btn--disabled {
+  background-color: #E5E7EB !important;
+  color: #6B7280 !important;
+  opacity: 1 !important;
+}
+
+.jarir-btn-outline {
+  border: 1px solid var(--jarir-border) !important;
+  color: var(--midad-obsidian) !important;
+  border-radius: var(--jarir-radius-pill) !important;
+  font-weight: 700 !important;
+}
+
+.jarir-btn-outline:hover {
+  border-color: var(--midad-primary) !important;
+  color: var(--midad-primary) !important;
+  background-color: var(--midad-primary-light) !important;
+}
+
+/* Spacing & tabular price utilities */
+.flex-1 {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.gap-6 { gap: 24px; }
+.gap-8 { gap: 32px; }
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-grey {
+  color: var(--jarir-text-muted) !important;
+}
+.text-grey-darken-1 {
+  color: var(--jarir-text-secondary) !important;
+}
+
+/* Brand helpers */
+.text-jarir-red {
+  color: var(--midad-primary) !important;
+}
+.bg-jarir-red {
+  background-color: var(--midad-primary) !important;
+}
+.text-midad-cyan {
+  color: var(--midad-primary) !important;
+}
+.bg-midad-navy {
+  background-color: var(--midad-obsidian) !important;
+}
+.text-midad-gold {
+  color: var(--midad-accent) !important;
+}
+.bg-midad-gold {
+  background-color: var(--midad-accent) !important;
+}
+
+/* Prevent sticky header overlap */
+input, select, textarea, .v-field, .jarir-card, .v-input {
+  scroll-margin-top: 132px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

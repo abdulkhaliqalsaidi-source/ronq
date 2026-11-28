@@ -9,17 +9,21 @@ app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 
 app.conf.beat_schedule = {
-    "release-expired-stock-reservations": {
-        "task": "orders.tasks.release_expired_stock_reservations",
-        "schedule": 300.0,
-    },
-    "detect-abandoned-carts": {
-        "task": "orders.tasks.detect_abandoned_carts_and_notify",
-        "schedule": 1800.0,
-    },
     "update-currency-rates-daily": {
         "task": "core.tasks.update_currency_rates",
         "schedule": crontab(hour=6, minute=0),
+    },
+    "sync-authorized-affiliate-feeds-daily": {
+        "task": "affiliate.tasks.sync_active_feeds",
+        "schedule": crontab(hour=3, minute=0),
+    },
+    "run-scheduled-seo-audit": {
+        "task": "seo.tasks.run_scheduled_seo_audit",
+        "schedule": crontab(hour=2, minute=30),
+    },
+    "sync-seo-external-metrics": {
+        "task": "seo.tasks.sync_seo_external_metrics_task",
+        "schedule": crontab(hour=4, minute=15),
     },
 }
 

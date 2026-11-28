@@ -1,10 +1,8 @@
 """
 customers.models
 
-Design decisions:
-- No password/email: guest checkout is supported.
-- Phone is the unique identifier; name can be updated per order.
-- International phone numbers use E.164; Saudi local numbers remain accepted for old customers.
+Legacy customer records are retained for privacy requests and read-only reference.
+Customer accounts, guest checkout, and order-linked customer updates are disabled.
 """
 import re
 import unicodedata
@@ -89,8 +87,7 @@ validate_yemeni_phone = validate_international_phone
 
 class Customer(models.Model):
     """
-    Represents a guest customer identified by phone number.
-    Created or updated on every order (upsert by phone).
+    Historical customer record retained for privacy compliance and old order references.
     """
 
     phone = models.CharField(
@@ -107,22 +104,6 @@ class Customer(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.phone})"
-
-    @classmethod
-    def get_or_create_by_phone(cls, phone: str, name: str):
-        """
-        Upsert: if phone exists update name, else create new.
-        Returns (customer, created).
-        """
-        customer, created = cls.objects.get_or_create(
-            phone=phone,
-            defaults={"name": name},
-        )
-        if not created and customer.name != name:
-            customer.name = name
-            customer.save(update_fields=["name"])
-        return customer, created
-
 
 class PhoneLoginChallenge(models.Model):
     """Short-lived, single-use verification code for phone sign-in."""

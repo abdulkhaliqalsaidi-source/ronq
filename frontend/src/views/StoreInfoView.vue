@@ -2,9 +2,11 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeApi } from '@/api'
+import { usePageSeo } from '@/composables/usePageSeo'
+
+usePageSeo()
 
 const route = useRoute()
-const heroSlides = ref([])
 const storeSettings = ref(null)
 const whatsappUrl = computed(() => {
   const phone = String(storeSettings.value?.whatsapp_number || '').replace(/\D/g, '')
@@ -12,66 +14,34 @@ const whatsappUrl = computed(() => {
 })
 const pages = {
   customerCare: {
-    title: 'خدمة العملاء والأسئلة الشائعة',
-    intro: 'معلومات تساعدك على التسوق وتتبع الطلبات.',
+    title: 'مساعدة التسوق بالعمولة',
+    intro: 'رَوْنَق دليل لاكتشاف ومقارنة عروض العناية والجمال والعطور والمكملات والأزياء من المتاجر الشريكة، ويُستكمل الشراء على موقع البائع.',
     icon: 'mdi-help-circle-outline',
-    actions: [{ label: 'تتبع طلبك', to: '/track' }, { label: 'سياسة الإرجاع', to: '/returns' }],
-    points: ['كيف أتتبع طلبي؟ أدخل رقم الطلب ورقم الجوال في صفحة تتبع الطلب.', 'ما طرق الدفع المتاحة؟ تظهر الطرق المتاحة عند إتمام الطلب.', 'متى يصل طلبي؟ تعتمد المدة على المدينة وتوفر المنتج، ويؤكدها المتجر بعد الطلب.', 'كيف أتواصل بشأن منتج؟ استخدم بيانات خدمة العملاء التي يضيفها المتجر في إعداداته.'],
-  },
-  returns: {
-    title: 'الإرجاع والاستبدال',
-    intro: 'تعرّف على سياسة الإرجاع المعتمدة للمتجر قبل تقديم طلبك.',
-    icon: 'mdi-swap-horizontal',
-    actions: [{ label: 'تتبع طلبك', to: '/track' }, { label: 'الأسئلة الشائعة', to: '/customer-care' }],
-    points: [],
-  },
-  warranty: {
-    title: 'الضمان والصيانة',
-    intro: 'تختلف مدة الضمان والتغطية بحسب المنتج والوكيل المصنّع.',
-    icon: 'mdi-shield-check-outline',
-    actions: [{ label: 'المنتجات', to: '/category/all' }, { label: 'خدمة العملاء', to: '/customer-care' }],
-    points: ['راجع بطاقة الضمان المرفقة مع المنتج.', 'احتفظ بالفاتورة لإثبات تاريخ الشراء.', 'يُحدَّد مركز الصيانة بحسب العلامة التجارية ونوع المنتج.'],
-  },
-  catalogue: {
-    title: 'الكتالوجات والعروض',
-    intro: 'مجموعة العروض التي ظهرت في الصفحة المرجعية المحفوظة.',
-    icon: 'mdi-book-open-page-variant-outline',
-    actions: [{ label: 'جميع المنتجات', to: '/category/all' }],
-    points: [],
-  },
-  installments: {
-    title: 'خيارات التقسيط',
-    intro: 'تختلف أهلية التقسيط والمدة والحد الأدنى بحسب مزود الخدمة والمنتج.',
-    icon: 'mdi-credit-card-clock-outline',
-    actions: [{ label: 'تصفح العروض', to: '/category/all?collection=عروض الأسبوع' }, { label: 'الأسئلة الشائعة', to: '/customer-care' }],
-    points: ['تعرف على الشروط النهائية عند اختيار وسيلة الدفع.', 'لا تُعتمد خطة تقسيط قبل موافقة مزود التمويل.', 'تحتاج خيارات الدفع الإلكتروني إلى تفعيل بوابة دفع وحساب تاجر.'],
+    actions: [{ label: 'مقارنة المنتجات', to: '/compare' }, { label: 'الإفصاح عن العمولة', to: '/affiliate-disclosure' }],
+    points: [
+      'كيف أشتري؟ اختر عرض المتجر الأنسب من حيث السعر والتوفر، ثم أكمل الطلب والدفع على موقع البائع الرسمي.',
+      'من يحدد السعر والتوفر؟ يعرض رَوْنَق أحدث بيانات الشركاء مثل سيفورا وآي هيرب وغولدن سنت ونامشي؛ وقد تتغير التفاصيل لدى البائع.',
+      'من يتولى التوصيل والإرجاع وضمان الأصالة؟ يتولاها المتجر الشريك الذي تتم منه عملية الشراء.',
+      'كيف أتواصل بشأن طلب لدى بائع؟ استخدم خدمة العملاء وسياسة الإرجاع المنشورتين على موقع ذلك البائع.',
+    ],
   },
   about: {
-    title: 'عن مكتبة مداد',
-    intro: 'مكتبة مداد — ليست مجرد مكتبة.',
-    icon: 'mdi-book-open-page-variant-outline',
+    title: 'عن منصة رَوْنَق للجمال',
+    intro: 'رَوْنَق دليل عربي متخصص في الجمال والعناية بالبشرة والعطور والمكملات والأزياء لمقارنة العروض بين أبرز متاجر السعودية والخليج.',
+    icon: 'mdi-flower-tulip-outline',
     actions: [{ label: 'تصفح الأقسام', to: '/category/all' }, { label: 'خدمة العملاء', to: '/customer-care' }],
-    points: ['كتب وأدوات مكتبية ومدرسية.', 'أجهزة إلكترونية وملحقات.', 'عروض وخدمات ما بعد البيع.'],
+    points: [
+      'تصفح منتجات العناية بالبشرة، المكياج، العطور، الشعر، المكملات والأزياء حسب الفئة والعلامة التجارية.',
+      'قارن الأسعار والتوفر وأكواد الخصم المعروضة من المتاجر الشريكة الموثوقة.',
+      'انتقل مباشرة إلى المتجر الرسمي لإتمام الشراء بأمان والاستفادة من خدمات التوصيل والإرجاع.',
+    ],
   },
 }
 
 const page = computed(() => pages[route.meta.infoPage] || pages.customerCare)
 
-async function loadPageData(infoPage) {
+function loadPageData() {
   storeApi.getSettings().then(({ data }) => { storeSettings.value = data }).catch(() => {})
-  if (infoPage === 'catalogue') {
-    try {
-      const { data } = await storeApi.getHeroBanners()
-      const banners = data.results ?? data
-      heroSlides.value = banners.map((b) => ({
-        image: b.image_desktop || b.image_mobile || b.image,
-        alt: b.title || 'عرض مداد',
-        link: b.link_url || '/category/all',
-      }))
-    } catch {
-      heroSlides.value = []
-    }
-  }
 }
 
 watch(() => route.meta.infoPage, loadPageData, { immediate: true })
@@ -84,9 +54,6 @@ watch(() => route.meta.infoPage, loadPageData, { immediate: true })
     <div v-if="page.points.length" class="info-points">
       <article v-for="(point, index) in page.points" :key="point"><span>{{ String(index + 1).padStart(2, '0') }}</span><p>{{ point }}</p></article>
     </div>
-    <section v-if="route.meta.infoPage === 'returns'" class="policy-panel">
-      {{ storeSettings?.return_policy || 'لم يضف المتجر سياسة الإرجاع بعد. تواصل مع خدمة العملاء قبل إعادة المنتج.' }}
-    </section>
     <section v-if="route.meta.infoPage === 'customerCare' && whatsappUrl" class="contact-panel">
       <span><v-icon>mdi-whatsapp</v-icon> تواصل معنا عبر واتساب</span>
       <a :href="whatsappUrl" target="_blank" rel="noopener noreferrer">بدء محادثة <v-icon size="16">mdi-open-in-new</v-icon></a>
@@ -94,49 +61,28 @@ watch(() => route.meta.infoPage, loadPageData, { immediate: true })
     <div v-if="page.actions.length" class="info-actions">
       <router-link v-for="action in page.actions" :key="action.label" :to="action.to">{{ action.label }} <v-icon size="16">mdi-arrow-left</v-icon></router-link>
     </div>
-    <section v-if="route.meta.infoPage === 'catalogue'" class="catalogue-grid">
-      <router-link v-for="slide in heroSlides" :key="slide.image" :to="slide.link || '/category/all'" class="catalogue-item">
-        <img :src="slide.image" :alt="slide.alt || 'عرض مداد'" loading="lazy" />
-        <span>{{ slide.alt || 'تسوق العرض' }}</span>
-      </router-link>
-    </section>
   </main>
 </template>
 
 <style scoped>
 .info-page { min-height: 60vh; padding-top: 20px; }
-.breadcrumbs { display: flex; align-items: center; gap: 7px; margin-bottom: 25px; color: #788397; font-size: 13px; }
-.breadcrumbs a { color: #374151; text-decoration: none; }
-.info-heading { display: flex; align-items: center; gap: 17px; padding: 24px; border: 1px solid #e3e6eb; background: #fafafa; }
-.info-icon { width: 58px; height: 58px; display: grid; place-items: center; color: var(--jarir-red); background: #fff; }
-.info-heading h1 { margin: 0 0 6px; font-size: 24px; }
-.info-heading p { margin: 0; color: #647084; line-height: 1.7; }
+.breadcrumbs { display: flex; align-items: center; gap: 7px; margin-bottom: 25px; color: var(--jarir-text-muted); font-size: 13px; }
+.breadcrumbs a { color: var(--midad-text); text-decoration: none; }
+.info-heading { display: flex; align-items: center; gap: 17px; padding: 24px; border: 1px solid var(--jarir-border); background: #fff; border-radius: var(--jarir-radius-md); }
+.info-icon { width: 58px; height: 58px; display: grid; place-items: center; color: var(--midad-primary); background: var(--midad-primary-light); border-radius: var(--jarir-radius-md); }
+.info-heading h1 { margin: 0 0 6px; font-size: 24px; color: var(--midad-text); }
+.info-heading p { margin: 0; color: var(--jarir-text-secondary); line-height: 1.7; }
 .info-points { display: grid; gap: 10px; margin-top: 22px; }
-.info-points article { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid #e6e8ec; }
-.info-points article > span { color: var(--jarir-red); font-weight: 700; }
-.info-points p { margin: 0; color: #374151; line-height: 1.7; }
+.info-points article { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid var(--jarir-border); background: #fff; border-radius: var(--jarir-radius-md); }
+.info-points article > span { color: var(--midad-primary); font-weight: 700; }
+.info-points p { margin: 0; color: var(--midad-text); line-height: 1.7; }
 .info-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
-.info-actions a { display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px; border: 1px solid #d8dde5; color: #303946; text-decoration: none; }
-.info-actions a:hover { border-color: var(--jarir-red); color: var(--jarir-red); }
-.branch-section { margin: 22px 0 30px; }
-.branch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.branch-card { padding: 18px; border: 1px solid #e3e6eb; }
-.branch-city { display: inline-flex; align-items: center; gap: 5px; color: var(--jarir-red); font-size: 13px; }
-.branch-card h2 { margin: 10px 0; font-size: 17px; }
-.branch-card p { display: flex; align-items: flex-start; gap: 8px; color: #5f6b7b; font-size: 13px; line-height: 1.7; }
-.branch-card p .v-icon { flex: 0 0 auto; color: #788397; }
-.branch-card p a { color: inherit; text-decoration: none; }
-.branch-map { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--jarir-red); font-size: 13px; text-decoration: none; }
-.branch-loading { min-height: 110px; display: grid; place-items: center; }
-.policy-panel { margin: 20px 0; padding: 20px; border: 1px solid #e3e6eb; color: #374151; line-height: 1.8; white-space: pre-line; }
-.contact-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0; padding: 16px 18px; border: 1px solid #e3e6eb; }
+.info-actions a { display: inline-flex; align-items: center; gap: 7px; padding: 10px 15px; border: 1px solid var(--jarir-border); background: #fff; color: var(--midad-text); text-decoration: none; border-radius: var(--jarir-radius-md); }
+.info-actions a:hover { border-color: var(--midad-primary); color: var(--midad-primary); }
+.contact-panel { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0; padding: 16px 18px; border: 1px solid var(--jarir-border); background: #fff; border-radius: var(--jarir-radius-md); }
 .contact-panel span, .contact-panel a { display: inline-flex; align-items: center; gap: 8px; }
-.contact-panel span { color: #374151; }
+.contact-panel span { color: var(--midad-text); }
 .contact-panel span .v-icon { color: #128c5a; }
-.contact-panel a { color: var(--jarir-red); text-decoration: none; }
-.catalogue-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 22px 0 35px; }
-.catalogue-item { border: 1px solid #e3e6eb; color: #374151; text-decoration: none; }
-.catalogue-item img { display: block; width: 100%; aspect-ratio: 1.55; object-fit: cover; }
-.catalogue-item span { display: block; padding: 10px; font-size: 13px; }
-@media (max-width: 700px) { .info-heading { align-items: flex-start; padding: 17px; } .info-heading h1 { font-size: 20px; } .catalogue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .branch-grid { grid-template-columns: 1fr; } }
+.contact-panel a { color: var(--midad-primary); text-decoration: none; font-weight: 700; }
+@media (max-width: 700px) { .info-heading { align-items: flex-start; padding: 17px; } .info-heading h1 { font-size: 20px; } }
 </style>

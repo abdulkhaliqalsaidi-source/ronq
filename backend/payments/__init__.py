@@ -1,3 +1,1 @@
-"""
-payments — PaymentMethod and PaymentProof models.
-"""
+"""Archived direct-sale payment models; no active checkout integration."""

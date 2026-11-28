@@ -16,9 +16,7 @@ class StoreSettingsSerializer(serializers.ModelSerializer):
         fields = [
             "store_name", "tagline", "logo", "favicon",
             "primary_color", "secondary_color", "accent_color",
-            "whatsapp_number", "currency", "usd_rate", "return_policy",
-            "operating_country", "tax_note", "footer_description",
-            "enable_delivery", "enable_wallet_payment",
+            "whatsapp_number", "currency", "usd_rate", "operating_country",
         ]
 
 
@@ -70,23 +68,31 @@ class HeroBannerSerializer(serializers.ModelSerializer):
         model = HeroBanner
         fields = ["id", "title", "subtitle", "image_desktop", "image_mobile", "link_url", "badge_text", "sort_order"]
 
-    def get_image_desktop(self, obj):
+    def get_image_desktop(self, obj) -> str | None:
         return resolve_asset_or_media_url(obj.image_desktop, self.context.get("request"))
 
-    def get_image_mobile(self, obj):
+    def get_image_mobile(self, obj) -> str | None:
         return resolve_asset_or_media_url(obj.image_mobile, self.context.get("request"))
 
 
 class PromoBannerSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+
     class Meta:
         model = PromoBanner
         fields = ["id", "title", "image", "link_url", "position", "sort_order"]
+
+    def get_image(self, obj) -> str | None:
+        return resolve_asset_or_media_url(obj.image, self.context.get("request"))
 
 
 class StaticPageSerializer(serializers.ModelSerializer):
     class Meta:
         model = StaticPage
-        fields = ["title", "title_en", "slug", "content", "content_en", "meta_title", "meta_description", "updated_at"]
+        fields = [
+            "title", "title_en", "slug", "page_type", "content", "content_en",
+            "meta_title", "meta_description", "canonical_url", "robots_directive", "focus_keyword", "updated_at",
+        ]
 
 
 class FAQItemSerializer(serializers.ModelSerializer):

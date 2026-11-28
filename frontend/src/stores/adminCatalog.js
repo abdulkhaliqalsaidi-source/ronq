@@ -14,7 +14,6 @@ export const useAdminCatalogStore = defineStore('adminCatalog', () => {
   const filters = ref({
     search: '',
     category: null,
-    lowStock: false,
   })
 
   const categoryOptions = computed(() =>
@@ -40,7 +39,6 @@ export const useAdminCatalogStore = defineStore('adminCatalog', () => {
       const params = {}
       if (filters.value.search) params.search = filters.value.search
       if (filters.value.category) params.category = filters.value.category
-      if (filters.value.lowStock) params.low_stock = 1
       const { data } = await adminCatalogApi.products.list(params)
       products.value = Array.isArray(data) ? data : data.results || []
       return products.value

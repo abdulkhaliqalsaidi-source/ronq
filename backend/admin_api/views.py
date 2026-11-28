@@ -1,47 +1,40 @@
+from django.db.models import Count, Min
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import filters, generics, status, viewsets
-from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
+from affiliate.models import ProductOffer
 from core.models import FAQItem, HeroBanner, PromoBanner, StaticPage
 
 from .permissions import HasModulePermission, IsAdminStaff
 from .selectors import (
-    get_admin_analytics_summary,
-    get_admin_b2b_quotes,
     get_admin_brands,
     get_admin_categories,
-    get_admin_coupons,
     get_admin_customers,
     get_admin_notification_logs,
     get_admin_notification_templates,
-    get_admin_orders,
-    get_admin_payment_methods,
-    get_admin_payment_proofs,
     get_admin_product_images,
     get_admin_product_variants,
     get_admin_products,
     get_admin_profile,
-    get_admin_repair_tickets,
     get_admin_reviews,
     get_admin_subscribers,
-    get_admin_tradein_quotes,
-    get_admin_zones,
     get_audit_logs,
     get_dashboard_overview_stats,
     get_store_settings,
 )
 from .serializers import (
     AdminAuditLogSerializer,
-    AdminB2BQuoteSerializer,
     AdminBrandSerializer,
     AdminCategorySerializer,
-    AdminCouponSerializer,
     AdminCustomerSerializer,
     AdminFAQItemSerializer,
     AdminHeroBannerSerializer,
@@ -49,28 +42,24 @@ from .serializers import (
     AdminNewsletterSubscriberSerializer,
     AdminNotificationLogSerializer,
     AdminNotificationTemplateSerializer,
-    AdminOrderSerializer,
-    AdminPaymentMethodSerializer,
-    AdminPaymentProofSerializer,
     AdminProductImageSerializer,
     AdminProductReviewSerializer,
     AdminProductSerializer,
     AdminProductVariantSerializer,
     AdminPromoBannerSerializer,
-    AdminRepairTicketSerializer,
     AdminStaticPageSerializer,
     AdminStoreSettingsSerializer,
-    AdminTradeInQuoteSerializer,
-    AdminZoneSerializer,
 )
 from .services import (
     authenticate_admin_user,
     get_client_ip,
     log_admin_action,
-    review_payment_proof,
-    transition_admin_order,
     update_store_settings,
 )
+
+
+class AdminLoginThrottle(AnonRateThrottle):
+    scope = "admin_login"
 
 
 class AdminLoginView(APIView):
@@ -78,7 +67,9 @@ class AdminLoginView(APIView):
 
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [AdminLoginThrottle]
 
+    @extend_schema(request=AdminLoginSerializer, responses={200: OpenApiTypes.OBJECT}, tags=["Admin Auth"])
     def post(self, request: Request) -> Response:
         serializer = AdminLoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -96,6 +87,7 @@ class AdminMeView(APIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAdminStaff]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, tags=["Admin Auth"])
     def get(self, request: Request) -> Response:
         return Response(get_admin_profile(user=request.user), status=status.HTTP_200_OK)
 
@@ -106,6 +98,7 @@ class AdminOverviewView(APIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAdminStaff]
 
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, tags=["Admin Dashboard"])
     def get(self, request: Request) -> Response:
         return Response(get_dashboard_overview_stats(), status=status.HTTP_200_OK)
 
@@ -138,11 +131,17 @@ class AdminStoreSettingsView(APIView):
             self.required_perms = ("core.view_storesettings",)
         return super().get_permissions()
 
+    @extend_schema(responses={200: AdminStoreSettingsSerializer}, tags=["Admin Settings"])
     def get(self, request: Request) -> Response:
         settings_obj = get_store_settings()
         serializer = AdminStoreSettingsSerializer(settings_obj, context={"request": request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @extend_schema(
+        request=AdminStoreSettingsSerializer,
+        responses={200: AdminStoreSettingsSerializer},
+        tags=["Admin Settings"],
+    )
     def patch(self, request: Request) -> Response:
         settings_obj = get_store_settings()
         serializer = AdminStoreSettingsSerializer(
@@ -260,12 +259,47 @@ class AdminProductViewSet(AuditedAdminModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ["category", "brand", "is_active", "is_featured", "item_type"]
     search_fields = ["name", "name_en", "sku", "barcode", "slug"]
-    ordering_fields = ["created_at", "price", "stock_quantity", "name"]
+    ordering_fields = ["created_at", "name"]
     audit_resource_type = "product"
 
     def get_queryset(self):
-        low_stock = self.request.query_params.get("low_stock") in ("1", "true", "True")
-        return get_admin_products(low_stock_only=low_stock)
+        return get_admin_products()
+
+    def _with_offer_context(self, objs):
+        ids = [obj.pk for obj in objs] if isinstance(objs, list) else ([objs.pk] if getattr(objs, "pk", None) else [])
+        ctx = super().get_serializer_context()
+        summaries = {}
+        if ids:
+            rows = (
+                ProductOffer.objects.filter(product_id__in=ids, is_active=True)
+                .values("product_id")
+                .annotate(offer_count=Count("id"), best_price_sar=Min("price_sar"))
+            )
+            summaries = {
+                row["product_id"]: {
+                    "offer_count": row["offer_count"],
+                    "best_price_sar": row["best_price_sar"],
+                }
+                for row in rows
+            }
+        ctx["offer_summaries"] = summaries
+        return ctx
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            items = list(page)
+            serializer = self.get_serializer(items, many=True, context=self._with_offer_context(items))
+            return self.get_paginated_response(serializer.data)
+        items = list(queryset)
+        serializer = self.get_serializer(items, many=True, context=self._with_offer_context(items))
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, context=self._with_offer_context(instance))
+        return Response(serializer.data)
 
 
 class AdminProductImageViewSet(AuditedAdminModelViewSet):
@@ -285,96 +319,6 @@ class AdminProductVariantViewSet(AuditedAdminModelViewSet):
         return get_admin_product_variants(product_id=self.request.query_params.get("product"))
 
 
-class AdminOrderViewSet(viewsets.ReadOnlyModelViewSet):
-    authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAdminStaff]
-    serializer_class = AdminOrderSerializer
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ["status", "payment_status", "fulfillment_type"]
-    search_fields = ["number", "customer_name", "phone", "city"]
-
-    def get_queryset(self):
-        return get_admin_orders()
-
-    @action(detail=True, methods=["post"])
-    def transition(self, request: Request, pk=None) -> Response:
-        order = self.get_object()
-        new_status = str(request.data.get("status", "")).strip()
-        note = str(request.data.get("note", "")).strip()
-        rejection_reason = str(request.data.get("rejection_reason", "")).strip()
-        updated = transition_admin_order(
-            order=order,
-            new_status=new_status,
-            actor=request.user,
-            note=note,
-            rejection_reason=rejection_reason,
-            ip_address=get_client_ip(request),
-        )
-        return Response(AdminOrderSerializer(updated).data, status=status.HTTP_200_OK)
-
-    @action(detail=True, methods=["patch"], url_path="payment-status")
-    def update_payment_status(self, request: Request, pk=None) -> Response:
-        order = self.get_object()
-        new_payment_status = str(request.data.get("payment_status", "")).strip()
-        if new_payment_status not in ("unpaid", "paid", "refunded"):
-            return Response({"detail": "حالة سداد غير صالحة."}, status=status.HTTP_400_BAD_REQUEST)
-        order.payment_status = new_payment_status
-        order.save(update_fields=["payment_status"])
-        log_admin_action(
-            user=request.user,
-            action="update_order_payment_status",
-            resource_type="order",
-            resource_id=order.number or str(order.pk),
-            details={"payment_status": new_payment_status},
-            ip_address=get_client_ip(request),
-        )
-        return Response(AdminOrderSerializer(order).data, status=status.HTTP_200_OK)
-
-
-class AdminZoneViewSet(AuditedAdminModelViewSet):
-    serializer_class = AdminZoneSerializer
-    filter_backends = [filters.SearchFilter]
-    search_fields = ["name", "country_code"]
-    audit_resource_type = "delivery_zone"
-
-    def get_queryset(self):
-        return get_admin_zones()
-
-
-class AdminPaymentMethodViewSet(AuditedAdminModelViewSet):
-    serializer_class = AdminPaymentMethodSerializer
-    audit_resource_type = "payment_method"
-
-    def get_queryset(self):
-        return get_admin_payment_methods()
-
-
-class AdminPaymentProofViewSet(viewsets.ReadOnlyModelViewSet):
-    authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAdminStaff]
-    serializer_class = AdminPaymentProofSerializer
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = ["status"]
-
-    def get_queryset(self):
-        return get_admin_payment_proofs()
-
-    @action(detail=True, methods=["post"])
-    def review(self, request: Request, pk=None) -> Response:
-        proof = self.get_object()
-        decision = str(request.data.get("status", "")).strip()
-        updated = review_payment_proof(
-            proof=proof,
-            decision=decision,
-            actor=request.user,
-            ip_address=get_client_ip(request),
-        )
-        return Response(
-            AdminPaymentProofSerializer(updated, context={"request": request}).data,
-            status=status.HTTP_200_OK,
-        )
-
-
 class AdminCustomerViewSet(viewsets.ReadOnlyModelViewSet):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAdminStaff]
@@ -384,16 +328,6 @@ class AdminCustomerViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return get_admin_customers()
-
-
-class AdminCouponViewSet(AuditedAdminModelViewSet):
-    serializer_class = AdminCouponSerializer
-    filter_backends = [filters.SearchFilter]
-    search_fields = ["code", "description"]
-    audit_resource_type = "coupon"
-
-    def get_queryset(self):
-        return get_admin_coupons()
 
 
 class AdminReviewViewSet(AuditedAdminModelViewSet):
@@ -417,39 +351,6 @@ class AdminNewsletterSubscriberViewSet(AuditedAdminModelViewSet):
         return get_admin_subscribers()
 
 
-class AdminB2BQuoteViewSet(AuditedAdminModelViewSet):
-    serializer_class = AdminB2BQuoteSerializer
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ["status"]
-    search_fields = ["rfq_number", "project_title", "client__company_name"]
-    audit_resource_type = "b2b_quote"
-
-    def get_queryset(self):
-        return get_admin_b2b_quotes()
-
-
-class AdminTradeInQuoteViewSet(AuditedAdminModelViewSet):
-    serializer_class = AdminTradeInQuoteSerializer
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ["status"]
-    search_fields = ["customer_phone", "voucher_code", "device_model__name"]
-    audit_resource_type = "tradein_quote"
-
-    def get_queryset(self):
-        return get_admin_tradein_quotes()
-
-
-class AdminRepairTicketViewSet(AuditedAdminModelViewSet):
-    serializer_class = AdminRepairTicketSerializer
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ["status", "is_covered_under_warranty"]
-    search_fields = ["ticket_number", "device_name", "serial_imei", "customer__name"]
-    audit_resource_type = "repair_ticket"
-
-    def get_queryset(self):
-        return get_admin_repair_tickets()
-
-
 class AdminNotificationTemplateViewSet(AuditedAdminModelViewSet):
     serializer_class = AdminNotificationTemplateSerializer
     filter_backends = [filters.SearchFilter]
@@ -470,13 +371,3 @@ class AdminNotificationLogViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return get_admin_notification_logs()
-
-
-class AdminAnalyticsSummaryView(APIView):
-    """Return sales revenue, AOV, status breakdown, and top products."""
-
-    authentication_classes = [JWTAuthentication]
-    permission_classes = [IsAdminStaff]
-
-    def get(self, request: Request) -> Response:
-        return Response(get_admin_analytics_summary(), status=status.HTTP_200_OK)

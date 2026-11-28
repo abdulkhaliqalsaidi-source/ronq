@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { adminAnalyticsApi, adminDashboardApi, adminSettingsApi } from '@/api/admin'
+import { adminDashboardApi, adminSettingsApi } from '@/api/admin'
 import { useCatalogStore } from '@/stores/catalog'
 
 export const useAdminDashboardStore = defineStore('adminDashboard', () => {
@@ -9,18 +9,9 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
   const error = ref('')
 
   const overview = ref({
-    products: { total: 0, active: 0, low_stock: 0 },
+    products: { total: 0, active: 0, with_offers: 0 },
     categories: { total: 0 },
-    orders: { total: 0, new: 0 },
-    customers: { total: 0 },
-  })
-
-  const analytics = ref({
-    total_revenue: '0.00',
-    avg_order_value: '0.00',
-    valid_orders_count: 0,
-    status_breakdown: [],
-    top_products: [],
+    affiliate: { stores_active: 0, offers_active: 0, total_clicks: 0, today_clicks: 0 },
   })
 
   const auditLogs = ref([])
@@ -30,13 +21,11 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     loading.value = true
     error.value = ''
     try {
-      const [overviewRes, analyticsRes, logsRes] = await Promise.all([
+      const [overviewRes, logsRes] = await Promise.all([
         adminDashboardApi.getOverview(),
-        adminAnalyticsApi.getSummary(),
         adminDashboardApi.getAuditLogs({ page: 1 }),
       ])
       overview.value = overviewRes.data
-      analytics.value = analyticsRes.data
       const logsData = logsRes.data
       auditLogs.value = Array.isArray(logsData) ? logsData : logsData.results || []
     } catch (err) {
@@ -99,7 +88,6 @@ export const useAdminDashboardStore = defineStore('adminDashboard', () => {
     savingSettings,
     error,
     overview,
-    analytics,
     auditLogs,
     settings,
     fetchOverview,

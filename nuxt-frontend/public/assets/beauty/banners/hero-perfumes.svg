@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 400" fill="none">
+  <defs>
+    <linearGradient id="niceHero2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#181818"/>
+      <stop offset="65%" stop-color="#36142A"/>
+      <stop offset="100%" stop-color="#6B1443"/>
+    </linearGradient>
+  </defs>
+  <rect width="1320" height="400" fill="url(#niceHero2)"/>
+  <circle cx="240" cy="200" r="220" fill="#D81B60" fill-opacity="0.16"/>
+  <circle cx="240" cy="200" r="145" fill="#FFFFFF" fill-opacity="0.06"/>
+  <rect x="180" y="140" width="120" height="142" rx="26" fill="#FFFFFF"/>
+  <rect x="200" y="168" width="80" height="88" rx="14" fill="#FDF2F6"/>
+  <path d="M240 190L252 212L240 234L228 212L240 190Z" fill="#9E1F63"/>
+  <rect x="216" y="102" width="48" height="38" rx="8" fill="#D81B60"/>
+  <rect x="975" y="70" width="245" height="38" rx="19" fill="#D81B60"/>
+  <text x="1097" y="95" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="800" font-size="16" fill="#FFFFFF">عطور أصلية وعود خليجي</text>
+  <text x="1220" y="176" text-anchor="end" font-family="Tajawal, Arial, sans-serif" font-weight="900" font-size="48" fill="#FFFFFF">عالم العطور الفاخرة</text>
+  <text x="1220" y="230" text-anchor="end" font-family="Tajawal, Arial, sans-serif" font-weight="500" font-size="22" fill="#E5DCE0">اعثري على أقل سعر متاح لعطرك المفضل مع كود الخصم المحدّث</text>
+  <rect x="1000" y="274" width="220" height="50" rx="25" fill="#FFFFFF"/>
+  <text x="1110" y="305" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="800" font-size="17" fill="#181818">قارني أسعار العطور</text>
+</svg>

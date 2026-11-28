@@ -1,82 +1,6 @@
-<template>
-  <v-navigation-drawer
-    v-model="isOpen"
-    temporary
-    location="right"
-    width="320"
-    class="mobile-drawer"
-  >
-    <div class="drawer-header pa-4 bg-navy text-white d-flex align-center justify-space-between">
-      <div class="d-flex align-center gap-2">
-        <v-icon size="24" color="#D4070E">mdi-book-open-page-variant</v-icon>
-        <div>
-          <div class="font-weight-black text-body-1">مكتبة مداد</div>
-          <div class="text-caption text-grey-lighten-2">ليست مجرد مكتبة</div>
-        </div>
-      </div>
-      <v-btn icon="mdi-close" variant="text" size="small" color="white" @click="isOpen = false" />
-    </div>
-
-    <!-- Quick account status -->
-    <div class="pa-3 bg-grey-lighten-4 border-b d-flex align-center justify-space-between">
-      <div class="d-flex align-center gap-2">
-        <v-icon size="20" color="#1A2330">mdi-account-circle-outline</v-icon>
-        <span class="text-caption font-weight-bold">{{ userName || 'أهلاً بك في مداد' }}</span>
-      </div>
-      <router-link to="/account" class="text-caption text-jarir-red font-weight-bold text-decoration-none" @click="isOpen = false">
-        {{ userName ? 'لوحة التحكم' : 'تسجيل الدخول' }}
-      </router-link>
-    </div>
-
-    <!-- Categories List -->
-    <v-list density="compact" class="py-2">
-      <v-list-subheader class="font-weight-bold text-grey-darken-2">أقسام المتجر</v-list-subheader>
-      
-      <v-list-item to="/category/all?collection=deals" @click="isOpen = false" class="text-jarir-red font-weight-bold">
-        <template #prepend><v-icon color="#D4070E" size="20">mdi-fire</v-icon></template>
-        <v-list-item-title>عروض مداد الأسبوعية</v-list-item-title>
-      </v-list-item>
-
-      <!-- Dynamic Categories from Backend -->
-      <v-list-item
-        v-for="cat in categories"
-        :key="cat.slug"
-        :to="`/category/${cat.slug}`"
-        @click="isOpen = false"
-      >
-        <template #prepend><v-icon size="20">mdi-chevron-left</v-icon></template>
-        <v-list-item-title>{{ cat.name }}</v-list-item-title>
-      </v-list-item>
-
-      <v-divider class="my-2" />
-
-      <v-list-subheader class="font-weight-bold text-grey-darken-2">خدمات مداد</v-list-subheader>
-
-      <v-list-item to="/installments" @click="isOpen = false">
-        <template #prepend><v-icon color="#059669" size="20">mdi-credit-card-clock-outline</v-icon></template>
-        <v-list-item-title>خيارات التقسيط (0% فوائد)</v-list-item-title>
-      </v-list-item>
-
-      <v-list-item to="/warranty" @click="isOpen = false">
-        <template #prepend><v-icon size="20">mdi-shield-check-outline</v-icon></template>
-        <v-list-item-title>الضمان والصيانة</v-list-item-title>
-      </v-list-item>
-
-      <v-list-item to="/track" @click="isOpen = false">
-        <template #prepend><v-icon size="20">mdi-truck-delivery-outline</v-icon></template>
-        <v-list-item-title>تتبع الشحنة</v-list-item-title>
-      </v-list-item>
-
-      <v-list-item to="/customer-care" @click="isOpen = false">
-        <template #prepend><v-icon size="20">mdi-help-circle-outline</v-icon></template>
-        <v-list-item-title>مركز خدمة العملاء</v-list-item-title>
-      </v-list-item>
-    </v-list>
-  </v-navigation-drawer>
-</template>
-
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useCatalogStore } from '@/stores/catalog'
 
 const props = defineProps({
@@ -87,16 +11,16 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
+const { locale } = useI18n()
 const catalogStore = useCatalogStore()
+const isArabic = computed(() => locale.value === 'ar')
 
 const isOpen = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val),
 })
 
-const categories = computed(() => catalogStore.categories || [])
-const userName = ref(localStorage.getItem('jarir_user_name') || '')
-
+const categories = computed(() => (catalogStore.categories || []).filter((c) => !c.parent))
 onMounted(() => {
   if (!catalogStore.categories.length) {
     catalogStore.fetchCategories()
@@ -104,12 +28,72 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
-.bg-navy {
-  background: #1A2330 !important;
-}
+<template>
+  <v-navigation-drawer
+    v-model="isOpen"
+    temporary
+    location="start"
+    width="320"
+    class="mobile-drawer"
+  >
+    <div class="drawer-header pa-4 d-flex align-center justify-space-between">
+      <div class="d-flex align-center ga-3">
+        <v-icon size="24" color="#D81B60">mdi-flower-tulip-outline</v-icon>
+        <div>
+          <div class="font-weight-black text-body-1 text-white">{{ $t('brand.name') }}</div>
+          <div class="text-caption drawer-sub">{{ $t('brand.slogan') }}</div>
+        </div>
+      </div>
+      <v-btn
+        icon="mdi-close"
+        variant="text"
+        size="small"
+        color="white"
+        aria-label="إغلاق القائمة"
+        @click="isOpen = false"
+      />
+    </div>
 
-.text-jarir-red {
-  color: #D4070E !important;
+    <v-list density="compact" class="py-2">
+      <v-list-subheader class="font-weight-bold text-grey-darken-2">{{ $t('nav.storeDepartments') }}</v-list-subheader>
+
+      <v-list-item
+        v-for="cat in categories"
+        :key="cat.slug"
+        :to="`/category/${cat.slug}`"
+        @click="isOpen = false"
+      >
+        <template #prepend><v-icon size="20" color="#9E1F63">{{ isArabic ? 'mdi-chevron-left' : 'mdi-chevron-right' }}</v-icon></template>
+        <v-list-item-title class="font-weight-bold text-body-2">{{ !isArabic && cat.name_en ? cat.name_en : cat.name }}</v-list-item-title>
+      </v-list-item>
+
+      <v-divider class="my-2" />
+
+      <v-list-subheader class="font-weight-bold text-grey-darken-2">{{ $t('nav.midadServices') }}</v-list-subheader>
+
+      <v-list-item to="/wishlist" @click="isOpen = false">
+        <template #prepend><v-icon color="#D81B60" size="20">mdi-heart-outline</v-icon></template>
+        <v-list-item-title>{{ $t('nav.wishlist') }}</v-list-item-title>
+      </v-list-item>
+
+      <v-list-item to="/compare" @click="isOpen = false">
+        <template #prepend><v-icon color="#9E1F63" size="20">mdi-scale-balance</v-icon></template>
+        <v-list-item-title>{{ $t('nav.compare') }}</v-list-item-title>
+      </v-list-item>
+
+      <v-list-item to="/customer-care" @click="isOpen = false">
+        <template #prepend><v-icon color="#181818" size="20">mdi-help-circle-outline</v-icon></template>
+        <v-list-item-title>{{ $t('nav.customerCare') }}</v-list-item-title>
+      </v-list-item>
+    </v-list>
+  </v-navigation-drawer>
+</template>
+
+<style scoped>
+.drawer-header {
+  background: #181818;
+}
+.drawer-sub {
+  color: #F4C8DA;
 }
 </style>

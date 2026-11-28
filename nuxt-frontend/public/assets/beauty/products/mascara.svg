@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" fill="none">
+  <rect width="480" height="480" fill="#FAF7F5"/>
+  <circle cx="240" cy="220" r="148" fill="#FFFFFF" stroke="#E8D5CF" stroke-width="2"/>
+  <circle cx="240" cy="220" r="132" fill="#FDF8F0" fill-opacity="0.5"/>
+  <rect x="190" y="176" width="38" height="146" rx="8" fill="#4A1942"/>
+       <rect x="194" y="138" width="30" height="38" rx="4" fill="#C9A96E"/>
+       <rect x="258" y="124" width="26" height="54" rx="6" fill="#361230"/>
+       <line x1="271" y1="178" x2="271" y2="262" stroke="#6B4A3A" stroke-width="4"/>
+       <rect x="261" y="256" width="20" height="58" rx="10" fill="#2C1810"/>
+  <path d="M352 104l5 10 10 5-10 5-5 10-5-10-10-5 10-5 5-10z" fill="#C9A96E"/>
+  <text x="240" y="422" text-anchor="middle" font-family="Tajawal, Arial, sans-serif" font-weight="700" font-size="18" fill="#4A1942">ماسكارا لتكثيف الرموش</text>
+</svg>

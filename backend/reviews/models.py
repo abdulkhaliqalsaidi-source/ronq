@@ -67,8 +67,8 @@ class ProductQuestion(models.Model):
     )
     author_name = models.CharField("اسم السائل", max_length=120)
     question = models.CharField("السؤال", max_length=255)
-    answer = models.TextField("إجابة مكتبة مداد", blank=True)
-    answered_by = models.CharField("المجيب", max_length=120, blank=True, default="فريق خدمة عملاء مداد")
+    answer = models.TextField("إجابة فريق رَوْنَق", blank=True)
+    answered_by = models.CharField("المجيب", max_length=120, blank=True, default="فريق خدمة عملاء رَوْنَق")
     is_published = models.BooleanField("منشور للعامة", default=True, db_index=True)
     created_at = models.DateTimeField("تاريخ السؤال", auto_now_add=True)
 

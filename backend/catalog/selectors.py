@@ -5,7 +5,6 @@ All read queries for the catalog app.
 Enforces select_related and prefetch_related to prevent N+1 queries.
 """
 from __future__ import annotations
-from decimal import Decimal
 from typing import Optional
 from django.db.models import QuerySet, Q
 from .models import Category, Product, Brand, Collection, ProductBundle, WarrantyPlan
@@ -47,9 +46,6 @@ def list_products(
     item_type: Optional[str] = None,
     is_featured: Optional[bool] = None,
     is_best_seller: Optional[bool] = None,
-    in_stock_only: bool = False,
-    min_price: Optional[Decimal] = None,
-    max_price: Optional[Decimal] = None,
     search_query: Optional[str] = None,
 ) -> QuerySet[Product]:
     """
@@ -85,15 +81,6 @@ def list_products(
 
     if is_best_seller is not None:
         qs = qs.filter(is_best_seller=is_best_seller)
-
-    if in_stock_only:
-        qs = qs.filter(stock_quantity__gt=0)
-
-    if min_price is not None:
-        qs = qs.filter(price__gte=min_price)
-
-    if max_price is not None:
-        qs = qs.filter(price__lte=max_price)
 
     if search_query:
         query = search_query.strip()
@@ -144,7 +131,7 @@ def get_search_suggestions(query: str) -> dict[str, list[dict]]:
     products = (
         Product.objects.filter(is_active=True)
         .filter(Q(name__icontains=q) | Q(name_en__icontains=q) | Q(sku__icontains=q))
-        .values("id", "name", "slug", "price", "rating_cache")[:5]
+        .values("id", "name", "slug", "rating_cache")[:5]
     )
 
     categories = (
@@ -172,7 +159,7 @@ def get_catalog_facets(
     brand_slug: Optional[str] = None,
 ) -> dict:
     """Aggregates available filter facets for faceted navigation."""
-    from django.db.models import Min, Max, Count
+    from django.db.models import Count
 
     base_qs = Product.objects.filter(is_active=True)
     if category_slug:
@@ -190,26 +177,10 @@ def get_catalog_facets(
         .order_by("-total")
     )
 
-    # Price stats
-    price_stats = base_qs.aggregate(min_p=Min("price"), max_p=Max("price"))
-
-    # Stock stats
-    in_stock_count = base_qs.filter(stock_quantity__gt=0).count()
-    total_count = base_qs.count()
-
     return {
         "brands": [
             {"id": b["brand__id"], "name": b["brand__name"], "slug": b["brand__slug"], "count": b["total"]}
             for b in brand_counts
         ],
-        "price_range": {
-            "min": float(price_stats["min_p"] or 0),
-            "max": float(price_stats["max_p"] or 0),
-        },
-        "availability": {
-            "in_stock": in_stock_count,
-            "out_of_stock": max(0, total_count - in_stock_count),
-            "total": total_count,
-        },
     }
 

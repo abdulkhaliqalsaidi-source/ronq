@@ -5,6 +5,7 @@ __pycache__/
 venv/
 staticfiles/
 media/
+protected_media/
 *.sqlite3
 .pytest_cache/
 htmlcov/

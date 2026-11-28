@@ -1,372 +1,47 @@
-<template>
-  <header class="store-header">
-    <div class="site-container header-main">
-      <!-- Mobile menu button -->
-      <button
-        class="mobile-menu-btn d-lg-none"
-        @click="$emit('toggle-mobile-nav')"
-        aria-label="القائمة الرئيسية"
-      >
-        <v-icon size="26">mdi-menu</v-icon>
-      </button>
-
-      <!-- Brand Logo -->
-      <router-link to="/" class="brand-logo" :aria-label="`${storeName} — الرئيسية`">
-        <div class="d-flex align-center gap-2">
-          <img :src="storeLogo" :alt="storeName" class="logo-img" />
-          <div class="brand-text d-none d-sm-block">
-            <div class="brand-name font-weight-black">{{ storeName }}</div>
-            <div class="brand-tagline">{{ storeTagline }}</div>
-          </div>
-        </div>
-      </router-link>
-
-      <!-- Search Bar -->
-      <div class="search-container">
-        <form class="header-search" role="search" @submit.prevent="handleSearch">
-          <input
-            v-model="searchText"
-            type="search"
-            :placeholder="$t('search.placeholder')"
-            aria-label="ابحث في منتجات مِداد"
-            @focus="showSuggestions = true"
-            @input="onSearchInput"
-          />
-          <button type="submit" aria-label="بحث">
-            <v-icon size="20">mdi-magnify</v-icon>
-          </button>
-        </form>
-
-        <!-- Search Suggestions Dropdown -->
-        <div
-          v-if="showSuggestions && (suggestions.length > 0 || recentSearches.length > 0)"
-          class="search-suggestions-dropdown jarir-card"
-          v-click-outside="() => showSuggestions = false"
-        >
-          <!-- Suggestions -->
-          <div v-if="suggestions.length > 0" class="suggestions-list pa-2">
-            <div class="dropdown-heading text-caption font-weight-bold text-grey-darken-1 px-3 py-1">
-              النتائج المقترحة
-            </div>
-            <div
-              v-for="item in suggestions"
-              :key="item.id || item.slug"
-              class="suggestion-item d-flex align-center justify-space-between px-3 py-2 rounded-xs"
-              @click="selectSuggestion(item)"
-            >
-              <div class="d-flex align-center gap-2">
-                <v-icon size="16" color="#9ca3af">mdi-magnify</v-icon>
-                <span class="suggestion-title">{{ item.name }}</span>
-              </div>
-              <span v-if="item.price" class="suggestion-price font-weight-bold text-jarir-red">
-                {{ formatPrice(item.price) }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Recent searches -->
-          <div v-else-if="recentSearches.length > 0" class="recent-searches pa-2">
-            <div class="d-flex justify-space-between align-center px-3 py-1">
-              <span class="dropdown-heading text-caption font-weight-bold text-grey-darken-1">
-                {{ $t('search.history') }}
-              </span>
-              <button class="clear-history-btn text-caption text-grey" @click="clearHistory">
-                {{ $t('search.clearHistory') }}
-              </button>
-            </div>
-            <div
-              v-for="term in recentSearches"
-              :key="term"
-              class="suggestion-item d-flex align-center gap-2 px-3 py-2 rounded-xs"
-              @click="applySearchTerm(term)"
-            >
-              <v-icon size="16" color="#9ca3af">mdi-history</v-icon>
-              <span>{{ term }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Utility Links & Controls (moved from TopUtilityBar) + Header actions -->
-      <div class="header-actions d-flex align-center gap-1 gap-sm-2">
-        <!-- Quick Service Links (Desktop) -->
-        <router-link class="header-action d-none d-lg-flex" to="/track" :title="$t('nav.trackOrder')">
-          <v-icon size="20">mdi-truck-delivery-outline</v-icon>
-          <span class="action-label">{{ $t('nav.trackOrder') }}</span>
-        </router-link>
-
-        <router-link class="header-action d-none d-lg-flex" to="/customer-care" :title="$t('nav.customerCare')">
-          <v-icon size="20">mdi-headset</v-icon>
-          <span class="action-label">{{ $t('nav.customerCare') }}</span>
-        </router-link>
-
-        <!-- Country Selector -->
-        <div
-          v-if="isSingleCountryMode"
-          class="header-utility-pill d-none d-sm-inline-flex align-center ga-1"
-          :title="`${currentCountry.name} (${currentCountry.currency})`"
-        >
-          <span>{{ currentCountry.flag }}</span>
-          <span>{{ currentCountry.currency }}</span>
-        </div>
-
-        <v-menu v-else location="bottom end">
-          <template #activator="{ props }">
-            <button
-              class="header-utility-pill d-none d-sm-inline-flex align-center ga-1"
-              v-bind="props"
-              :title="`${currentCountry.name} (${currentCountry.currency})`"
-            >
-              <span>{{ currentCountry.flag }}</span>
-              <span>{{ currentCountry.currency }}</span>
-              <v-icon size="14">mdi-chevron-down</v-icon>
-            </button>
-          </template>
-          <v-list density="compact" class="py-1">
-            <v-list-item
-              v-for="country in countries"
-              :key="country.code"
-              :active="country.code === currentCountry.code"
-              @click="selectCountry(country)"
-            >
-              <template #prepend>
-                <span class="me-2">{{ country.flag }}</span>
-              </template>
-              <v-list-item-title class="text-caption font-weight-bold">
-                {{ country.name }}
-              </v-list-item-title>
-              <template #append>
-                <span class="text-caption text-grey-darken-1">{{ country.currency }}</span>
-              </template>
-            </v-list-item>
-          </v-list>
-        </v-menu>
-
-        <!-- Language Switcher -->
-        <button
-          class="header-utility-pill d-inline-flex align-center ga-1"
-          :title="isArabic ? 'Switch to English' : 'التحويل إلى العربية'"
-          @click="toggleLanguage"
-        >
-          <v-icon size="14">mdi-web</v-icon>
-          <span>{{ isArabic ? 'EN' : 'عربي' }}</span>
-        </button>
-
-        <span class="header-divider d-none d-lg-inline-block" aria-hidden="true" />
-
-        <!-- Account -->
-        <router-link class="header-action" to="/account" id="account-header-btn">
-          <v-icon size="22">mdi-account-outline</v-icon>
-          <span class="action-label d-none d-md-inline">{{ userName || $t('nav.account') }}</span>
-        </router-link>
-
-        <!-- Compare -->
-        <router-link class="header-action" to="/compare" id="compare-header-btn" title="مقارنة المنتجات">
-          <v-badge :content="compareCount" :model-value="compareCount > 0" color="#1A2330">
-            <v-icon size="22">mdi-scale-balance</v-icon>
-          </v-badge>
-          <span class="action-label d-none d-md-inline">المقارنة</span>
-        </router-link>
-
-        <!-- Wishlist -->
-        <router-link class="header-action" to="/wishlist" id="wishlist-header-btn">
-          <v-badge :content="wishlistCount" :model-value="wishlistCount > 0" color="#D4070E">
-            <v-icon size="22">mdi-heart-outline</v-icon>
-          </v-badge>
-          <span class="action-label d-none d-md-inline">{{ $t('nav.wishlist') }}</span>
-        </router-link>
-
-        <!-- Notification Bell Menu -->
-        <v-menu v-model="showNotifications" :close-on-content-click="false" location="bottom end">
-          <template #activator="{ props }">
-            <button class="header-action notification-bell-btn" v-bind="props" id="notifications-header-btn" title="الإشعارات والتنبيهات">
-              <v-badge :content="unreadNotificationsCount" :model-value="unreadNotificationsCount > 0" color="#D4070E">
-                <v-icon size="22">mdi-bell-outline</v-icon>
-              </v-badge>
-              <span class="action-label d-none d-md-inline">الإشعارات</span>
-            </button>
-          </template>
-
-          <div class="notifications-dropdown bg-white border pa-3 elevation-4" style="width: 320px;">
-            <div class="d-flex justify-space-between align-center pb-2 border-b mb-2">
-              <span class="text-subtitle-2 font-weight-black text-navy">التنبيهات والإشعارات</span>
-              <span v-if="unreadNotificationsCount" class="text-caption text-jarir-red font-weight-bold">
-                {{ unreadNotificationsCount }} جديد
-              </span>
-            </div>
-
-            <div class="push-toggle-row d-flex align-center justify-space-between pa-2 bg-grey-lighten-5 border mb-3 rounded-0">
-              <span class="text-caption font-weight-bold text-navy">إشعارات المتصفح الفورية</span>
-              <v-btn
-                size="x-small"
-                :color="pushEnabled ? '#059669' : '#D4070E'"
-                class="text-white font-weight-bold rounded-0"
-                @click="toggleWebPush"
-              >
-                {{ pushEnabled ? 'مفعّلة' : 'تفعيل' }}
-              </v-btn>
-            </div>
-
-            <div class="notification-items-list" style="max-height: 240px; overflow-y: auto;">
-              <div
-                v-for="item in mockNotifications"
-                :key="item.id"
-                class="notification-item pa-2 border-b mb-1 cursor-pointer"
-                :class="{ 'bg-red-lighten-5': !item.read }"
-                @click="item.read = true"
-              >
-                <div class="d-flex align-center gap-2 mb-1">
-                  <v-icon size="16" :color="item.color">{{ item.icon }}</v-icon>
-                  <strong class="text-caption text-navy">{{ item.title }}</strong>
-                </div>
-                <p class="text-caption text-grey-darken-1 mb-0">{{ item.body }}</p>
-                <span class="text-caption text-grey font-mono" style="font-size: 10px;">{{ item.time }}</span>
-              </div>
-            </div>
-          </div>
-        </v-menu>
-
-        <!-- Cart (triggers mini-cart drawer) -->
-        <button class="header-action cart-action-btn" @click="$emit('open-mini-cart')" id="cart-header-btn">
-          <v-badge :content="cartItemCount" :model-value="cartItemCount > 0" color="#D4070E">
-            <v-icon size="24">mdi-cart-outline</v-icon>
-          </v-badge>
-          <span class="action-label d-none d-md-inline">{{ $t('nav.cart') }}</span>
-        </button>
-      </div>
-    </div>
-  </header>
-</template>
-
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { setLocale } from '@/i18n'
-import { useCartStore } from '@/stores/cart'
 import { useWishlistStore } from '@/stores/wishlist'
 import { useCompareStore } from '@/stores/compare'
 import { useCatalogStore } from '@/stores/catalog'
-import { formatCurrency } from '@/utils/currency'
 import { searchApi } from '@/api'
+import TopAnnouncementBar from './TopAnnouncementBar.vue'
 
-defineEmits(['toggle-mobile-nav', 'open-mini-cart'])
+defineEmits(['toggle-mobile-nav'])
 
 const router = useRouter()
-const { locale } = useI18n()
-const cartStore = useCartStore()
+const { locale, t } = useI18n()
 const wishlistStore = useWishlistStore()
 const compareStore = useCompareStore()
 const catalogStore = useCatalogStore()
 
 const isArabic = computed(() => locale.value === 'ar')
+const searchInputRef = ref(null)
+const searchText = shallowRef('')
+const showSuggestions = shallowRef(false)
+const suggestions = ref([])
+const recentSearches = ref(JSON.parse(localStorage.getItem('jarir_search_history') || '[]'))
+
+const wishlistCount = computed(() => wishlistStore.count)
+const compareCount = computed(() => compareStore.count)
+const storeName = computed(() => catalogStore.storeSettings?.store_name || 'رَوْنَق')
+const storeTagline = computed(() => catalogStore.storeSettings?.tagline || 'رونقكِ بأفضل سعر')
+const displayStoreName = computed(() => (isArabic.value ? storeName.value : t('brand.name')))
+const displayTagline = computed(() => (isArabic.value ? storeTagline.value : t('brand.slogan')))
+const storeLogo = computed(() => catalogStore.storeSettings?.logo || '/assets/rawnaq/logo-mark.svg')
 
 function toggleLanguage() {
   setLocale(isArabic.value ? 'en' : 'ar')
 }
 
-const countries = [
-  { code: 'SA', name: 'المملكة العربية السعودية', flag: '🇸🇦', currency: 'SAR' },
-  { code: 'YE', name: 'اليمن', flag: '🇾🇪', currency: 'YER', phone_prefix: '+967', vat_rate: 0 },
-]
-
-const operatingCountry = computed(() => catalogStore.storeSettings?.operating_country || 'ALL')
-const isSingleCountryMode = computed(() => operatingCountry.value === 'YE' || operatingCountry.value === 'SA')
-const savedCountryCode = localStorage.getItem('jarir_country') || 'SA'
-const currentCountry = ref(countries.find((c) => c.code === savedCountryCode) || countries[0])
-
-watch(
-  () => catalogStore.storeSettings,
-  (settings) => {
-    if (!settings) return
-    if (settings.operating_country === 'YE' || settings.operating_country === 'SA') {
-      const locked = countries.find((c) => c.code === settings.operating_country)
-      if (locked) {
-        currentCountry.value = {
-          ...locked,
-          currency: settings.currency || locked.currency,
-        }
-        localStorage.setItem('jarir_country', locked.code)
-        localStorage.setItem('jarir_currency', settings.currency || locked.currency)
-      }
-    }
-  },
-  { immediate: true, deep: true }
-)
-
-function selectCountry(country) {
-  if (isSingleCountryMode.value) return
-  currentCountry.value = country
-  localStorage.setItem('jarir_country', country.code)
-  localStorage.setItem('jarir_currency', country.currency)
-}
-
-const searchText = ref('')
-const showSuggestions = ref(false)
-const suggestions = ref([])
-const recentSearches = ref(JSON.parse(localStorage.getItem('jarir_search_history') || '[]'))
-const userName = ref(localStorage.getItem('jarir_user_name') || '')
-
-const cartItemCount = computed(() => cartStore.totalItems)
-const wishlistCount = computed(() => wishlistStore.count)
-const compareCount = computed(() => compareStore.count)
-const storeName = computed(() => catalogStore.storeSettings?.store_name || 'مِداد')
-const storeTagline = computed(() => catalogStore.storeSettings?.tagline || 'منبع المعرفة والتقنية')
-const storeLogo = computed(() => catalogStore.storeSettings?.logo || '/assets/midad/logo-mark.svg')
-
-// Notifications & Web Push
-const showNotifications = ref(false)
-const pushEnabled = ref(false)
-const mockNotifications = ref([
-  {
-    id: 1,
-    title: 'تخفيضات الكتب والقرطاسية',
-    body: 'استفد من خصم 10% ببطاقة خصم مداد على جميع الروايات العربية والإنجليزية.',
-    icon: 'mdi-book-open-page-variant',
-    color: '#D4070E',
-    time: 'منذ ساعتين',
-    read: false,
-  },
-  {
-    id: 2,
-    title: 'عرض استبدال الأجهزة (Trade-In)',
-    body: 'قسائم إضافية بقيمة تصل إلى 300 ريال عند استبدال هاتفك القديم عبر متجرنا.',
-    icon: 'mdi-swap-horizontal-bold',
-    color: '#1A2330',
-    time: 'اليوم',
-    read: false,
-  },
-  {
-    id: 3,
-    title: 'تأكيد شحنة مداد إكسبريس',
-    body: 'طلبك برقم JR-682144 تم تجهيزه ومتاح للاستلام بالمعرض.',
-    icon: 'mdi-truck-check-outline',
-    color: '#059669',
-    time: 'أمس',
-    read: true,
-  },
-])
-
-const unreadNotificationsCount = computed(() => {
-  return mockNotifications.value.filter((n) => !n.read).length
-})
-
-function toggleWebPush() {
-  if (typeof window !== 'undefined' && 'Notification' in window) {
-    if (Notification.permission === 'granted') {
-      pushEnabled.value = !pushEnabled.value
-    } else {
-      Notification.requestPermission().then((perm) => {
-        pushEnabled.value = perm === 'granted'
-      })
-    }
-  } else {
-    pushEnabled.value = !pushEnabled.value
-  }
-}
-
-function formatPrice(price) {
-  return formatCurrency(price, catalogStore.storeSettings?.currency)
+function formatAffiliatePrice(price) {
+  return new Intl.NumberFormat(isArabic.value ? 'ar-SA' : 'en', {
+    style: 'currency',
+    currency: 'SAR',
+    maximumFractionDigits: 2,
+  }).format(Number(price))
 }
 
 let debounceTimer = null
@@ -414,7 +89,7 @@ function applySearchTerm(term) {
 }
 
 function saveSearchTerm(term) {
-  const current = recentSearches.value.filter((t) => t !== term)
+  const current = recentSearches.value.filter((item) => item !== term)
   current.unshift(term)
   const trimmed = current.slice(0, 6)
   recentSearches.value = trimmed
@@ -426,7 +101,14 @@ function clearHistory() {
   localStorage.removeItem('jarir_search_history')
 }
 
-// Click outside directive helper
+function focusSearchBar() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  searchInputRef.value?.focus()
+  showSuggestions.value = true
+}
+
+defineExpose({ focusSearchBar })
+
 const vClickOutside = {
   mounted(el, binding) {
     el._clickOutside = (event) => {
@@ -442,10 +124,127 @@ const vClickOutside = {
 }
 </script>
 
+<template>
+  <header class="store-header">
+    <TopAnnouncementBar />
+
+    <div class="site-container header-main">
+      <!-- Mobile menu trigger -->
+      <button
+        type="button"
+        class="mobile-menu-btn d-lg-none"
+        :aria-label="$t('nav.menu')"
+        @click="$emit('toggle-mobile-nav')"
+      >
+        <v-icon size="24">mdi-menu</v-icon>
+      </button>
+
+      <!-- Brand Logo -->
+      <router-link to="/" class="brand-logo" :aria-label="`${displayStoreName} — ${$t('nav.home')}`">
+        <img :src="storeLogo" :alt="displayStoreName" class="logo-img" />
+        <div class="brand-text">
+          <div class="brand-name">{{ displayStoreName }}</div>
+          <div class="brand-tagline d-none d-sm-block">{{ displayTagline }}</div>
+        </div>
+      </router-link>
+
+      <!-- Nice One Signature Pill Search Bar -->
+      <div class="search-container" v-click-outside="() => (showSuggestions = false)">
+        <form class="header-search" role="search" @submit.prevent="handleSearch">
+          <input
+            ref="searchInputRef"
+            v-model="searchText"
+            type="search"
+            :placeholder="$t('search.placeholder')"
+            :aria-label="$t('search.placeholder')"
+            @focus="showSuggestions = true"
+            @input="onSearchInput"
+          />
+          <button type="submit" :aria-label="$t('search.submit')">
+            <v-icon size="19">mdi-magnify</v-icon>
+          </button>
+        </form>
+
+        <!-- Search Suggestions Dropdown -->
+        <div
+          v-if="showSuggestions && (suggestions.length > 0 || recentSearches.length > 0)"
+          class="search-suggestions-dropdown jarir-card"
+        >
+          <div v-if="suggestions.length > 0" class="suggestions-list pa-2">
+            <div class="dropdown-heading text-caption font-weight-bold text-grey-darken-1 px-3 py-1">
+              {{ isArabic ? 'النتائج المقترحة' : 'Suggested Results' }}
+            </div>
+            <div
+              v-for="item in suggestions"
+              :key="item.id || item.slug"
+              class="suggestion-item d-flex align-center justify-space-between px-3 py-2 rounded-lg"
+              @click="selectSuggestion(item)"
+            >
+              <div class="d-flex align-center gap-2 min-w-0">
+                <v-icon size="16" color="#9E1F63">mdi-magnify</v-icon>
+                <span class="suggestion-title text-truncate">{{ item.name }}</span>
+              </div>
+              <span v-if="item.affiliate_summary?.best_price_sar" class="suggestion-price font-weight-bold tabular-nums">
+                {{ formatAffiliatePrice(item.affiliate_summary.best_price_sar) }}
+              </span>
+            </div>
+          </div>
+
+          <div v-else-if="recentSearches.length > 0" class="recent-searches pa-2">
+            <div class="d-flex justify-space-between align-center px-3 py-1">
+              <span class="dropdown-heading text-caption font-weight-bold text-grey-darken-1">
+                {{ $t('search.history') }}
+              </span>
+              <button type="button" class="clear-history-btn text-caption" @click="clearHistory">
+                {{ $t('search.clearHistory') }}
+              </button>
+            </div>
+            <div
+              v-for="term in recentSearches"
+              :key="term"
+              class="suggestion-item d-flex align-center gap-2 px-3 py-2 rounded-lg"
+              @click="applySearchTerm(term)"
+            >
+              <v-icon size="16" color="#767676">mdi-history</v-icon>
+              <span class="suggestion-title">{{ term }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="header-actions d-flex align-center">
+        <button
+          type="button"
+          class="header-utility-pill d-inline-flex d-md-none align-center ga-1"
+          :aria-label="isArabic ? 'Switch to English' : 'التحويل إلى العربية'"
+          @click="toggleLanguage"
+        >
+          <span>{{ isArabic ? 'EN' : 'عربي' }}</span>
+        </button>
+
+        <router-link class="header-icon-action d-none d-sm-flex" to="/compare" id="compare-header-btn" :title="$t('nav.compare')" :aria-label="$t('nav.compare')">
+          <v-badge :content="compareCount" :model-value="compareCount > 0" color="#9E1F63">
+            <v-icon size="21">mdi-scale-balance</v-icon>
+          </v-badge>
+          <span class="action-label d-none d-xl-inline">{{ $t('nav.compare') }}</span>
+        </router-link>
+
+        <router-link class="header-icon-action" to="/wishlist" id="wishlist-header-btn" :aria-label="$t('nav.wishlist')">
+          <v-badge :content="wishlistCount" :model-value="wishlistCount > 0" color="#D81B60">
+            <v-icon size="21">mdi-heart-outline</v-icon>
+          </v-badge>
+          <span class="action-label d-none d-xl-inline">{{ isArabic ? 'المفضلة' : $t('nav.wishlist') }}</span>
+        </router-link>
+      </div>
+    </div>
+  </header>
+</template>
+
 <style scoped>
 .store-header {
-  background: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--jarir-border);
   position: sticky;
   top: 0;
   z-index: 90;
@@ -455,110 +254,118 @@ const vClickOutside = {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  height: 68px;
+  gap: 18px;
+  min-height: 70px;
+  padding-block: 10px;
 }
 
 .mobile-menu-btn {
-  background: transparent;
-  border: none;
+  background: #F7F7F7;
+  border: 1px solid var(--jarir-border);
+  border-radius: 50%;
   cursor: pointer;
-  color: #1A2330;
-  padding: 4px;
+  color: var(--midad-obsidian);
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .brand-logo {
   text-decoration: none;
   display: flex;
   align-items: center;
+  gap: 10px;
   flex-shrink: 0;
-}
-
-.brand-logo > div {
-  gap: 8px;
 }
 
 .logo-img {
   height: 38px;
   width: auto;
-  max-width: 140px;
   object-fit: contain;
 }
 
 .brand-name {
-  font-size: 1.35rem;
-  color: #0D2240;
-  line-height: 1.1;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--midad-obsidian);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 .brand-tagline {
-  font-size: 0.68rem;
-  color: #0096C7;
+  font-size: 0.7rem;
+  color: var(--midad-primary);
   font-weight: 700;
-  letter-spacing: 0.5px;
 }
 
 .search-container {
   flex: 1;
-  min-width: 180px;
-  max-width: 440px;
+  min-width: 0;
+  max-width: 640px;
   position: relative;
 }
 
 .header-search {
   display: flex;
   align-items: center;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
+  background: #F5F5F7;
+  border: 1px solid #EBEBEB;
+  border-radius: 9999px;
   overflow: hidden;
-  height: 42px;
-  transition: all 0.15s ease;
+  height: 44px;
+  padding-inline-end: 4px;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .header-search:focus-within {
-  background: #ffffff;
-  border-color: #D4070E;
-  box-shadow: 0 0 0 2px rgba(212, 7, 14, 0.15);
+  background: #FFFFFF;
+  border-color: var(--midad-primary);
+  box-shadow: 0 0 0 3px rgba(158, 31, 99, 0.12);
 }
 
 .header-search input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
-  padding: 0 14px;
-  font-size: 0.9rem;
-  color: #1A2330;
+  padding: 0 18px;
+  font-size: 0.88rem;
+  color: var(--midad-obsidian);
   outline: none;
 }
 
 .header-search button {
-  background: #D4070E;
+  background: var(--midad-obsidian);
   border: none;
-  color: #ffffff;
-  width: 44px;
-  height: 100%;
+  color: #FFFFFF;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s ease;
+  transition: background 0.18s ease;
 }
 
 .header-search button:hover {
-  background: #b5060c;
+  background: var(--midad-primary);
 }
 
 .search-suggestions-dropdown {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   left: 0;
   right: 0;
-  background: #ffffff;
+  background: #FFFFFF;
   z-index: 100;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--jarir-border);
+  border-radius: 16px;
+  box-shadow: var(--jarir-shadow-md);
 }
 
 .suggestion-item {
@@ -567,83 +374,92 @@ const vClickOutside = {
 }
 
 .suggestion-item:hover {
-  background: #f8fafc;
+  background: var(--midad-primary-light);
 }
 
 .suggestion-title {
-  font-size: 0.88rem;
-  color: #1A2330;
+  font-size: 0.86rem;
+  color: var(--midad-obsidian);
+  font-weight: 600;
+}
+
+.suggestion-price {
+  color: var(--midad-primary);
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .header-actions {
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
-.header-action,
-.cart-action-btn {
+.header-icon-action {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: 8px;
   text-decoration: none;
-  color: #1A2330;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
+  color: var(--midad-obsidian);
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--jarir-border);
+  background: #FFFFFF;
   white-space: nowrap;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: all 0.15s ease;
 }
 
-.header-action:hover,
-.cart-action-btn:hover {
-  color: #0096C7;
-  background: #f0f7ff;
+.header-icon-action:hover {
+  border-color: var(--midad-primary);
+  color: var(--midad-primary);
+  background: var(--midad-primary-light);
 }
 
 .action-label {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  margin-top: 2px;
 }
 
-.text-jarir-red {
-  color: #0096C7 !important;
+.header-utility-pill {
+  background: #F5F5F7;
+  border: 1px solid var(--jarir-border);
+  color: var(--midad-obsidian);
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .clear-history-btn {
   background: transparent;
   border: none;
+  color: var(--midad-primary);
   cursor: pointer;
-}
-.clear-history-btn:hover {
-  color: #0096C7 !important;
-}
-
-.header-utility-pill {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #1A2330;
-  border-radius: 9999px;
-  padding: 4px 10px;
-  font-size: 0.74rem;
   font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.header-utility-pill:hover {
-  background: #f0f7ff;
-  border-color: #0096C7;
-  color: #0096C7;
-}
+@media (max-width: 959px) {
+  .header-main {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    column-gap: 10px;
+    padding-block: 10px;
+  }
 
-.header-divider {
-  width: 1px;
-  height: 28px;
-  background: #e2e8f0;
-  margin-inline: 2px;
+  .search-container {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+  }
+
+  .header-actions {
+    margin-inline-start: auto;
+  }
+
+  .header-icon-action {
+    padding: 8px;
+    border-radius: 50%;
+  }
 }
 </style>

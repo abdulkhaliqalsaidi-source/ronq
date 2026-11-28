@@ -296,8 +296,14 @@ class TestOrderSecurityAndApi:
     def test_order_zatca_invoice_endpoints(self):
         order = create_order(**make_order_payload(self.zone, self.wallet_pm, self.product))
 
-        # 1. Invoice detail JSON
-        res_detail = self.client.get(f"/api/v1/orders/{order.number}/invoice/")
+        # 0. Unauthorized access without phone or auth -> 404 (prevents IDOR)
+        unauth_detail = self.client.get(f"/api/v1/orders/{order.number}/invoice/")
+        assert unauth_detail.status_code == 404
+        unauth_pdf = self.client.get(f"/api/v1/orders/{order.number}/invoice/pdf/")
+        assert unauth_pdf.status_code == 404
+
+        # 1. Invoice detail JSON with matching phone
+        res_detail = self.client.get(f"/api/v1/orders/{order.number}/invoice/?phone={order.phone}")
         assert res_detail.status_code == 200
         assert res_detail.data["order_number"] == order.number
         assert "zatca_qr_base64" in res_detail.data
@@ -307,8 +313,11 @@ class TestOrderSecurityAndApi:
         assert "uuid" in res_detail.data["zatca_phase2"]
         assert "signature" in res_detail.data["zatca_phase2"]
 
-        # 2. Invoice PDF download
-        res_pdf = self.client.get(f"/api/v1/orders/{order.number}/invoice/pdf/")
+        # 2. Invoice PDF download with X-Order-Phone header
+        res_pdf = self.client.get(
+            f"/api/v1/orders/{order.number}/invoice/pdf/",
+            HTTP_X_ORDER_PHONE=order.phone,
+        )
         assert res_pdf.status_code == 200
         assert res_pdf["Content-Type"] == "application/pdf"
         assert res_pdf.content.startswith(b"%PDF")
@@ -341,9 +350,22 @@ class TestOrderSecurityAndApi:
         assert reservation.is_released is True
 
     def test_imei_serial_scanning(self):
+        from django.contrib.auth import get_user_model
         order = create_order(**make_order_payload(self.zone, self.wallet_pm, self.product))
         item = order.items.first()
 
+        # Anonymous user cannot scan serials
+        anon_res = self.client.post(f"/api/v1/orders/{order.number}/scan-serial/", {
+            "order_item_id": item.id,
+            "serial_number": "358912345678901",
+        })
+        assert anon_res.status_code in (401, 403)
+
+        # Staff user succeeds
+        staff = get_user_model().objects.create_user(
+            username="warehouse_staff", password="StrongPassword123!", is_staff=True
+        )
+        self.client.force_authenticate(user=staff)
         res = self.client.post(f"/api/v1/orders/{order.number}/scan-serial/", {
             "order_item_id": item.id,
             "serial_number": "358912345678901",
@@ -400,15 +422,15 @@ class TestOrderSecurityAndApi:
         assert order_ye.phone == "+967777123456"
         assert order_ye.total == order_ye.subtotal + zone_ye.delivery_fee
 
-        # Test invoice API response for Yemen (0% VAT, simplified)
-        res_inv = self.client.get(f"/api/v1/orders/{order_ye.number}/invoice/")
+        # Test invoice API response for Yemen (0% VAT, simplified) with phone verification
+        res_inv = self.client.get(f"/api/v1/orders/{order_ye.number}/invoice/?phone={order_ye.phone}")
         assert res_inv.status_code == 200
         assert res_inv.data["vat_rate"] == "0%"
         assert res_inv.data["vat_amount"] == Decimal("0.00")
         assert "فاتورة تجارية مبسطة" in res_inv.data["invoice_type"]
 
-        # Test PDF generator for Yemen
-        res_pdf = self.client.get(f"/api/v1/orders/{order_ye.number}/invoice/pdf/")
+        # Test PDF generator for Yemen with phone verification
+        res_pdf = self.client.get(f"/api/v1/orders/{order_ye.number}/invoice/pdf/?phone={order_ye.phone}")
         assert res_pdf.status_code == 200
         assert res_pdf["Content-Type"] == "application/pdf"
         assert res_pdf.content.startswith(b"%PDF")

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img" aria-label="صورة المنتج غير متوفرة">
+  <rect width="480" height="480" fill="#FAF7F5"/>
+  <rect x="96" y="88" width="288" height="304" rx="18" fill="#FFFFFF" stroke="#E8D5CF" stroke-width="3"/>
+  <rect x="200" y="185" width="80" height="104" rx="16" fill="#FDF0F8" stroke="#4A1942" stroke-width="3"/>
+  <rect x="218" y="160" width="44" height="25" rx="4" fill="#C9A96E"/>
+  <rect x="208" y="138" width="64" height="22" rx="6" fill="#4A1942"/>
+  <path d="M240 218l8 14-8 14-8-14 8-14z" fill="#C9A96E"/>
+  <path d="M312 146l4 8 8 4-8 4-4 8-4-8-8-4 8-4 4-8z" fill="#C9A96E"/>
+  <text x="240" y="346" text-anchor="middle" fill="#6B4A3A" font-family="Tajawal,Arial,sans-serif" font-size="18" font-weight="700">مِداد للجمال والأزياء</text>
+</svg>
