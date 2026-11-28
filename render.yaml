@@ -42,11 +42,11 @@ services:
     runtime: node
     plan: free
     rootDir: nuxt-frontend
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build
     startCommand: NUXT_API_BASE_INTERNAL="https://${BACKEND_PUBLIC_HOST}/api/v1" NUXT_PUBLIC_SITE_URL="${NUXT_PUBLIC_SITE_URL:-https://$RENDER_EXTERNAL_HOSTNAME}" HOST=0.0.0.0 PORT=$PORT node .output/server/index.mjs
     envVars:
       - key: NODE_VERSION
-        value: "20.18.0"
+        value: "22"
       - key: NUXT_TELEMETRY_DISABLED
         value: "1"
       - key: NUXT_PUBLIC_API_BASE
