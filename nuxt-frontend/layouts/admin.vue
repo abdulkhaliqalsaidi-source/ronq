@@ -101,8 +101,9 @@ function handleLogout() {
         <img
           :src="storeLogo"
           :alt="storeName"
-          height="34"
-          style="max-width: 110px; object-fit: contain; background: #fff; border-radius: 6px; padding: 3px;"
+          width="36"
+          height="36"
+          style="object-fit: contain; border-radius: 10px;"
         />
         <div>
           <div class="text-subtitle-1 font-weight-black text-white lh-1">{{ storeName }}</div>

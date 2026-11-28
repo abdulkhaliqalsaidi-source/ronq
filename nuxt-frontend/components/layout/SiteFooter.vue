@@ -159,7 +159,7 @@ async function subscribeNewsletter() {
 .trust-title { font-size: 0.84rem; font-weight: 800; color: var(--midad-obsidian); }
 .trust-desc { font-size: 0.74rem; color: var(--midad-text-secondary); }
 .footer-surface { background: #141414; color: #E5E5E5; }
-.footer-logo { max-width: 110px; object-fit: contain; background: #FFFFFF; border-radius: 8px; padding: 4px; }
+.footer-logo { width: 40px; height: 40px; object-fit: contain; border-radius: 10px; }
 .footer-tagline { color: #F4C8DA; }
 .footer-desc { color: #B8B8B8; line-height: 1.7; }
 .footer-grid { display: grid; grid-template-columns: 1fr; gap: 32px; }

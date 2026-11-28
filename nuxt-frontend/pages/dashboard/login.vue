@@ -2,7 +2,7 @@
   <v-main class="admin-login-page d-flex align-center justify-center pa-4">
     <v-card max-width="430" width="100%" rounded="lg" elevation="2" class="pa-6 pa-sm-8 border">
       <div class="text-center mb-6">
-        <img src="/assets/midad/logo-mark.svg" alt="رَوْنَق" height="44" class="mb-3" />
+        <img src="/assets/midad/logo.svg" alt="رَوْنَق" height="48" style="max-width: 100%; width: auto;" class="mb-3" />
         <h1 class="text-h5 font-weight-black text-navy mb-1">لوحة تحكم المتجر</h1>
         <p class="text-body-2 text-grey-darken-1 mb-0">
           سجّل الدخول بحساب الإدارة لإدارة المنتجات والإعدادات

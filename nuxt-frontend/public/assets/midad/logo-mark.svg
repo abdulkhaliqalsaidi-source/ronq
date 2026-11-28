@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 44" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
   <defs>
     <linearGradient id="rawnaqMarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#9E1F63"/>
       <stop offset="100%" stop-color="#D81B60"/>
     </linearGradient>
   </defs>
-  <rect x="136" y="4" width="36" height="36" rx="10" fill="url(#rawnaqMarkGrad)"/>
-  <path d="M154 11L156.9 19.1L165 22L156.9 24.9L154 33L151.1 24.9L143 22L151.1 19.1Z" fill="#FFFFFF"/>
-  <circle cx="162" cy="14" r="1.8" fill="#FFFFFF" opacity="0.85"/>
-  <text x="126" y="25" font-family="'Tajawal', 'Cairo', 'Segoe UI', sans-serif" font-weight="900" font-size="22" fill="#181818" text-anchor="end">رَوْنَق</text>
-  <text x="126" y="37" font-family="'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="8.5" fill="#9E1F63" letter-spacing="2.2" text-anchor="end">RAWNAQ</text>
+  <rect x="2" y="2" width="40" height="40" rx="11" fill="url(#rawnaqMarkGrad)"/>
+  <path d="M22 10L25.2 18.8L34 22L25.2 25.2L22 34L18.8 25.2L10 22L18.8 18.8Z" fill="#FFFFFF"/>
+  <circle cx="31" cy="13" r="2.1" fill="#FFFFFF" opacity="0.88"/>
 </svg>
