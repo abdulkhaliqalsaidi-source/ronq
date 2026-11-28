@@ -3,6 +3,7 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.static import serve
+from core.views import ServiceRootView
 from affiliate.views import AffiliateRedirectView
 from seo.public_views import PublicSeoHtmlView, RobotsTxtView, SitemapIndexView, SitemapSectionView
 from drf_spectacular.views import (
@@ -12,6 +13,7 @@ from drf_spectacular.views import (
 )
 
 urlpatterns = [
+    path("", ServiceRootView.as_view(), name="service-root"),
     path("robots.txt", RobotsTxtView.as_view(), name="robots-txt"),
     path("sitemap.xml", SitemapIndexView.as_view(), name="sitemap-index"),
     path("sitemaps/<str:section>.xml", SitemapSectionView.as_view(), name="sitemap-section"),

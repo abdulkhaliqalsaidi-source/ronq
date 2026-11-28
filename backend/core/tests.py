@@ -21,6 +21,16 @@ class TestCoreEndpoints:
         assert response.status_code == 200
         assert response.data["status"] == "alive"
 
+    def test_service_root_get_and_head(self):
+        get_res = self.client.get("/")
+        assert get_res.status_code == 200
+        assert get_res.data["status"] == "ok"
+        assert "api_v1" in get_res.data["endpoints"]
+
+        head_res = self.client.head("/")
+        assert head_res.status_code == 200
+        assert not head_res.content
+
     def test_health_ready(self):
         response = self.client.get("/api/v1/health/ready/")
         assert response.status_code == 200

@@ -201,3 +201,32 @@ class ApiV1RootView(APIView):
             except Exception:
                 continue
         return Response(directory, status=status.HTTP_200_OK)
+
+
+class ServiceRootView(APIView):
+    """Lightweight service root view so `/` responds cleanly to browsers and platform probes."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(responses={200: OpenApiTypes.OBJECT}, tags=["Core"])
+    def get(self, request):
+        endpoints: dict[str, str] = {}
+        for key, url_name in (
+            ("health", "health-live"),
+            ("ready", "health-ready"),
+            ("api_v1", "api-v1-root"),
+            ("docs", "swagger-ui"),
+        ):
+            try:
+                endpoints[key] = reverse(url_name, request=request)
+            except Exception:
+                continue
+        return Response(
+            {
+                "service": "rawnaq-backend",
+                "status": "ok",
+                "endpoints": endpoints,
+            },
+            status=status.HTTP_200_OK,
+        )

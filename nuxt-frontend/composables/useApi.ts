@@ -12,6 +12,7 @@ import type {
 } from '~/types/catalog'
 import type { PublicSeoMetaPayload } from '~/types/seo'
 import type { PaginatedResponse } from '~/types/admin'
+import { resolveEnvBackendOrigin } from '~/utils/backendOrigin'
 
 export interface ApiResponse<T> {
   data: T
@@ -28,7 +29,7 @@ export function resolvePublicApiBase(): string {
   try {
     const config = useRuntimeConfig()
     if (import.meta.server) {
-      return (config.apiBaseInternal || 'http://127.0.0.1:8000/api/v1').replace(/\/?$/, '/')
+      return `${resolveEnvBackendOrigin(config.apiBaseInternal)}/api/v1/`
     }
     return (config.public.apiBase || '/api/v1').replace(/\/?$/, '/')
   } catch {

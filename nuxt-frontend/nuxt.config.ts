@@ -1,4 +1,5 @@
 import vuetify from 'vite-plugin-vuetify'
+import { resolveEnvBackendOrigin } from './utils/backendOrigin'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-05-15',
@@ -14,13 +15,7 @@ export default defineNuxtConfig({
   ssr: true,
 
   runtimeConfig: {
-    apiBaseInternal:
-      process.env.NUXT_API_BASE_INTERNAL ||
-      (process.env.BACKEND_HOSTPORT
-        ? `http://${process.env.BACKEND_HOSTPORT}/api/v1`
-        : process.env.BACKEND_PUBLIC_HOST
-          ? `https://${process.env.BACKEND_PUBLIC_HOST}/api/v1`
-          : 'http://127.0.0.1:8000/api/v1'),
+    apiBaseInternal: `${resolveEnvBackendOrigin()}/api/v1`,
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || '/api/v1',
       siteUrl:

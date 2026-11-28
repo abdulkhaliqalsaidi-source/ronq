@@ -4,6 +4,7 @@ import { currencyCode, formatCurrency } from '../utils/currency'
 import { normalizePhoneNumber, isValidPhoneNumber, westernDigits } from '../utils/phone'
 import { useWishlistStore } from '../stores/wishlist'
 import { useCompareStore } from '../stores/compare'
+import { normalizeBackendOrigin, resolveEnvBackendOrigin } from '../utils/backendOrigin'
 
 describe('Currency & Phone TypeScript utilities', () => {
   it('normalizes SAR and YER currency codes and formats prices', () => {
@@ -53,5 +54,51 @@ describe('SSR-safe Pinia Stores', () => {
     expect(compare.count).toBe(4)
     expect(compare.isFull).toBe(true)
     expect(compare.items[0].affiliate_summary?.best_price_sar).toBe(51)
+  })
+})
+
+describe('Backend Origin Resolution for Local, Docker, and Render Free Tier', () => {
+  it('upgrades blocked Render Free internal hostport/service host to HTTPS .onrender.com', () => {
+    expect(
+      normalizeBackendOrigin('http://rawnaq-backend:10000/api/v1', { isRender: true })
+    ).toBe('https://rawnaq-backend.onrender.com')
+
+    expect(
+      resolveEnvBackendOrigin('http://127.0.0.1:8000/api/v1', {
+        RENDER: 'true',
+        NUXT_API_BASE_INTERNAL: 'http://rawnaq-backend:10000/api/v1',
+        BACKEND_HOSTPORT: 'rawnaq-backend:10000',
+        BACKEND_PUBLIC_HOST: 'rawnaq-backend',
+      })
+    ).toBe('https://rawnaq-backend.onrender.com')
+
+    expect(
+      resolveEnvBackendOrigin('http://127.0.0.1:8000/api/v1', {
+        RENDER: 'true',
+        NUXT_API_BASE_INTERNAL: 'http:///api/v1',
+        BACKEND_PUBLIC_HOST: 'rawnaq-backend',
+      })
+    ).toBe('https://rawnaq-backend.onrender.com')
+  })
+
+  it('preserves local, Docker, custom URLs, and opt-in paid Render private network', () => {
+    expect(resolveEnvBackendOrigin('http://127.0.0.1:8000/api/v1', {})).toBe('http://127.0.0.1:8000')
+    expect(
+      resolveEnvBackendOrigin(undefined, { NUXT_API_BASE_INTERNAL: 'http://backend:8000/api/v1' })
+    ).toBe('http://backend:8000')
+    expect(
+      resolveEnvBackendOrigin('http://127.0.0.1:8000/api/v1', {
+        RENDER: 'true',
+        BACKEND_PUBLIC_URL: 'https://api.rawnaq.sa',
+        BACKEND_HOSTPORT: 'rawnaq-backend:10000',
+      })
+    ).toBe('https://api.rawnaq.sa')
+    expect(
+      resolveEnvBackendOrigin('http://127.0.0.1:8000/api/v1', {
+        RENDER: 'true',
+        RENDER_PRIVATE_NETWORK: 'true',
+        BACKEND_HOSTPORT: 'rawnaq-backend:10000',
+      })
+    ).toBe('http://rawnaq-backend:10000')
   })
 })
