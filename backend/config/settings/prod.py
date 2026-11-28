@@ -46,6 +46,7 @@ _platform_hosts = [
     h.strip()
     for h in (
         os.environ.get("RENDER_EXTERNAL_HOSTNAME", ""),
+        os.environ.get("RENDER_SERVICE_NAME", ""),
         os.environ.get("KOYEB_PUBLIC_DOMAIN", ""),
         os.environ.get("RAILWAY_PUBLIC_DOMAIN", ""),
     )
@@ -53,11 +54,13 @@ _platform_hosts = [
 ]
 _frontend_url = config("FRONTEND_URL", default="").strip().rstrip("/")
 _public_site_url = config("PUBLIC_SITE_URL", default="").strip().rstrip("/")
+_is_render = bool(os.environ.get("RENDER", "").strip())
 
 ALLOWED_HOSTS = list(
     dict.fromkeys([
         *config("ALLOWED_HOSTS", default="rawnaq.sa,www.rawnaq.sa,api.rawnaq.sa,localhost,127.0.0.1", cast=Csv()),
         *_platform_hosts,
+        *( [".onrender.com"] if _is_render else [] ),
     ])
 )
 CORS_ALLOWED_ORIGINS = list(
@@ -71,6 +74,7 @@ CSRF_TRUSTED_ORIGINS = list(
     dict.fromkeys([
         *config("CSRF_TRUSTED_ORIGINS", default="https://rawnaq.sa,https://api.rawnaq.sa", cast=Csv()),
         *[f"https://{h}" for h in _platform_hosts],
+        *( ["https://*.onrender.com"] if _is_render else [] ),
         *([_frontend_url] if _frontend_url else []),
         *([_public_site_url] if _public_site_url else []),
     ])
@@ -79,7 +83,7 @@ CORS_ALLOW_ALL_ORIGINS = False
 
 # HTTPS & Proxy Security
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=True, cast=bool)
+SECURE_SSL_REDIRECT = config("SECURE_SSL_REDIRECT", default=(not _is_render), cast=bool)
 SECURE_REDIRECT_EXEMPT = [r"^api/v1/health/"]
 
 # Cookies Security (HTTPS only)

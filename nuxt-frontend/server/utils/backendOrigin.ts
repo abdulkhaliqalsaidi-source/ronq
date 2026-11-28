@@ -4,6 +4,7 @@ export function resolveBackendOrigin(): string {
   const raw = String(
     config.apiBaseInternal ||
       process.env.NUXT_API_BASE_INTERNAL ||
+      process.env.BACKEND_HOSTPORT ||
       process.env.BACKEND_PUBLIC_HOST ||
       ''
   ).trim()
