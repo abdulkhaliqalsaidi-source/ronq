@@ -11,7 +11,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from affiliate.models import AffiliateStore, ProductOffer
+from affiliate.models import AffiliateStore, ClickLog, FeedSource, FeedSyncRun, ProductOffer
 from catalog.models import Brand, Category, Collection, Product
 from catalog.signals import CACHE_KEY_CATEGORY_TREE
 from core.models import HeroBanner, PromoBanner, StoreSettings
@@ -734,6 +734,91 @@ BEAUTY_PROMO_BANNERS: list[dict] = [
 ]
 
 
+def seed_base_taxonomy() -> dict[str, Category]:
+    """Ensure base storefront categories and default StoreSettings exist without seeding demo offers."""
+    cat_map: dict[str, Category] = {}
+    for root_data in BEAUTY_CATEGORIES:
+        children = root_data.get("children", [])
+        root_defaults = {k: v for k, v in root_data.items() if k != "children"}
+        root, _ = Category.objects.update_or_create(
+            slug=root_data["slug"],
+            defaults={
+                **root_defaults,
+                "is_active": True,
+                "is_featured": True,
+                "parent": None,
+            },
+        )
+        cat_map[root.slug] = root
+        for child_data in children:
+            child, _ = Category.objects.update_or_create(
+                slug=child_data["slug"],
+                defaults={
+                    **child_data,
+                    "is_active": True,
+                    "is_featured": False,
+                    "parent": root,
+                },
+            )
+            cat_map[child.slug] = child
+
+    settings = StoreSettings.get_solo()
+    settings.store_name = settings.store_name or "رَوْنَق"
+    settings.tagline = settings.tagline or "رونقكِ بأفضل سعر"
+    settings.primary_color = settings.primary_color or "#181818"
+    settings.secondary_color = settings.secondary_color or "#9E1F63"
+    settings.accent_color = settings.accent_color or "#D81B60"
+    settings.currency = settings.currency or "SAR"
+    settings.save()
+    cache.delete(CACHE_KEY_CATEGORY_TREE)
+    cache.delete(CACHE_KEY_STORE_SETTINGS)
+    return cat_map
+
+
+@transaction.atomic
+def purge_demo_catalog() -> dict[str, int]:
+    """Remove only seeded demo products, offers, stores, brands, banners, and collections."""
+    demo_store_slugs = {s["slug"] for s in AFFILIATE_STORES}
+    demo_product_slugs = {p["slug"] for p in BEAUTY_PRODUCTS}
+    demo_brand_slugs = {b["slug"] for b in BEAUTY_BRANDS}
+    demo_hero_titles = {h["title"] for h in BEAUTY_HERO_BANNERS}
+    demo_promo_titles = {b["title"] for b in BEAUTY_PROMO_BANNERS}
+
+    demo_offers_qs = ProductOffer.objects.filter(
+        product__slug__in=demo_product_slugs
+    ) | ProductOffer.objects.filter(store__slug__in=demo_store_slugs)
+    demo_offer_ids = list(demo_offers_qs.values_list("id", flat=True).distinct())
+
+    clicks_deleted, _ = ClickLog.objects.filter(offer_id__in=demo_offer_ids).delete()
+    offers_deleted, _ = ProductOffer.objects.filter(id__in=demo_offer_ids).delete()
+
+    demo_feeds_qs = FeedSource.objects.filter(store__slug__in=demo_store_slugs)
+    runs_deleted, _ = FeedSyncRun.objects.filter(source__in=demo_feeds_qs).delete()
+    feeds_deleted, _ = demo_feeds_qs.delete()
+
+    products_deleted, _ = Product.objects.filter(slug__in=demo_product_slugs).delete()
+    stores_deleted, _ = AffiliateStore.objects.filter(slug__in=demo_store_slugs).delete()
+    brands_deleted, _ = Brand.objects.filter(slug__in=demo_brand_slugs).delete()
+    hero_deleted, _ = HeroBanner.objects.filter(title__in=demo_hero_titles).delete()
+    promo_deleted, _ = PromoBanner.objects.filter(title__in=demo_promo_titles).delete()
+    collections_deleted, _ = Collection.objects.filter(slug__in={"weekly-deals", "best-sellers"}).delete()
+
+    cache.delete(CACHE_KEY_CATEGORY_TREE)
+    cache.delete(CACHE_KEY_STORE_SETTINGS)
+    return {
+        "clicks": clicks_deleted,
+        "offers": offers_deleted,
+        "runs": runs_deleted,
+        "feeds": feeds_deleted,
+        "products": products_deleted,
+        "stores": stores_deleted,
+        "brands": brands_deleted,
+        "hero_banners": hero_deleted,
+        "promo_banners": promo_deleted,
+        "collections": collections_deleted,
+    }
+
+
 class Command(BaseCommand):
     help = "Seed the Rawnaq Beauty catalog: categories, brands, affiliate stores, products, offers, and banners."
 
@@ -789,32 +874,7 @@ class Command(BaseCommand):
         self.stdout.write("  Legacy tech/books catalog & banners deactivated.")
 
     def _seed_categories(self) -> dict[str, Category]:
-        cat_map: dict[str, Category] = {}
-        for root_data in BEAUTY_CATEGORIES:
-            children = root_data.get("children", [])
-            root_defaults = {k: v for k, v in root_data.items() if k != "children"}
-            root, _ = Category.objects.update_or_create(
-                slug=root_data["slug"],
-                defaults={
-                    **root_defaults,
-                    "is_active": True,
-                    "is_featured": True,
-                    "parent": None,
-                },
-            )
-            cat_map[root.slug] = root
-            for child_data in children:
-                child, _ = Category.objects.update_or_create(
-                    slug=child_data["slug"],
-                    defaults={
-                        **child_data,
-                        "is_active": True,
-                        "is_featured": False,
-                        "parent": root,
-                    },
-                )
-                cat_map[child.slug] = child
-        return cat_map
+        return seed_base_taxonomy()
 
     def _seed_brands(self) -> dict[str, Brand]:
         brand_map: dict[str, Brand] = {}

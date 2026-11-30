@@ -25,7 +25,7 @@ services:
       - key: SECURE_SSL_REDIRECT
         value: "False"
       - key: SEED_DEMO_ON_EMPTY
-        value: "True"
+        value: "False"
       - key: DJANGO_SUPERUSER_USERNAME
         value: admin
       - key: DJANGO_SUPERUSER_EMAIL

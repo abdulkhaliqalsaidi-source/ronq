@@ -123,3 +123,36 @@ class TestCoreEndpoints:
         assert AffiliateStore.objects.filter(slug="sephora-sa").exists()
         assert AffiliateStore.objects.filter(slug="golden-scent").exists()
 
+    def test_bootstrap_deploy_purges_demo_and_adds_chicme(self, monkeypatch):
+        from django.core.management import call_command
+        from affiliate.models import AffiliateStore, ProductOffer
+        from affiliate.services import safe_offer_destination
+        from catalog.models import Brand, Category, Product
+        from core.models import HeroBanner, PromoBanner
+
+        call_command("seed_beauty_catalog")
+        assert Product.objects.count() > 0
+        assert ProductOffer.objects.count() > 0
+
+        monkeypatch.setenv("SEED_DEMO_ON_EMPTY", "False")
+        call_command("bootstrap_deploy")
+
+        assert Product.objects.count() == 0
+        assert ProductOffer.objects.count() == 0
+        assert Brand.objects.count() == 0
+        assert HeroBanner.objects.count() == 0
+        assert PromoBanner.objects.count() == 0
+        assert Category.objects.count() == 32
+        assert AffiliateStore.objects.count() == 1
+
+        chicme = AffiliateStore.objects.get(slug="chicme")
+        assert chicme.network == AffiliateStore.Network.ADMITAD
+        assert chicme.external_store_id == "gf807z8tarb47d024a04312b8f391a"
+        assert "rzekl.com" in chicme.trusted_hosts()
+
+        offer = ProductOffer(
+            store=chicme,
+            affiliate_url="https://rzekl.com/g/gf807z8tarb47d024a04312b8f391a/?ulp=https%3A%2F%2Fwww.chicme.com%2F",
+        )
+        assert safe_offer_destination(offer) == offer.affiliate_url
+
