@@ -193,6 +193,14 @@
                     hide-details
                   />
                 </v-col>
+                <v-col cols="12" md="6" class="d-flex align-center">
+                  <v-switch
+                    v-model="feedForm.convert_usd_to_sar"
+                    label="تحويل أسعار الدولار (USD) إلى الريال السعودي (SAR)"
+                    color="#4A1942"
+                    hide-details
+                  />
+                </v-col>
                 <v-col cols="12"><v-textarea v-model="feedForm.mapping" label="خريطة الأعمدة المخصصة (JSON اختياري — متروكة فارغة تستخدم الأعمدة القياسية تلقائياً)" rows="2" placeholder='{"name":"title","price_sar":"price","affiliate_url":"url","category":"cat","brand":"brand","image_url":"image"}' variant="outlined" /></v-col>
               </v-row>
               <div class="d-flex flex-wrap ga-2">
@@ -380,7 +388,7 @@ function emptyQuick() {
 }
 
 function emptyFeedForm() {
-  return { store: null, name: '', format: 'csv', sourceMode: 'file', file: null, source_url: '', default_category: null, auto_create_products: true, enabled: true, mapping: '' }
+  return { store: null, name: '', format: 'csv', sourceMode: 'file', file: null, source_url: '', default_category: null, auto_create_products: true, convert_usd_to_sar: true, enabled: true, mapping: '' }
 }
 
 async function ensureCatalogMeta() {
@@ -591,6 +599,7 @@ async function createFeed() {
     if (hasUrl) payload.append('source_url', feedForm.value.source_url.trim())
     if (feedForm.value.default_category) payload.append('default_category', String(feedForm.value.default_category))
     payload.append('auto_create_products', String(Boolean(feedForm.value.auto_create_products)))
+    payload.append('convert_usd_to_sar', String(Boolean(feedForm.value.convert_usd_to_sar)))
     payload.append('enabled', String(Boolean(feedForm.value.enabled)))
     payload.append('field_mapping', JSON.stringify(fieldMapping))
     await adminAffiliateApi.feeds.create(payload)

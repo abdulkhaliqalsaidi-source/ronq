@@ -200,6 +200,7 @@ class FeedSource(models.Model):
     source_url = models.URLField(max_length=1000, blank=True)
     field_mapping = models.JSONField(default=dict, blank=True)
     auto_create_products = models.BooleanField(default=False)
+    convert_usd_to_sar = models.BooleanField("تحويل USD إلى SAR", default=False)
     default_category = models.ForeignKey(
         "catalog.Category",
         on_delete=models.SET_NULL,

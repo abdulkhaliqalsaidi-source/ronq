@@ -79,3 +79,72 @@ class AffiliateFeedImportTests(TestCase):
         self.source.file.save("offers.xml", ContentFile(b"<!DOCTYPE x [<!ENTITY y SYSTEM 'file:///etc/passwd'>]><x>&y;</x>"), save=True)
         with self.assertRaises(FeedImportError):
             sync_feed_source(self.source, dry_run=True)
+
+    def test_semicolon_csv_and_formatted_sar_prices_import_cleanly(self):
+        self.upload_csv(
+            "id;product_slug;current_price;oldprice;currencyId;url;available\n"
+            "offer-99;feed-match-product;1,149.50 SAR;1,399.00 SAR;SAR;https://shop.example/item-99;true\n"
+        )
+        result = sync_feed_source(self.source)
+        self.assertEqual(result["records_valid"], 1)
+        self.assertEqual(result["records_rejected"], 0)
+        offer = ProductOffer.objects.get(external_offer_id="offer-99")
+        self.assertEqual(offer.price_sar, Decimal("1149.50"))
+        self.assertEqual(offer.original_price_sar, Decimal("1399.00"))
+        self.assertTrue(offer.in_stock)
+
+    def test_embedded_non_sar_price_reports_currency_error(self):
+        self.upload_csv(
+            "product_slug,price,affiliate_url\n"
+            "feed-match-product,$29.99,https://shop.example/usd-item\n"
+        )
+        result = sync_feed_source(self.source, dry_run=True)
+        self.assertEqual(result["records_rejected"], 1)
+        run = FeedSyncRun.objects.get(pk=result["run_id"])
+        self.assertIn("USD", run.error_summary)
+
+    def test_admitad_nested_xml_offers_parse_correctly(self):
+        self.source.format = FeedSource.Format.XML
+        self.source.auto_create_products = True
+        self.source.save(update_fields=["format", "auto_create_products"])
+        xml_payload = (
+            b'<?xml version="1.0" encoding="UTF-8"?>'
+            b"<yml_catalog><shop><offers>"
+            b'<offer id="cm-1" available="true">'
+            b"<name>Summer Floral Dress</name>"
+            b"<price>145.00 SAR</price>"
+            b"<oldprice>190.00</oldprice>"
+            b"<currencyId>SAR</currencyId>"
+            b"<category>Women Fashion</category>"
+            b"<vendor>ChicMe</vendor>"
+            b"<images><image>https://shop.example/img.jpg</image></images>"
+            b"<url>https://shop.example/dress-1</url>"
+            b"</offer>"
+            b"</offers></shop></yml_catalog>"
+        )
+        self.source.file.save("admitad.xml", ContentFile(xml_payload), save=True)
+        result = sync_feed_source(self.source)
+        self.assertEqual(result["records_valid"], 1)
+        self.assertEqual(result["products_created"], 1)
+        self.assertEqual(ProductOffer.objects.get(external_offer_id="cm-1").price_sar, Decimal("145.00"))
+
+    def test_usd_feed_converts_only_when_convert_usd_to_sar_enabled(self):
+        self.source.format = FeedSource.Format.CSV
+        self.source.auto_create_products = True
+        self.source.convert_usd_to_sar = False
+        self.source.save(update_fields=["format", "auto_create_products", "convert_usd_to_sar"])
+        self.upload_csv(
+            "available;categoryId;currencyId;id;name;oldprice;picture;price;url;vendor\n"
+            "true;Maxi Dresses;USD;1031;Floral Maxi Dress;;https://shop.example/a.jpg;20.00;https://shop.example/p/1;chicme\n"
+        )
+        rejected = sync_feed_source(self.source, dry_run=True)
+        self.assertEqual(rejected["records_rejected"], 1)
+        self.assertEqual(rejected["records_valid"], 0)
+
+        self.source.convert_usd_to_sar = True
+        self.source.save(update_fields=["convert_usd_to_sar"])
+        accepted = sync_feed_source(self.source)
+        self.assertEqual(accepted["records_valid"], 1)
+        self.assertEqual(accepted["products_created"], 1)
+        offer = ProductOffer.objects.get(external_offer_id="1031")
+        self.assertEqual(offer.price_sar, Decimal("75.00"))

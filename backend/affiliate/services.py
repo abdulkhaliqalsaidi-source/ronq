@@ -13,7 +13,7 @@ import socket
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
@@ -27,6 +27,8 @@ from django.utils.text import slugify
 
 from catalog.models import Brand, Category, Product, ProductVariant
 from catalog.signals import CACHE_KEY_CATEGORY_TREE
+from core.models import StoreSettings
+from seo.signals import pause_auto_seo_audits
 from .models import AffiliateStore, ClickLog, FeedSource, FeedSyncRun, ProductOffer
 
 logger = logging.getLogger(__name__)
@@ -42,17 +44,41 @@ FIELD_ALIASES: dict[str, tuple[str, ...]] = {
     "name": ("name", "title", "product_name", "الاسم", "اسم_المنتج"),
     "name_en": ("name_en", "title_en"),
     "description": ("description", "desc", "الوصف"),
-    "category": ("category", "category_slug", "category_name", "التصنيف"),
-    "brand": ("brand", "brand_slug", "brand_name", "العلامة", "الماركة"),
-    "image_url": ("image_url", "image", "image_link", "thumbnail", "الصورة"),
+    "category": ("category", "category_slug", "category_name", "categoryid", "category_id", "category_path", "product_type", "type", "التصنيف"),
+    "brand": ("brand", "brand_slug", "brand_name", "vendor", "manufacturer", "العلامة", "الماركة"),
+    "image_url": ("image_url", "image", "image_link", "picture", "pictures", "img", "photo", "main_image", "thumbnail", "الصورة"),
     "affiliate_url": ("affiliate_url", "url", "link", "product_url", "الرابط"),
-    "price_sar": ("price_sar", "price", "sale_price", "السعر"),
-    "original_price_sar": ("original_price_sar", "original_price", "compare_at_price", "list_price", "السعر_السابق"),
+    "price_sar": ("price_sar", "price", "sale_price", "current_price", "selling_price", "final_price", "offer_price", "discount_price", "price_amount", "السعر"),
+    "original_price_sar": ("original_price_sar", "original_price", "oldprice", "old_price", "compare_at_price", "list_price", "regular_price", "retail_price", "price_before", "السعر_السابق"),
     "gtin": ("gtin", "barcode", "ean", "upc"),
-    "currency": ("currency", "العملة"),
+    "currency": ("currency", "currencyid", "currency_id", "currency_code", "العملة"),
     "coupon_code": ("coupon_code", "coupon", "promo_code", "الكوبون"),
     "coupon_description": ("coupon_description", "coupon_desc"),
-    "in_stock": ("in_stock", "availability", "stock", "متوفر"),
+    "in_stock": ("in_stock", "availability", "available", "stock", "stock_status", "متوفر"),
+    "external_offer_id": ("external_offer_id", "offer_id", "item_id", "id"),
+    "external_sku": ("external_sku", "sku", "vendorcode", "vendor_code", "mpn"),
+}
+
+_PRICE_CURRENCY_MAP: dict[str, str] = {
+    "SAR": "SAR",
+    "ر.س.": "SAR",
+    "ر.س": "SAR",
+    "ريال": "SAR",
+    "SR": "SAR",
+    "US$": "USD",
+    "USD": "USD",
+    "$": "USD",
+    "AED": "AED",
+    "د.إ": "AED",
+    "EUR": "EUR",
+    "€": "EUR",
+    "GBP": "GBP",
+    "£": "GBP",
+}
+
+_XML_CONTAINER_TAGS = {
+    "yml_catalog", "shop", "offers", "products", "items", "channel",
+    "rss", "feed", "catalog", "categories", "currencies",
 }
 
 
@@ -216,6 +242,91 @@ def _fetch_remote_feed(source_url: str) -> bytes:
     return raw
 
 
+def _detect_csv_delimiter(text: str) -> str:
+    """Detect delimiter (comma, semicolon, tab, or pipe) for partner CSV exports."""
+    first_line = next((line for line in text.splitlines() if line.strip()), "")
+    if not first_line:
+        return ","
+    counts = {sep: first_line.count(sep) for sep in (",", ";", "\t", "|")}
+    best_sep, best_count = max(counts.items(), key=lambda item: item[1])
+    if best_count > 0 and counts[","] == 0:
+        return best_sep
+    try:
+        sample = "\n".join(text.splitlines()[:5])
+        return csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter
+    except csv.Error:
+        return best_sep if best_count > counts[","] else ","
+
+
+def _extract_xml_rows(root: ET.Element, mapping: dict) -> list[dict]:
+    """Extract normalized product rows from flat or YML/Admitad-style XML feeds."""
+    rows: list[dict] = []
+
+    def _walk(element: ET.Element) -> None:
+        children = list(element)
+        if not children:
+            return
+        local_tag = element.tag.split("}")[-1].lower()
+        child_tags = [child.tag.split("}")[-1].lower() for child in children]
+        is_container = (
+            element is root
+            or local_tag in _XML_CONTAINER_TAGS
+            or (len(child_tags) >= 2 and len(set(child_tags)) == 1 and any(list(child) for child in children))
+        )
+        if is_container:
+            for child in children:
+                _walk(child)
+            return
+
+        row: dict[str, str] = {str(k): str(v) for k, v in element.attrib.items() if v is not None}
+        for child in children:
+            key = child.tag.split("}")[-1]
+            subchildren = list(child)
+            if subchildren:
+                first_leaf = next(((sub.text or "").strip() for sub in child.iter() if (sub.text or "").strip()), "")
+                if first_leaf and key not in row:
+                    row[key] = first_leaf
+            else:
+                text_val = (child.text or "").strip()
+                if text_val or key not in row:
+                    row[key] = text_val
+        if row:
+            rows.append(_map_feed_row(row, mapping))
+            if len(rows) > MAX_FEED_RECORDS:
+                raise FeedImportError("تجاوز الملف الحد الأقصى لعدد السجلات.")
+
+    _walk(root)
+    return rows
+
+
+def _extract_embedded_currency(raw: str) -> str:
+    upper = (raw or "").upper()
+    for token in sorted(_PRICE_CURRENCY_MAP, key=len, reverse=True):
+        code = _PRICE_CURRENCY_MAP[token]
+        if token.isascii() and token.isalpha():
+            if re.search(rf"(?<![A-Z]){re.escape(token)}(?![A-Z])", upper):
+                return code
+        elif token in upper:
+            return code
+    return ""
+
+
+def _parse_decimal_price(raw: str, *, allow_empty: bool = False) -> Decimal | None:
+    text = (raw or "").strip()
+    if not text or (allow_empty and text.lower() in {"-", "n/a", "na", "null", "none"}):
+        if allow_empty:
+            return None
+        raise InvalidOperation("empty")
+    cleaned = text
+    for token in sorted(_PRICE_CURRENCY_MAP, key=len, reverse=True):
+        cleaned = re.sub(re.escape(token), "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", cleaned)
+    cleaned = cleaned.replace("\u00a0", "").replace(" ", "")
+    if cleaned.count(",") == 1 and "." not in cleaned:
+        cleaned = cleaned.replace(",", ".")
+    return Decimal(cleaned)
+
+
 def _read_feed(source: FeedSource) -> list[dict]:
     has_file = bool(source.file and getattr(source.file, "name", ""))
     has_url = bool((source.source_url or "").strip())
@@ -239,7 +350,8 @@ def _read_feed(source: FeedSource) -> list[dict]:
     if source.format == FeedSource.Format.CSV:
         try:
             text = raw.decode("utf-8-sig", errors="strict")
-            reader = csv.DictReader(io.StringIO(text, newline=""))
+            delimiter = _detect_csv_delimiter(text)
+            reader = csv.DictReader(io.StringIO(text, newline=""), delimiter=delimiter)
             if not reader.fieldnames:
                 raise FeedImportError("ملف CSV لا يحتوي عناوين أعمدة.")
             for row in reader:
@@ -255,15 +367,7 @@ def _read_feed(source: FeedSource) -> list[dict]:
             raise FeedImportError("ملفات XML التي تعرّف كيانات أو DTD غير مقبولة.")
         try:
             root = ET.fromstring(raw)
-            for element in root.iter():
-                children = list(element)
-                if element is root or not children or any(list(child) for child in children):
-                    continue
-                row = {child.tag.split("}")[-1]: (child.text or "") for child in children}
-                if row:
-                    rows.append(_map_feed_row(row, mapping))
-                if len(rows) > MAX_FEED_RECORDS:
-                    raise FeedImportError("تجاوز الملف الحد الأقصى لعدد السجلات.")
+            rows = _extract_xml_rows(root, mapping)
         except ET.ParseError as exc:
             raise FeedImportError("ملف XML غير صالح.") from exc
     elif source.format == FeedSource.Format.JSON:
@@ -464,9 +568,9 @@ def _find_or_create_product(
     img = safe_image_url(row.get("image_url", ""))
     attrs = {"_primary_image": img} if img else {}
     product = Product.objects.create(
-        name=name[:255],
-        name_en=(row.get("name_en") or "")[:255],
-        slug=slug[:255],
+        name=name[:220],
+        name_en=(row.get("name_en") or "")[:220],
+        slug=slug[:240],
         category=category,
         brand=brand,
         price=price,
@@ -481,22 +585,51 @@ def _find_or_create_product(
     return product, True, False, cat_created
 
 
+DEFAULT_USD_TO_SAR_RATE = Decimal("3.75")
+
+
+def _resolve_usd_to_sar_rate() -> Decimal:
+    """Return configured USD->SAR rate from StoreSettings or the official SAR peg (3.75)."""
+    try:
+        configured = StoreSettings.get_solo().usd_rate
+        if configured and configured > 0:
+            return configured
+    except Exception:
+        pass
+    return DEFAULT_USD_TO_SAR_RATE
+
+
 def _validated_offer_data(
     source: FeedSource,
     row: dict,
     *,
     dry_run: bool = False,
+    usd_to_sar_rate: Decimal | None = None,
 ) -> tuple[Product | None, ProductVariant | None, dict, bool, bool, bool]:
-    currency = (row.get("currency") or "SAR").upper()
-    if currency != "SAR":
-        raise FeedImportError("العملة ليست SAR؛ لم تُحوّل أي عملة تلقائياً.")
+    raw_price = (row.get("price_sar") or "").strip()
+    raw_original = (row.get("original_price_sar") or "").strip()
+    explicit_currency = (row.get("currency") or "").strip().upper()
+    embedded_currency = _extract_embedded_currency(raw_price) or _extract_embedded_currency(raw_original)
+    currency = explicit_currency or embedded_currency or "SAR"
+    convert_from_usd = currency == "USD" and bool(getattr(source, "convert_usd_to_sar", False))
+    if currency != "SAR" and not convert_from_usd:
+        raise FeedImportError(f"العملة ليست SAR ({currency})؛ لم تُحوّل أي عملة تلقائياً.")
+    if not raw_price:
+        raise FeedImportError("السعر غير موجود أو اسم عمود السعر غير مطابق.")
     try:
-        price = Decimal(row.get("price_sar", ""))
-        original = Decimal(row["original_price_sar"]) if row.get("original_price_sar") else None
+        price = _parse_decimal_price(raw_price, allow_empty=False)
+        assert price is not None
+        original = _parse_decimal_price(raw_original, allow_empty=True)
     except (InvalidOperation, TypeError, ValueError) as exc:
-        raise FeedImportError("السعر غير صالح.") from exc
+        raise FeedImportError(f"السعر غير صالح ({raw_price[:40]}).") from exc
     if not price.is_finite() or price <= 0 or (original is not None and (not original.is_finite() or original < 0)):
         raise FeedImportError("السعر يجب أن يكون رقماً موجباً والسعر السابق غير سالب.")
+
+    if convert_from_usd:
+        rate = usd_to_sar_rate or _resolve_usd_to_sar_rate()
+        price = (price * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        if original is not None:
+            original = (original * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     values = {
         "affiliate_url": row.get("affiliate_url", ""),
@@ -552,57 +685,59 @@ def sync_feed_source(source: FeedSource, *, dry_run: bool = False, run: FeedSync
         run.records_read = len(rows)
         now = timezone.now()
         errors = []
-        for index, row in enumerate(rows, start=2):
-            try:
-                if dry_run:
-                    _validated_offer_data(source, row, dry_run=True)
-                    run.records_valid += 1
-                    continue
+        usd_rate = _resolve_usd_to_sar_rate() if getattr(source, "convert_usd_to_sar", False) else None
+        with pause_auto_seo_audits():
+            for index, row in enumerate(rows, start=2):
+                try:
+                    if dry_run:
+                        _validated_offer_data(source, row, dry_run=True, usd_to_sar_rate=usd_rate)
+                        run.records_valid += 1
+                        continue
 
-                with transaction.atomic():
-                    product, variant, values, prod_created, prod_updated, cat_created = _validated_offer_data(
-                        source, row, dry_run=False
-                    )
-                    assert product is not None
-                    if cat_created:
-                        invalidate_category_tree = True
-                    run.records_valid += 1
-                    if prod_created:
-                        run.products_created += 1
-                    elif prod_updated:
-                        run.products_updated += 1
-
-                    identity: dict[str, Any] = {
-                        "product": product,
-                        "variant": variant,
-                        "store": source.store,
-                    }
-                    if values["external_offer_id"]:
-                        identity["external_offer_id"] = values["external_offer_id"]
-                    else:
-                        identity["affiliate_url"] = values["affiliate_url"]
-
-                    offer = ProductOffer.objects.select_for_update().filter(**identity).first()
-                    if offer:
-                        changed_price = offer.price_sar != values["price_sar"]
-                        for key, value in values.items():
-                            setattr(offer, key, value)
-                        offer.is_active = True
-                        offer.last_synced_at = now
-                        if changed_price:
-                            offer.price_updated_at = now
-                        offer.save()
-                        run.offers_updated += 1
-                    else:
-                        ProductOffer.objects.create(
-                            product=product, variant=variant, store=source.store,
-                            **values, is_active=True, last_synced_at=now, price_updated_at=now,
+                    with transaction.atomic():
+                        product, variant, values, prod_created, prod_updated, cat_created = _validated_offer_data(
+                            source, row, dry_run=False, usd_to_sar_rate=usd_rate
                         )
-                        run.offers_created += 1
-            except (FeedImportError, ValidationError, ValueError) as exc:
-                run.records_rejected += 1
-                if len(errors) < 10:
-                    errors.append(f"السجل {index}: {str(exc)[:120]}")
+                        assert product is not None
+                        if cat_created:
+                            invalidate_category_tree = True
+                        run.records_valid += 1
+                        if prod_created:
+                            run.products_created += 1
+                        elif prod_updated:
+                            run.products_updated += 1
+
+                        identity: dict[str, Any] = {
+                            "product": product,
+                            "variant": variant,
+                            "store": source.store,
+                        }
+                        if values["external_offer_id"]:
+                            identity["external_offer_id"] = values["external_offer_id"]
+                        else:
+                            identity["affiliate_url"] = values["affiliate_url"]
+
+                        offer = ProductOffer.objects.select_for_update().filter(**identity).first()
+                        if offer:
+                            changed_price = offer.price_sar != values["price_sar"]
+                            for key, value in values.items():
+                                setattr(offer, key, value)
+                            offer.is_active = True
+                            offer.last_synced_at = now
+                            if changed_price:
+                                offer.price_updated_at = now
+                            offer.save()
+                            run.offers_updated += 1
+                        else:
+                            ProductOffer.objects.create(
+                                product=product, variant=variant, store=source.store,
+                                **values, is_active=True, last_synced_at=now, price_updated_at=now,
+                            )
+                            run.offers_created += 1
+                except (FeedImportError, ValidationError, ValueError) as exc:
+                    run.records_rejected += 1
+                    if len(errors) < 10:
+                        errors.append(f"السجل {index}: {str(exc)[:120]}")
 
         run.status = FeedSyncRun.Status.DRY_RUN if dry_run else FeedSyncRun.Status.SUCCEEDED
         run.error_summary = "؛ ".join(errors)[:500]

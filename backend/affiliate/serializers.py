@@ -147,7 +147,8 @@ class FeedSourceSerializer(serializers.ModelSerializer):
         model = FeedSource
         fields = [
             "id", "store", "store_name", "name", "format", "file", "source_url",
-            "field_mapping", "auto_create_products", "default_category", "default_category_name",
+            "field_mapping", "auto_create_products", "convert_usd_to_sar",
+            "default_category", "default_category_name",
             "enabled", "latest_run", "created_at", "updated_at",
         ]
         read_only_fields = ["id", "default_category_name", "created_at", "updated_at", "latest_run"]
